@@ -2,6 +2,7 @@
 Redis와 워커 프로세스를 함께 쓰는 시험은 test/test_worker.py."""
 import hashlib
 import io
+import json
 import logging
 import subprocess
 import sys
@@ -18,7 +19,7 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import job_queue, jobs, main, worker  # noqa: E402
+from app import job_queue, jobs, main, pipeline_run, worker  # noqa: E402
 from app.backends.fake import FakeBackend  # noqa: E402
 from app.db import hash_file, save_extraction  # noqa: E402
 
@@ -126,6 +127,30 @@ class SaveTest(Base):
         self.assertEqual((saved["status"], saved["error_code"]), ("succeeded", None))
         self.assertEqual(main.read_meta(saved["document_id"])["job_id"], saved["id"])
         self.assertTrue(all(self.counts()))
+
+    def test_same_rows_as_pipeline_run(self):
+        """워커가 저장한 값이 일괄 처리(app/pipeline_run.py)와 같은지 — 번호 · 시각 · 파일 해시만 다르다."""
+        pdf = self.dir / f"{VAL}.pdf"
+        pdf.write_bytes(PDF)
+        with mock.patch.object(pipeline_run, "get_text", lambda *_: (TEXT, None)):
+            other, _, reason = pipeline_run.run_pdf(pdf, "qlora", VAL, self.dir / "other.sqlite", self.dir / "out", saved=True)
+        self.assertIsNone(reason)
+        sha = main.hash_file(pdf)
+        main.store_upload(PDF, sha, pdf.name)
+        job, _ = jobs.submit(self.conn, pdf.name, sha, "qlora")
+        mine = self.process(job, jobs.claim(self.conn, job["id"]))["document_id"]
+
+        def rows(conn, document_id):
+            found = {}
+            for table in TABLES:
+                key = "id" if table == "msds_documents" else "document_id"
+                found[table] = [{k: v for k, v in dict(r).items() if k not in ("id", "document_id", "extracted_at", "rule_json")}
+                                for r in conn.execute(f"SELECT * FROM {table} WHERE {key} = ? ORDER BY id", (document_id,))]
+            found["rule"] = json.loads(conn.execute("SELECT rule_json FROM msds_documents WHERE id = ?", (document_id,)).fetchone()[0])
+            return found
+        conn = main.connect(self.dir / "other.sqlite")
+        self.addCleanup(conn.close)
+        self.assertEqual(rows(self.conn, mine), rows(conn, other))
 
     def test_late_attempt_cannot_save(self):
         job, first = self.start()
