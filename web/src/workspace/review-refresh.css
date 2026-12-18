@@ -669,3 +669,19 @@ dialog:has(#upload-form.is-previewing) { width: min(900px, calc(100vw - 32px)); 
 .view-documents .search-input input:not([type="checkbox"]) { border-radius: 999px; }
 .view-documents .list-filter-panel select { border-radius: 999px; }
 .view-documents .document-list-detail-heading .icon-button { border-radius: 50%; }
+
+/* 2항 분류 검증(참고 정보) — 검토 상태 색(주황 · 초록)과 섞이지 않게 회색 · 파랑만 쓴다 */
+.mixture-hint { color: #3f6390; }
+.mixture-check { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #d5e0e8; white-space: normal; }
+.mixture-check h3 { margin: 0 0 8px; color: #315575; font-size: 13px; font-weight: 650; }
+.mixture-check h3 span { margin-left: 6px; color: #66788c; font-size: 12px; font-weight: 400; }
+.mixture-scroll { overflow-x: auto; }
+.mixture-check table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mixture-check th, .mixture-check td { padding: 6px 8px; border-bottom: 1px solid #e6edf1; text-align: left; }
+.mixture-check th { color: #66788c; font-weight: 500; }
+.mixture-result, .mixture-check th, .mixture-check td:nth-child(2) { white-space: nowrap; }
+.mixture-result.is-doc_weaker, .mixture-result.is-doc_stronger { color: #2c5689; font-weight: 650; }
+.mixture-detail { margin-top: 10px; padding: 9px 12px; border-radius: 6px; background: #f1f5fa; line-height: 1.6; }
+.mixture-detail ul { margin: 4px 0; padding-left: 18px; }
+.mixture-detail small, .mixture-note { color: #66788c; font-size: 12px; }
+.mixture-note { margin: 8px 0 0; line-height: 1.6; }

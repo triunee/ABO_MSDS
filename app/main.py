@@ -46,6 +46,7 @@ from fastapi.responses import FileResponse  # noqa: E402
 from app.db import connect, init_db, save_confirmation, save_extraction  # noqa: E402
 from app.pipeline_run import _log_failure, get_text  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
+from app.rules.mixture import mixture_check  # noqa: E402
 from app.web_results import CORE_FIELDS, _missing_keys, _pdf_pages, _read_jsonl, build_compare, field_rule_results  # noqa: E402
 from core.repair import DEFAULT_REPAIR, repair_output  # noqa: E402
 from core.schema import check_schema, extract_json  # noqa: E402
@@ -102,6 +103,9 @@ def ingest(conn, pdf_path: Path, model_name: str, raw: str, text: str, key: str,
         parsed = obj if ok else None
         rule_result = (run_rules(obj, source_text=text, doc_id=key) if ok
                        else {"review_status": "SCHEMA_ERROR", "reason_code": "SCHEMA_INVALID", "detail": errors})
+    if obj is not None:
+        # 참고 정보 — review_status에는 넣지 않는다. 다른 칸의 형식 오류로 스키마를 어긴 출력도 계산한다(web_results와 같은 조건)
+        rule_result["mixture_check"] = mixture_check(obj)
     rule_result["repair"] = {"version": DEFAULT_REPAIR, "rules": {r: repair_used.count(r) for r in sorted(set(repair_used))}}
     shown = obj is not None and not _missing_keys(obj)
     pages = _pdf_pages(pdf_path)
@@ -169,6 +173,7 @@ def to_document(conn, row) -> tuple[Optional[dict], Optional[str]]:
         "pdf_url": f"./pdfs/{key}.pdf" if replay else f"/files/{row['id']}.pdf",
         "source": None, "source_text": meta.get("source_text"), "extraction": obj,
         "reviews": reviews, "confirmed_fields": confirmed, "rule_results": meta.get("rule_results") or {},
+        "mixture_check": (_load(row["rule_json"]) or {}).get("mixture_check"),
     }, None
 
 

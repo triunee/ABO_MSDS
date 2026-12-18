@@ -21,6 +21,7 @@ if str(_REPO_ROOT) not in sys.path:
 from app.db import connect, init_db, save_extraction  # noqa: E402
 from app.export import export_json  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
+from app.rules.mixture import mixture_check  # noqa: E402
 from pipeline.extract_text import extract_pdf  # noqa: E402
 from core.repair import DEFAULT_REPAIR, repair_output  # noqa: E402
 from core.schema import check_schema, extract_json  # noqa: E402
@@ -131,6 +132,8 @@ def run_pdf(
         else:
             parsed = None
             rule_result = {"review_status": "SCHEMA_ERROR", "reason_code": "SCHEMA_INVALID", "detail": schema_errors}
+        # 참고 정보 — review_status에는 넣지 않는다. 다른 칸의 형식 오류로 스키마를 어긴 출력도 계산한다(web_results와 같은 조건)
+        rule_result["mixture_check"] = mixture_check(parsed_obj)
     rule_result["repair"] = {"version": DEFAULT_REPAIR, "rules": dict(Counter(repair_used))}
 
     conn = connect(db_path)

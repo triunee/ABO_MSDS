@@ -1,0 +1,595 @@
+condition,doc_id,split,hazard,gold,document,calc_min,calc_max,result,review_status,unknown_ingredients
+gold,KR-ASIACEM-001,val,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+gold,KR-ASIACEM-001,val,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+gold,KR-ASIACEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+gold,KR-GSC-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-GSC-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-GSC-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-GSC-002,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,2
+gold,KR-GSC-002,train,심한 눈 손상성/눈 자극성,,,구분 2,구분 1,DOC_WEAKER,OK,2
+gold,KR-GSC-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+gold,KR-GSC-003,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+gold,KR-GSC-003,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+gold,KR-GSC-003,train,피부 과민성,,,,,MATCH,OK,0
+gold,KR-GSC-004,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+gold,KR-GSC-004,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+gold,KR-GSC-004,train,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+gold,KR-HANIL-001,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,4
+gold,KR-HANIL-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,BORDERLINE,OK,4
+gold,KR-HANIL-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,4
+gold,KR-HANIL-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,INCONSISTENT,1
+gold,KR-HANIL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,INCONSISTENT,1
+gold,KR-HANIL-002,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,1
+gold,KR-HANIL-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-HANIL-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-HANIL-003,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-HANIL-004,train,피부 부식성/피부 자극성,,,구분 2,구분 1,DOC_WEAKER,OK,2
+gold,KR-HANIL-004,train,심한 눈 손상성/눈 자극성,,,구분 1,구분 1,DOC_WEAKER,OK,2
+gold,KR-HANIL-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+gold,KR-HANIL-005,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+gold,KR-HANIL-005,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+gold,KR-HANIL-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+gold,KR-HANIL-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,1
+gold,KR-HANIL-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,1
+gold,KR-HANIL-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-HENKEL-001,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,NEEDS_REVIEW,2
+gold,KR-HENKEL-001,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,2
+gold,KR-HENKEL-001,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,2
+gold,KR-HENKEL-002,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,2
+gold,KR-HENKEL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,2
+gold,KR-HENKEL-002,train,피부 과민성,,,,구분 1,BORDERLINE,OK,2
+gold,KR-ITW-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+gold,KR-ITW-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+gold,KR-ITW-001,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-ITW-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 2,MATCH,OK,0
+gold,KR-ITW-002,val,심한 눈 손상성/눈 자극성,,,,구분 2,BORDERLINE,OK,0
+gold,KR-ITW-002,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-KCC-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+gold,KR-KCC-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+gold,KR-KCC-001,val,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+gold,KR-KUMHO-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-KUMHO-006,train,피부 부식성/피부 자극성,,,,,MATCH,OK,0
+gold,KR-KUMHO-006,train,심한 눈 손상성/눈 자극성,,,,구분 2,BORDERLINE,OK,0
+gold,KR-KUMHO-006,train,피부 과민성,구분 1,구분 1,,구분 1,BORDERLINE,OK,0
+gold,KR-NEOGEN-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,6
+gold,KR-NEOGEN-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,INSUFFICIENT,OK,6
+gold,KR-NEOGEN-001,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,OK,6
+gold,KR-NEOGEN-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,4
+gold,KR-NEOGEN-002,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,4
+gold,KR-NEOGEN-002,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,OK,4
+gold,KR-NHCHEM-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+gold,KR-NHCHEM-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+gold,KR-NHCHEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-NOROO-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,2
+gold,KR-NOROO-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,2
+gold,KR-NOROO-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+gold,KR-NOROO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-NOROO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-NOROO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+gold,KR-NOROO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,INCONSISTENT,5
+gold,KR-NOROO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,INCONSISTENT,5
+gold,KR-NOROO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,INCONSISTENT,5
+gold,KR-NOROO-005,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 2,MATCH,OK,0
+gold,KR-NOROO-005,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 2,MATCH,OK,0
+gold,KR-NOROO-005,train,피부 과민성,,,,,MATCH,OK,0
+gold,KR-NOROO-006,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,5
+gold,KR-NOROO-006,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,OK,5
+gold,KR-NOROO-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,5
+gold,KR-NOROO-007,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,3
+gold,KR-NOROO-007,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,3
+gold,KR-NOROO-007,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,3
+gold,KR-OCI-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+gold,KR-OCI-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+gold,KR-OCI-003,train,피부 과민성,,,,,MATCH,NEEDS_REVIEW,0
+gold,KR-OCI-004,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-OCI-004,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-OCI-004,train,피부 과민성,,,,,MATCH,OK,0
+gold,KR-OCI-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-OCI-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+gold,KR-OCI-006,train,피부 과민성,,,,,MATCH,OK,0
+gold,KR-SOTL-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,4
+gold,KR-SOTL-001,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,4
+gold,KR-SOTL-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,4
+base_zs,KR-ASIACEM-001,val,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-ASIACEM-001,val,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,2
+base_zs,KR-ASIACEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-GSC-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_zs,KR-GSC-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_zs,KR-GSC-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_zs,KR-GSC-002,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-GSC-002,train,심한 눈 손상성/눈 자극성,,,구분 2,구분 1,DOC_WEAKER,SCHEMA_ERROR,2
+base_zs,KR-GSC-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-GSC-003,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+base_zs,KR-GSC-003,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+base_zs,KR-GSC-003,train,피부 과민성,,,,,MATCH,OK,0
+base_zs,KR-GSC-004,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+base_zs,KR-GSC-004,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+base_zs,KR-GSC-004,train,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+base_zs,KR-HANIL-001,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,SCHEMA_ERROR,4
+base_zs,KR-HANIL-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,BORDERLINE,SCHEMA_ERROR,4
+base_zs,KR-HANIL-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,4
+base_zs,KR-HANIL-002,train,피부 부식성/피부 자극성,구분 2,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_zs,KR-HANIL-002,train,심한 눈 손상성/눈 자극성,구분 2,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_zs,KR-HANIL-002,train,피부 과민성,구분 1,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_zs,KR-HANIL-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,0
+base_zs,KR-HANIL-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,0
+base_zs,KR-HANIL-003,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,0
+base_zs,KR-HANIL-004,train,피부 부식성/피부 자극성,,,구분 2,구분 1,DOC_WEAKER,NEEDS_REVIEW,2
+base_zs,KR-HANIL-004,train,심한 눈 손상성/눈 자극성,,,구분 1,구분 1,DOC_WEAKER,NEEDS_REVIEW,2
+base_zs,KR-HANIL-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_zs,KR-HANIL-005,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-HANIL-005,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,2
+base_zs,KR-HANIL-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-HANIL-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-HANIL-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,2
+base_zs,KR-HANIL-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-HENKEL-001,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,2
+base_zs,KR-HENKEL-001,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+base_zs,KR-HENKEL-001,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+base_zs,KR-HENKEL-002,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,SCHEMA_ERROR,2
+base_zs,KR-HENKEL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_zs,KR-HENKEL-002,train,피부 과민성,,,,구분 1,BORDERLINE,SCHEMA_ERROR,2
+base_zs,KR-ITW-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+base_zs,KR-ITW-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+base_zs,KR-ITW-001,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+base_zs,KR-ITW-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+base_zs,KR-ITW-002,val,심한 눈 손상성/눈 자극성,,,,구분 1,BORDERLINE,OK,1
+base_zs,KR-ITW-002,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,1
+base_zs,KR-KCC-001,val,피부 부식성/피부 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,SCHEMA_ERROR,0
+base_zs,KR-KCC-001,val,심한 눈 손상성/눈 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,SCHEMA_ERROR,0
+base_zs,KR-KCC-001,val,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,SCHEMA_ERROR,0
+base_zs,KR-KUMHO-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_zs,KR-KUMHO-006,train,피부 부식성/피부 자극성,,,,,MATCH,OK,0
+base_zs,KR-KUMHO-006,train,심한 눈 손상성/눈 자극성,,,,구분 2,BORDERLINE,OK,0
+base_zs,KR-KUMHO-006,train,피부 과민성,구분 1,구분 1,,구분 1,BORDERLINE,OK,0
+base_zs,KR-NEOGEN-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+base_zs,KR-NEOGEN-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+base_zs,KR-NEOGEN-001,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+base_zs,KR-NEOGEN-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,3
+base_zs,KR-NEOGEN-002,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,SCHEMA_ERROR,3
+base_zs,KR-NEOGEN-002,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,3
+base_zs,KR-NHCHEM-001,val,피부 부식성/피부 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,NEEDS_REVIEW,2
+base_zs,KR-NHCHEM-001,val,심한 눈 손상성/눈 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,NEEDS_REVIEW,2
+base_zs,KR-NHCHEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_zs,KR-NOROO-002,train,피부 부식성/피부 자극성,구분 2,,구분 2,구분 1,INSUFFICIENT,OK,2
+base_zs,KR-NOROO-002,train,심한 눈 손상성/눈 자극성,구분 2,,구분 2,구분 1,INSUFFICIENT,OK,2
+base_zs,KR-NOROO-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+base_zs,KR-NOROO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,INCONSISTENT,1
+base_zs,KR-NOROO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,INCONSISTENT,1
+base_zs,KR-NOROO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,INCONSISTENT,1
+base_zs,KR-NOROO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,5
+base_zs,KR-NOROO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,5
+base_zs,KR-NOROO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,5
+base_zs,KR-NOROO-005,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_zs,KR-NOROO-005,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,SCHEMA_ERROR,1
+base_zs,KR-NOROO-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_zs,KR-NOROO-006,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,5
+base_zs,KR-NOROO-006,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,OK,5
+base_zs,KR-NOROO-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,5
+base_zs,KR-NOROO-007,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,3
+base_zs,KR-NOROO-007,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,3
+base_zs,KR-NOROO-007,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,3
+base_zs,KR-OCI-003,train,피부 부식성/피부 자극성,구분 1,,구분 1,구분 1,DOC_WEAKER,NEEDS_REVIEW,0
+base_zs,KR-OCI-003,train,심한 눈 손상성/눈 자극성,구분 1,,구분 1,구분 1,DOC_WEAKER,NEEDS_REVIEW,0
+base_zs,KR-OCI-003,train,피부 과민성,,,,,INSUFFICIENT,NEEDS_REVIEW,0
+base_zs,KR-OCI-004,train,피부 부식성/피부 자극성,구분 1,,구분 1,구분 1,DOC_WEAKER,NEEDS_REVIEW,0
+base_zs,KR-OCI-004,train,심한 눈 손상성/눈 자극성,구분 1,,구분 1,구분 1,DOC_WEAKER,NEEDS_REVIEW,0
+base_zs,KR-OCI-004,train,피부 과민성,,,,,INSUFFICIENT,NEEDS_REVIEW,0
+base_zs,KR-OCI-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,0
+base_zs,KR-OCI-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,0
+base_zs,KR-OCI-006,train,피부 과민성,,,,,MATCH,SCHEMA_ERROR,0
+base_zs,KR-SOTL-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,4
+base_zs,KR-SOTL-001,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,4
+base_zs,KR-SOTL-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,4
+base_fs,KR-ASIACEM-001,val,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+base_fs,KR-ASIACEM-001,val,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+base_fs,KR-ASIACEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+base_fs,KR-GSC-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+base_fs,KR-GSC-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+base_fs,KR-GSC-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+base_fs,KR-GSC-002,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,2
+base_fs,KR-GSC-002,train,심한 눈 손상성/눈 자극성,,,구분 2,구분 1,DOC_WEAKER,OK,2
+base_fs,KR-GSC-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+base_fs,KR-GSC-003,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+base_fs,KR-GSC-003,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+base_fs,KR-GSC-003,train,피부 과민성,,,,,MATCH,OK,0
+base_fs,KR-GSC-004,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+base_fs,KR-GSC-004,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+base_fs,KR-GSC-004,train,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+base_fs,KR-HANIL-001,train,피부 부식성/피부 자극성,,구분 1,,구분 1,BORDERLINE,INCONSISTENT,4
+base_fs,KR-HANIL-001,train,심한 눈 손상성/눈 자극성,,구분 1,,구분 1,BORDERLINE,INCONSISTENT,4
+base_fs,KR-HANIL-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,INCONSISTENT,4
+base_fs,KR-HANIL-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_fs,KR-HANIL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_fs,KR-HANIL-002,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,1
+base_fs,KR-HANIL-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,0
+base_fs,KR-HANIL-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,0
+base_fs,KR-HANIL-003,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,0
+base_fs,KR-HANIL-004,train,피부 부식성/피부 자극성,,,구분 2,구분 1,DOC_WEAKER,OK,2
+base_fs,KR-HANIL-004,train,심한 눈 손상성/눈 자극성,,,구분 1,구분 1,DOC_WEAKER,OK,2
+base_fs,KR-HANIL-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+base_fs,KR-HANIL-005,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_fs,KR-HANIL-005,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,2
+base_fs,KR-HANIL-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_fs,KR-HANIL-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_fs,KR-HANIL-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,1
+base_fs,KR-HANIL-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_fs,KR-HENKEL-001,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,NEEDS_REVIEW,2
+base_fs,KR-HENKEL-001,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,2
+base_fs,KR-HENKEL-001,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,2
+base_fs,KR-HENKEL-002,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,NEEDS_REVIEW,2
+base_fs,KR-HENKEL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_fs,KR-HENKEL-002,train,피부 과민성,,,,구분 1,BORDERLINE,NEEDS_REVIEW,2
+base_fs,KR-ITW-001,val,피부 부식성/피부 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,NEEDS_REVIEW,1
+base_fs,KR-ITW-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,NEEDS_REVIEW,1
+base_fs,KR-ITW-001,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,1
+base_fs,KR-ITW-002,val,피부 부식성/피부 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,OK,1
+base_fs,KR-ITW-002,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+base_fs,KR-ITW-002,val,피부 과민성,구분 1,,구분 1,구분 1,DOC_WEAKER,OK,1
+base_fs,KR-KCC-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+base_fs,KR-KCC-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+base_fs,KR-KCC-001,val,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+base_fs,KR-KUMHO-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_fs,KR-KUMHO-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_fs,KR-KUMHO-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_fs,KR-KUMHO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_fs,KR-KUMHO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_fs,KR-KUMHO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+base_fs,KR-KUMHO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+base_fs,KR-KUMHO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+base_fs,KR-KUMHO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+base_fs,KR-KUMHO-006,train,피부 부식성/피부 자극성,,,,,MATCH,OK,0
+base_fs,KR-KUMHO-006,train,심한 눈 손상성/눈 자극성,,,,구분 2,BORDERLINE,OK,0
+base_fs,KR-KUMHO-006,train,피부 과민성,구분 1,구분 1,,구분 1,BORDERLINE,OK,0
+base_fs,KR-NEOGEN-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+base_fs,KR-NEOGEN-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+base_fs,KR-NEOGEN-001,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+base_fs,KR-NEOGEN-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,3
+base_fs,KR-NEOGEN-002,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,SCHEMA_ERROR,3
+base_fs,KR-NEOGEN-002,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,3
+base_fs,KR-NHCHEM-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_fs,KR-NHCHEM-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_fs,KR-NHCHEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+base_fs,KR-NOROO-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_fs,KR-NOROO-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_fs,KR-NOROO-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+base_fs,KR-NOROO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_fs,KR-NOROO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_fs,KR-NOROO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_fs,KR-NOROO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,5
+base_fs,KR-NOROO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,5
+base_fs,KR-NOROO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,5
+base_fs,KR-NOROO-005,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_fs,KR-NOROO-005,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,NEEDS_REVIEW,1
+base_fs,KR-NOROO-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_fs,KR-NOROO-006,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,NEEDS_REVIEW,11
+base_fs,KR-NOROO-006,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,NEEDS_REVIEW,11
+base_fs,KR-NOROO-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,11
+base_fs,KR-NOROO-007,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,3
+base_fs,KR-NOROO-007,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,3
+base_fs,KR-NOROO-007,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,3
+base_fs,KR-OCI-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+base_fs,KR-OCI-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+base_fs,KR-OCI-003,train,피부 과민성,,,,,MATCH,NEEDS_REVIEW,0
+base_fs,KR-OCI-004,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+base_fs,KR-OCI-004,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+base_fs,KR-OCI-004,train,피부 과민성,,,,,MATCH,OK,0
+base_fs,KR-OCI-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,0
+base_fs,KR-OCI-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,0
+base_fs,KR-OCI-006,train,피부 과민성,,,,,MATCH,INCONSISTENT,0
+base_fs,KR-SOTL-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,4
+base_fs,KR-SOTL-001,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,4
+base_fs,KR-SOTL-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,4
+r1,KR-ASIACEM-001,val,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+r1,KR-ASIACEM-001,val,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1,KR-ASIACEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1,KR-GSC-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-GSC-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-GSC-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-GSC-002,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,2
+r1,KR-GSC-002,train,심한 눈 손상성/눈 자극성,,,구분 2,구분 1,DOC_WEAKER,OK,2
+r1,KR-GSC-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1,KR-GSC-003,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+r1,KR-GSC-003,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+r1,KR-GSC-003,train,피부 과민성,,,,,MATCH,OK,0
+r1,KR-GSC-004,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+r1,KR-GSC-004,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+r1,KR-GSC-004,train,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+r1,KR-HANIL-001,train,피부 부식성/피부 자극성,,,,,계산 불가,SCHEMA_ERROR,
+r1,KR-HANIL-001,train,심한 눈 손상성/눈 자극성,,,,,계산 불가,SCHEMA_ERROR,
+r1,KR-HANIL-001,train,피부 과민성,,,,,계산 불가,SCHEMA_ERROR,
+r1,KR-HANIL-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,INCONSISTENT,1
+r1,KR-HANIL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,INCONSISTENT,1
+r1,KR-HANIL-002,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,1
+r1,KR-HANIL-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1,KR-HANIL-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1,KR-HANIL-003,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1,KR-HANIL-004,train,피부 부식성/피부 자극성,,,구분 2,구분 1,DOC_WEAKER,OK,2
+r1,KR-HANIL-004,train,심한 눈 손상성/눈 자극성,,,구분 1,구분 1,DOC_WEAKER,OK,2
+r1,KR-HANIL-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1,KR-HANIL-005,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+r1,KR-HANIL-005,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1,KR-HANIL-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1,KR-HANIL-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,1
+r1,KR-HANIL-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,1
+r1,KR-HANIL-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-HENKEL-001,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,2
+r1,KR-HENKEL-001,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1,KR-HENKEL-001,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1,KR-HENKEL-002,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,2
+r1,KR-HENKEL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,2
+r1,KR-HENKEL-002,train,피부 과민성,,,,구분 1,BORDERLINE,OK,2
+r1,KR-ITW-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1,KR-ITW-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1,KR-ITW-001,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1,KR-ITW-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+r1,KR-ITW-002,val,심한 눈 손상성/눈 자극성,,,,구분 1,BORDERLINE,OK,1
+r1,KR-ITW-002,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,1
+r1,KR-KCC-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1,KR-KCC-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1,KR-KCC-001,val,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+r1,KR-KUMHO-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-KUMHO-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-KUMHO-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-KUMHO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1,KR-KUMHO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1,KR-KUMHO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1,KR-KUMHO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-KUMHO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-KUMHO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-KUMHO-006,train,피부 부식성/피부 자극성,,,,,MATCH,OK,0
+r1,KR-KUMHO-006,train,심한 눈 손상성/눈 자극성,,,,구분 2,BORDERLINE,OK,0
+r1,KR-KUMHO-006,train,피부 과민성,구분 1,구분 1,,구분 1,BORDERLINE,OK,0
+r1,KR-NEOGEN-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1,KR-NEOGEN-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1,KR-NEOGEN-001,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1,KR-NEOGEN-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,3
+r1,KR-NEOGEN-002,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,SCHEMA_ERROR,3
+r1,KR-NEOGEN-002,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,3
+r1,KR-NHCHEM-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+r1,KR-NHCHEM-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+r1,KR-NHCHEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-NOROO-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1,KR-NOROO-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1,KR-NOROO-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1,KR-NOROO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-NOROO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-NOROO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1,KR-NOROO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,5
+r1,KR-NOROO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,5
+r1,KR-NOROO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,5
+r1,KR-NOROO-005,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1,KR-NOROO-005,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,NEEDS_REVIEW,2
+r1,KR-NOROO-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1,KR-NOROO-006,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,5
+r1,KR-NOROO-006,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,OK,5
+r1,KR-NOROO-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,5
+r1,KR-NOROO-007,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,3
+r1,KR-NOROO-007,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,3
+r1,KR-NOROO-007,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,3
+r1,KR-OCI-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+r1,KR-OCI-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+r1,KR-OCI-003,train,피부 과민성,,,,,MATCH,NEEDS_REVIEW,0
+r1,KR-OCI-004,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1,KR-OCI-004,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1,KR-OCI-004,train,피부 과민성,,,,,MATCH,OK,0
+r1,KR-OCI-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1,KR-OCI-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1,KR-OCI-006,train,피부 과민성,,,,,MATCH,OK,0
+r1,KR-SOTL-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,4
+r1,KR-SOTL-001,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,4
+r1,KR-SOTL-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,4
+r1_s43,KR-ASIACEM-001,val,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+r1_s43,KR-ASIACEM-001,val,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1_s43,KR-ASIACEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1_s43,KR-GSC-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+r1_s43,KR-GSC-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+r1_s43,KR-GSC-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+r1_s43,KR-GSC-002,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+r1_s43,KR-GSC-002,train,심한 눈 손상성/눈 자극성,,,구분 2,구분 1,DOC_WEAKER,SCHEMA_ERROR,2
+r1_s43,KR-GSC-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+r1_s43,KR-GSC-003,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+r1_s43,KR-GSC-003,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+r1_s43,KR-GSC-003,train,피부 과민성,,,,,MATCH,OK,0
+r1_s43,KR-GSC-004,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+r1_s43,KR-GSC-004,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+r1_s43,KR-GSC-004,train,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+r1_s43,KR-HANIL-001,train,피부 부식성/피부 자극성,,,,,계산 불가,SCHEMA_ERROR,
+r1_s43,KR-HANIL-001,train,심한 눈 손상성/눈 자극성,,,,,계산 불가,SCHEMA_ERROR,
+r1_s43,KR-HANIL-001,train,피부 과민성,,,,,계산 불가,SCHEMA_ERROR,
+r1_s43,KR-HANIL-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,INCONSISTENT,1
+r1_s43,KR-HANIL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,INCONSISTENT,1
+r1_s43,KR-HANIL-002,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,1
+r1_s43,KR-HANIL-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,0
+r1_s43,KR-HANIL-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,0
+r1_s43,KR-HANIL-003,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,0
+r1_s43,KR-HANIL-004,train,피부 부식성/피부 자극성,,,구분 2,구분 1,DOC_WEAKER,OK,2
+r1_s43,KR-HANIL-004,train,심한 눈 손상성/눈 자극성,,,구분 1,구분 1,DOC_WEAKER,OK,2
+r1_s43,KR-HANIL-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1_s43,KR-HANIL-005,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+r1_s43,KR-HANIL-005,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1_s43,KR-HANIL-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1_s43,KR-HANIL-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-HANIL-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,1
+r1_s43,KR-HANIL-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-HENKEL-001,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,2
+r1_s43,KR-HENKEL-001,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1_s43,KR-HENKEL-001,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1_s43,KR-HENKEL-002,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,NEEDS_REVIEW,2
+r1_s43,KR-HENKEL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_s43,KR-HENKEL-002,train,피부 과민성,,,,구분 1,BORDERLINE,NEEDS_REVIEW,2
+r1_s43,KR-ITW-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1_s43,KR-ITW-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1_s43,KR-ITW-001,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_s43,KR-ITW-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-ITW-002,val,심한 눈 손상성/눈 자극성,,,,구분 1,BORDERLINE,OK,1
+r1_s43,KR-ITW-002,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,1
+r1_s43,KR-KCC-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1_s43,KR-KCC-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1_s43,KR-KCC-001,val,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+r1_s43,KR-KUMHO-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-KUMHO-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-KUMHO-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-KUMHO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_s43,KR-KUMHO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_s43,KR-KUMHO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_s43,KR-KUMHO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-KUMHO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-KUMHO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-KUMHO-006,train,피부 부식성/피부 자극성,,,,,MATCH,OK,0
+r1_s43,KR-KUMHO-006,train,심한 눈 손상성/눈 자극성,,,,구분 2,BORDERLINE,OK,0
+r1_s43,KR-KUMHO-006,train,피부 과민성,구분 1,구분 1,,구분 1,BORDERLINE,OK,0
+r1_s43,KR-NEOGEN-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1_s43,KR-NEOGEN-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1_s43,KR-NEOGEN-001,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1_s43,KR-NEOGEN-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,4
+r1_s43,KR-NEOGEN-002,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,SCHEMA_ERROR,4
+r1_s43,KR-NEOGEN-002,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,4
+r1_s43,KR-NHCHEM-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-NHCHEM-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-NHCHEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-NOROO-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_s43,KR-NOROO-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_s43,KR-NOROO-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_s43,KR-NOROO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-NOROO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-NOROO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1_s43,KR-NOROO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,5
+r1_s43,KR-NOROO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,5
+r1_s43,KR-NOROO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,5
+r1_s43,KR-NOROO-005,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_s43,KR-NOROO-005,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,NEEDS_REVIEW,1
+r1_s43,KR-NOROO-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_s43,KR-NOROO-006,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,4
+r1_s43,KR-NOROO-006,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,OK,4
+r1_s43,KR-NOROO-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,4
+r1_s43,KR-NOROO-007,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,3
+r1_s43,KR-NOROO-007,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,3
+r1_s43,KR-NOROO-007,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,3
+r1_s43,KR-OCI-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+r1_s43,KR-OCI-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+r1_s43,KR-OCI-003,train,피부 과민성,,,,,MATCH,NEEDS_REVIEW,0
+r1_s43,KR-OCI-004,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_s43,KR-OCI-004,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_s43,KR-OCI-004,train,피부 과민성,,,,,MATCH,OK,0
+r1_s43,KR-OCI-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,0
+r1_s43,KR-OCI-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,SCHEMA_ERROR,0
+r1_s43,KR-OCI-006,train,피부 과민성,,,,,MATCH,SCHEMA_ERROR,0
+r1_s43,KR-SOTL-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,4
+r1_s43,KR-SOTL-001,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,4
+r1_s43,KR-SOTL-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,4
+r1_aug,KR-ASIACEM-001,val,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+r1_aug,KR-ASIACEM-001,val,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1_aug,KR-ASIACEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1_aug,KR-GSC-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+r1_aug,KR-GSC-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+r1_aug,KR-GSC-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,1
+r1_aug,KR-GSC-002,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+r1_aug,KR-GSC-002,train,심한 눈 손상성/눈 자극성,,,구분 2,구분 1,DOC_WEAKER,SCHEMA_ERROR,2
+r1_aug,KR-GSC-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,2
+r1_aug,KR-GSC-003,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+r1_aug,KR-GSC-003,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+r1_aug,KR-GSC-003,train,피부 과민성,,,,,MATCH,OK,0
+r1_aug,KR-GSC-004,train,피부 부식성/피부 자극성,,,구분 2,구분 2,DOC_WEAKER,OK,0
+r1_aug,KR-GSC-004,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+r1_aug,KR-GSC-004,train,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+r1_aug,KR-HANIL-001,train,피부 부식성/피부 자극성,,,,,계산 불가,SCHEMA_ERROR,
+r1_aug,KR-HANIL-001,train,심한 눈 손상성/눈 자극성,,,,,계산 불가,SCHEMA_ERROR,
+r1_aug,KR-HANIL-001,train,피부 과민성,,,,,계산 불가,SCHEMA_ERROR,
+r1_aug,KR-HANIL-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,INCONSISTENT,1
+r1_aug,KR-HANIL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,INCONSISTENT,1
+r1_aug,KR-HANIL-002,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,INCONSISTENT,1
+r1_aug,KR-HANIL-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_aug,KR-HANIL-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_aug,KR-HANIL-003,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_aug,KR-HANIL-004,train,피부 부식성/피부 자극성,,,구분 2,구분 1,DOC_WEAKER,OK,2
+r1_aug,KR-HANIL-004,train,심한 눈 손상성/눈 자극성,,,구분 1,구분 1,DOC_WEAKER,OK,2
+r1_aug,KR-HANIL-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1_aug,KR-HANIL-005,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,2
+r1_aug,KR-HANIL-005,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1_aug,KR-HANIL-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,2
+r1_aug,KR-HANIL-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 2,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-HANIL-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,1
+r1_aug,KR-HANIL-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-HENKEL-001,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,2
+r1_aug,KR-HENKEL-001,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1_aug,KR-HENKEL-001,train,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,2
+r1_aug,KR-HENKEL-002,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,2
+r1_aug,KR-HENKEL-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,2
+r1_aug,KR-HENKEL-002,train,피부 과민성,,,,구분 1,BORDERLINE,OK,2
+r1_aug,KR-ITW-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1_aug,KR-ITW-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1_aug,KR-ITW-001,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_aug,KR-ITW-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-ITW-002,val,심한 눈 손상성/눈 자극성,,,,구분 1,BORDERLINE,OK,1
+r1_aug,KR-ITW-002,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,1
+r1_aug,KR-KCC-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1_aug,KR-KCC-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
+r1_aug,KR-KCC-001,val,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
+r1_aug,KR-KUMHO-001,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-KUMHO-001,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-KUMHO-001,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-KUMHO-003,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_aug,KR-KUMHO-003,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_aug,KR-KUMHO-003,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_aug,KR-KUMHO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-KUMHO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-KUMHO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,1
+r1_aug,KR-KUMHO-006,train,피부 부식성/피부 자극성,,,,,MATCH,OK,0
+r1_aug,KR-KUMHO-006,train,심한 눈 손상성/눈 자극성,,,,구분 2,BORDERLINE,OK,0
+r1_aug,KR-KUMHO-006,train,피부 과민성,구분 1,구분 1,,구분 1,BORDERLINE,OK,0
+r1_aug,KR-NEOGEN-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1_aug,KR-NEOGEN-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1_aug,KR-NEOGEN-001,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,6
+r1_aug,KR-NEOGEN-002,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,SCHEMA_ERROR,4
+r1_aug,KR-NEOGEN-002,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,SCHEMA_ERROR,4
+r1_aug,KR-NEOGEN-002,val,피부 과민성,구분 1,구분 1,,구분 1,INSUFFICIENT,SCHEMA_ERROR,4
+r1_aug,KR-NHCHEM-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_aug,KR-NHCHEM-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_aug,KR-NHCHEM-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_aug,KR-NOROO-002,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_aug,KR-NOROO-002,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_aug,KR-NOROO-002,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,2
+r1_aug,KR-NOROO-003,train,피부 부식성/피부 자극성,,,,,MATCH,OK,0
+r1_aug,KR-NOROO-003,train,심한 눈 손상성/눈 자극성,,,,,MATCH,OK,0
+r1_aug,KR-NOROO-003,train,피부 과민성,,,,,MATCH,OK,0
+r1_aug,KR-NOROO-004,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,5
+r1_aug,KR-NOROO-004,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,5
+r1_aug,KR-NOROO-004,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,5
+r1_aug,KR-NOROO-005,train,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_aug,KR-NOROO-005,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,NEEDS_REVIEW,1
+r1_aug,KR-NOROO-005,train,피부 과민성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+r1_aug,KR-NOROO-006,train,피부 부식성/피부 자극성,,,,구분 1,BORDERLINE,OK,5
+r1_aug,KR-NOROO-006,train,심한 눈 손상성/눈 자극성,구분 2,구분 2,,구분 1,BORDERLINE,OK,5
+r1_aug,KR-NOROO-006,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,5
+r1_aug,KR-NOROO-007,train,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,3
+r1_aug,KR-NOROO-007,train,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,3
+r1_aug,KR-NOROO-007,train,피부 과민성,,,,구분 1,INSUFFICIENT,OK,3
+r1_aug,KR-OCI-003,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+r1_aug,KR-OCI-003,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,0
+r1_aug,KR-OCI-003,train,피부 과민성,,,,,MATCH,NEEDS_REVIEW,0
+r1_aug,KR-OCI-004,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_aug,KR-OCI-004,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_aug,KR-OCI-004,train,피부 과민성,,,,,MATCH,OK,0
+r1_aug,KR-OCI-006,train,피부 부식성/피부 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_aug,KR-OCI-006,train,심한 눈 손상성/눈 자극성,구분 1,구분 1,구분 1,구분 1,MATCH,OK,0
+r1_aug,KR-OCI-006,train,피부 과민성,,,,,MATCH,OK,0
+r1_aug,KR-SOTL-001,val,피부 부식성/피부 자극성,,,,구분 1,INSUFFICIENT,OK,4
+r1_aug,KR-SOTL-001,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,4
+r1_aug,KR-SOTL-001,val,피부 과민성,,,,구분 1,INSUFFICIENT,OK,4
