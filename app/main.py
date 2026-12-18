@@ -3,13 +3,14 @@
 
   python3 -m app.main load-val     # 저장된 val 출력(qlora_r1 · base_fs)을 DB에 적재 — "재생 결과", 이미 있으면 건너뜀
   python3 -m app.main serve        # http://127.0.0.1:8000
-  python3 -m app.main serve --preload   # 시연용: 켤 때 모델을 미리 올려 첫 업로드가 모델 적재를 기다리지 않게
-  MSDS_BACKEND=fake MSDS_DATA_DIR=data/db/fake python3 -m app.main serve   # GPU 없이 시험(가짜 모델, app/backends/fake.py)
+  python3 -m app.worker            # 추출 워커(모델은 여기에 올린다). Redis가 필요하다 — web/README.md "추출 서버"
   cd web && npm run dev            # → http://localhost:5173/workspace.html?mode=api (vite가 API 경로를 8000으로 넘김)
 
 엔드포인트(plan 7절)
   GET  /documents       DB 문서 → 화면 Document 모양(extraction · rule_results · reviews · confirmed_fields)
-  POST /extract         PDF 업로드 → 1~3항 텍스트 → 모델(r1 QLoRA 또는 Base few-shot, app/backends/) → Rule Engine → 4개 테이블 적재
+  POST /extract         PDF 업로드 → 1~3항 텍스트 확인 → 작업 접수(바로 응답). 워커가 모델(r1 QLoRA 또는 Base few-shot) → Rule Engine → 4개 테이블 적재
+  GET  /jobs            진행 중 · 최근 실패한 작업, 워커 상태
+  GET  /jobs/{id}       작업 1건. 성공했으면 document 포함
   POST /confirm         담당자 확정값 → msds_reviews
   POST /owner           문서 담당자 지정(팀원 목록 TEAM 또는 미지정) → meta/{document_id}.json의 owner
   POST /compare         val 실험 비교표(app/web_results.build_compare — test 수치 아님)
@@ -25,7 +26,7 @@ msds_reviews의 field_path: 필드 키(product_name · ingredients · …) 한 �
 
 - 재생 결과(load-val)는 모델을 다시 돌린 것이 아니라 저장된 val 출력을 적재한 것이다. 화면의 구분 · 모델 칸에 표시한다.
 - test 문서는 이 서버에 올리지 않는다. report/test_manifest.csv(봉인 해시)에 있는 파일은 업로드를 거부한다.
-- 모델 출력이 JSON이 아니어도 DB에는 원본 출력으로 적재하고(조용히 버리지 않음) 요청에는 실패로 답한다.
+- 모델 출력이 JSON이 아니어도 DB에는 원본 출력으로 적재하고(조용히 버리지 않음) 작업은 실패(INVALID_OUTPUT)로 남긴다.
 """
 from __future__ import annotations
 
@@ -35,7 +36,6 @@ import json
 import os
 import re
 import sys
-import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -45,11 +45,11 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fastapi import Body, FastAPI, File, Form, HTTPException, Query, UploadFile  # noqa: E402
+from fastapi import Body, FastAPI, File, Form, HTTPException, Query, Response, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 
-from app import jobs  # noqa: E402
-from app.backends import MODELS, Backend, get_backend  # noqa: E402
+from app import job_queue, jobs  # noqa: E402
+from app.backends import MODELS  # noqa: E402
 from app.db import connect, hash_file, init_db, insert_extraction, save_confirmation, transaction  # noqa: E402
 from app.pipeline_run import _log_failure, get_text  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
@@ -103,9 +103,13 @@ def write_meta(document_id: int, meta: dict) -> None:
     write_atomic(META / f"{document_id}.json", json.dumps(meta, ensure_ascii=False).encode("utf-8"))
 
 
+def upload_path(sha: str, name: str) -> Path:
+    return UPLOADS / sha[:16] / name
+
+
 def store_upload(data: bytes, sha: str, name: str) -> Path:
     """업로드 PDF를 uploads/{해시 앞 16자}/{파일명}에 둔다. 같은 내용이 온전히 있으면 다시 쓰지 않는다."""
-    path = UPLOADS / sha[:16] / name
+    path = upload_path(sha, name)
     if not (path.is_file() and hash_file(path) == sha):
         write_atomic(path, data)
     return path
@@ -153,28 +157,6 @@ def ingest(conn, pdf_path: Path, model_name: str, raw: str, text: str, key: str,
                         error_detail=None if shown else "모델 출력이 올바른 JSON이 아닙니다.")
         write_meta(document_id, meta)
     return document_id, shown
-
-
-def process_job(conn, job: dict, attempt: int, pdf_path: Path, text: str, backend: Backend) -> tuple[int, bool]:
-    """잡은 작업 1건: 추론 → 저장 + 작업 완료. → (document_id, 화면에 보일 수 있는지)
-    실패하면 작업에 사유를 남기고 예외를 그대로 올린다. 처리하는 동안 작업 기한을 계속 미룬다."""
-    ref = (job["id"], attempt)
-    code = jobs.INFERENCE_ERROR
-    try:
-        with jobs.keep_alive(db, *ref):
-            out = backend.predict(text, job["model_name"])
-            code = jobs.INTERNAL_ERROR
-            return ingest(conn, pdf_path, job["model_name"], out["raw"], text, pdf_path.stem, {
-                "origin": "upload", "backend": backend.name, "job_id": job["id"],
-                "seconds": out["seconds"], "input_tokens": out["input_tokens"],
-                "output_tokens": out["output_tokens"], "hit_max_new_tokens": out["hit_max_new_tokens"],
-                "prompt_version": out["prompt_version"], "base": out["base"], "adapter": out["adapter"],
-                "fewshot_doc_ids": out["fewshot_doc_ids"], "generated_at": datetime.now(timezone.utc).isoformat()}, job=ref)
-    except jobs.JobLost:
-        raise
-    except Exception as issue:
-        jobs.fail(conn, *ref, code, f"{type(issue).__name__}: {issue}")
-        raise
 
 
 # ---------------------------------------------------------------- DB → 화면 Document
@@ -300,7 +282,9 @@ def database_rows(table: str = "msds_documents", limit: int = Query(25, ge=1, le
 
 
 @app.post("/extract")
-def extract(file: UploadFile = File(...), model: str = Form("qlora")):
+def extract(response: Response, file: UploadFile = File(...), model: str = Form("qlora")):
+    """PDF를 확인하고 작업을 접수한다. 추론은 워커(app/worker.py)가 한다.
+    새 작업이면 202, 같은 파일 · 같은 모델이 진행 중이면 그 작업을 200으로 돌려준다."""
     if model not in MODELS:
         raise HTTPException(422, f"model은 {MODELS} 중 하나여야 합니다.")
     data = file.file.read(MAX_UPLOAD + 1)
@@ -316,30 +300,51 @@ def extract(file: UploadFile = File(...), model: str = Form("qlora")):
     if text is None:
         _log_failure(reason or "TEXT_EXTRACTION_FAILED", pdf_path, model, DB_DIR)
         raise HTTPException(422, f"1~3항 텍스트를 뽑지 못했습니다: {reason} (data/db/_failures.csv에 기록)")
-    try:
-        backend = get_backend()
-    except RuntimeError as issue:  # 백엔드 설정 오류
-        raise HTTPException(503, f"모델을 올리지 못했습니다: {issue}") from None
-
     conn = db()
     try:
-        job, _ = jobs.submit(conn, pdf_path.name, sha, model)
-        attempt = jobs.claim(conn, job["id"])
-        if attempt is None:
-            raise HTTPException(409, "같은 문서를 이미 추출하고 있습니다. 끝난 뒤 문서 목록에서 확인해 주세요.")
-        try:
-            document_id, shown = process_job(conn, job, attempt, pdf_path, text, backend)
-        except jobs.JobLost:
-            raise HTTPException(409, "처리가 오래 멈춰 작업이 다른 요청으로 넘어갔습니다. 문서 목록에서 확인해 주세요.") from None
-        except RuntimeError as issue:  # 실험 고정 · 어댑터 · 스냅샷 확인 실패, 추론 오류
-            raise HTTPException(503, f"모델을 올리지 못했습니다: {issue}") from None
-        if not shown:
-            raise HTTPException(422, f"모델 출력이 올바른 JSON이 아닙니다. DB에는 원본 출력으로 적재했습니다(document_id={document_id}).")
-        row = conn.execute("SELECT * FROM msds_documents WHERE id = ?", (document_id,)).fetchone()
-        doc, _ = to_document(conn, row)
+        job, created = jobs.submit(conn, pdf_path.name, sha, model)
+        # 먼저 DB에 기록했으므로 큐에 넣지 못해도 접수는 성공이다(app/job_queue.py)
+        if created:
+            job_queue.try_send(job["id"])
+        response.status_code = 202 if created else 200
+        return {"job": job_view(conn, job), "created": created, "worker": job_queue.worker_state()}
     finally:
         conn.close()
-    return {"document": doc}
+
+
+def job_view(conn, job: dict) -> dict:
+    code = job["error_code"]
+    return {**{k: job[k] for k in ("id", "file_name", "model_name", "status", "attempt", "created_at", "started_at", "finished_at")},
+            "model_label": MODEL_LABEL.get(job["model_name"], job["model_name"]),
+            "ahead": jobs.ahead(conn, job) if job["status"] == "queued" else 0,
+            "error": {"code": code, "message": jobs.MESSAGES.get(code, code), "detail": job["error_detail"]} if code else None}
+
+
+@app.get("/jobs")
+def list_jobs():
+    """진행 중인 작업과 최근에 실패한 작업."""
+    conn = db()
+    try:
+        return {"jobs": [job_view(conn, job) for job in jobs.to_show(conn)], "worker": job_queue.worker_state()}
+    finally:
+        conn.close()
+
+
+@app.get("/jobs/{job_id}")
+def get_job(job_id: str):
+    """작업 1건. 성공했으면 document에 결과를 함께 준다."""
+    conn = db()
+    try:
+        job = jobs.get(conn, job_id)
+        if job is None:
+            raise HTTPException(404, f"작업이 없습니다: {job_id}")
+        doc = None
+        if job["status"] == "succeeded":
+            row = conn.execute("SELECT * FROM msds_documents WHERE id = ?", (job["document_id"],)).fetchone()
+            doc, _ = to_document(conn, row)
+        return {"job": job_view(conn, job), "document": doc}
+    finally:
+        conn.close()
 
 
 @app.post("/confirm")
@@ -494,24 +499,13 @@ def main(argv=None):
     ap.add_argument("command", choices=["serve", "load-val"])
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
-    ap.add_argument("--preload", action="store_true",
-                    help="serve: 켤 때 모델(베이스 + r1 어댑터)을 미리 올린다. 첫 업로드 대기를 없애는 시연용")
     args = ap.parse_args(argv)
     if args.command == "load-val":
         load_val()
     else:
         import uvicorn
 
-        try:
-            backend = get_backend()  # 설정이 잘못됐으면 첫 업로드가 아니라 지금 알린다
-        except RuntimeError as issue:
-            ap.error(str(issue))
-        print(f"추론 백엔드: {backend.name} · 저장 폴더: {DB_DIR}", flush=True)
-        if args.preload:
-            print("모델을 미리 올리는 중…", flush=True)
-            t0 = time.perf_counter()
-            backend.load()
-            print(f"모델 준비 완료 {time.perf_counter() - t0:.1f}초 — 첫 업로드부터 생성 시간만 걸린다", flush=True)
+        print(f"저장 폴더: {DB_DIR} · 추출은 워커가 합니다(다른 터미널에서 python3 -m app.worker)", flush=True)
         uvicorn.run(app, host=args.host, port=args.port)
 
 

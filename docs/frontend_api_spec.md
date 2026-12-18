@@ -6,7 +6,7 @@
 
 - 모든 경로는 프런트와 **같은 origin의 루트 경로**다. 예: `http://localhost:8000/documents`. 현재 프런트에는 별도 API base URL과 인증 헤더 설정이 없다. FastAPI에서 정적 파일을 `/`에 mount한다면 API 라우트를 mount보다 먼저 등록한다.
 - 성공 응답은 명시한 JSON(`Content-Type: application/json`) 또는 `POST /confirm`의 본문 없는 `204`다. 실패 시 JSON `{"detail":"사용자에게 보여 줄 한국어 오류 설명"}`을 돌려준다. 프런트는 HTTP 오류의 `detail` 문자열을 그대로 표시한다.
-- 프런트 요청 제한 시간은 **120초**다. 추출이 이 안에 끝나지 않는다면 비동기 작업 ID/조회 API와 그에 맞는 프런트 변경을 별도로 합의해야 한다.
+- 프런트 요청 제한 시간은 **120초**다(`/jobs`는 10초, `/jobs/{id}`는 30초, `/ask`는 180초). 추출은 이 시간과 상관없다. 접수만 하고 결과는 작업 조회로 받는다.
 - 추출 필드의 이름·자료형·상태값은 `src/schema.py`의 `MSDSLabel`을 따른다. `extraction`은 모델 원본이며, 담당자 수정값은 `reviews`에 별도로 저장한다. 프런트의 입력 검사는 사용 편의용이므로 서버에서도 검증한다.
 - 문서 목록, PDF, 비교 결과는 **허용된 작업 문서와 고정된 공개 가능 결과만** 제공한다. 봉인된 `test`·`test2` 원문, 정답, 상세 채점은 이 API에서 노출하거나 화면 요청으로 생성하지 않는다. `POST /compare`는 이미 생성된 val 집계의 조회이며 추론·채점을 실행하지 않는다.
 - 현재 화면은 한 번에 전체 문서를 받아 브라우저에서 검색·필터·CSV 다운로드를 수행한다. 페이지네이션/서버 검색은 아직 계약에 없다.
@@ -16,7 +16,9 @@
 | 화면 동작 | 요청 | 성공 응답 | 구현 상태 |
 |---|---|---|---|
 | 문서 목록 로드·새로고침 | `GET /documents` | `200 {"documents": [Document, ...]}` | 백엔드 구현 필요 |
-| PDF 업로드·추출 | `POST /extract` (`multipart/form-data`) | `200` 또는 `201 {"document": Document}` | 백엔드 구현 필요 |
+| PDF 업로드·추출 접수 | `POST /extract` (`multipart/form-data`) | `202`(새 작업) 또는 `200`(진행 중인 같은 작업) `{"job": Job, "created": bool, "worker": 상태}` | 백엔드 구현 완료 |
+| 진행 중 · 최근 실패한 작업 | `GET /jobs` | `200 {"jobs": [Job, ...], "worker": 상태}` | 백엔드 구현 완료 |
+| 작업 1건과 결과 | `GET /jobs/{id}` | `200 {"job": Job, "document": Document 또는 null}` | 백엔드 구현 완료 |
 | 5필드 검토 저장 | `POST /confirm` (`application/json`) | `200` JSON 또는 `204` | 백엔드 구현 필요 |
 | val 실험 결과 조회 | `POST /compare` (`application/json`) | `200 CompareResult` | 백엔드 구현 필요 |
 | MSDS 근거 질의 | `POST /ask` (`application/json`) | `200 AskResult` | 백엔드 구현 완료 |
@@ -39,9 +41,23 @@
 | `file` | PDF 파일 1개 | 최대 30 MiB. 현재 프런트는 `.pdf` 확장자와 `%PDF-` 헤더를 먼저 확인함 |
 | `model` | 문자열 | `base` 또는 `qlora` |
 
-응답은 새 문서의 완전한 `Document`를 `document` 키에 담는다. 프런트는 반환된 문서를 목록 맨 앞에 추가하고 검토 화면으로 이동한다. `document.extraction`이 없으면 오류로 처리한다. 파일 크기·형식, PDF 판독 가능 여부, 모델 사용 가능 여부는 서버에서도 검사하고 실패 원인을 `detail`로 반환한다. 현재 화면은 동기 추출만 처리하며, 서버 응답이 오기 전까지 `추출 중`으로 표시한다.
+추론을 기다리지 않고 작업을 접수한 뒤 바로 답한다. 파일 크기·형식, 봉인 문서 여부, 1~3항 텍스트를 뽑을 수 있는지는 접수 전에 검사하고 실패 원인을 `detail`로 반환한다. 같은 파일·같은 모델이 이미 진행 중이면 새로 만들지 않고 그 작업을 `200`, `created: false`로 돌려준다. 끝난 뒤 다시 올리면 새 작업이고 문서의 `revision`이 올라간다.
 
-응답 외형은 `{ "document": Document }`다. 이때 `Document`는 아래 예시처럼 `extraction` 전체를 포함한 JSON 객체다.
+`Job`의 구조:
+
+```json
+{
+  "id": "0b0e…", "file_name": "sample.pdf", "model_name": "qlora", "model_label": "QLoRA r1",
+  "status": "queued", "attempt": 0, "ahead": 2,
+  "created_at": "…", "started_at": null, "finished_at": null, "error": null
+}
+```
+
+- `status`: `queued`(대기) · `running`(추출 중) · `succeeded` · `failed`. `ahead`는 먼저 접수돼 아직 끝나지 않은 작업 수다.
+- `error`: `{"code", "message", "detail"}`. `message`가 화면에 보일 한국어 문장이다. 일시적일 수 있는 오류는 한 번 더 시도하므로 `queued`에도 있을 수 있다. 코드는 `app/jobs.py`에 있다.
+- `worker`: `ready` · `loading`(모델 올리는 중) · `off`(꺼짐) · `unknown`(Redis에 연결할 수 없음). `ready`가 아니어도 접수는 성공이고, 워커가 준비되면 처리한다.
+
+프런트는 진행 중인 작업이 있을 때만 `GET /jobs`를 2초마다 부른다. 목록에서 빠지거나 실패한 작업은 `GET /jobs/{id}`로 한 번 읽어, 성공했으면 `document`를 목록 맨 앞에 추가한다. `document`는 아래 예시처럼 `extraction` 전체를 포함한 완전한 `Document`다. `GET /jobs`에는 진행 중인 작업과, 하루 안에 실패했고 다시 올리지 않은 작업만 있다.
 
 ### 3. `POST /confirm`
 
@@ -185,7 +201,7 @@
 연동 확인 순서:
 
 1. `GET /documents`가 빈 목록 또는 유효한 `Document` 배열을 반환하는지 확인한다.
-2. `POST /extract`로 텍스트 PDF 1개를 보내 `document.extraction` 전체와 열리는 `pdf_url`을 확인한다.
+2. `POST /extract`로 텍스트 PDF 1개를 보내고, `GET /jobs/{id}`가 `succeeded`가 되면 `document.extraction` 전체와 열리는 `pdf_url`을 확인한다.
 3. 다섯 검토 필드를 저장한 뒤 `GET /documents`에서 수정값·확정 목록이 유지되는지 확인한다. 모델 원본 `extraction`은 그대로여야 한다.
 4. `POST /compare`가 저장된 val 집계만 반환하는지, 없는 subset과 `test` 요청을 거부하는지 확인한다.
 

@@ -119,3 +119,27 @@ export const mixtureCalc = item => {
   const [low, high] = [item.calc_min || "분류 안 됨", item.calc_max || "분류 안 됨"];
   return low === high ? low : `${low} ~ ${high}`;
 };
+
+// ---- 추출 작업(API 모드)
+export const isActiveJob = job => job.status === "queued" || job.status === "running";
+
+// 방금 전까지 진행 중이었는데 새 목록에서는 아닌 작업 → 결과를 가져올 작업 번호
+export function endedJobIds(before, after) {
+  const active = new Set(after.filter(isActiveJob).map(job => job.id));
+  return before.filter(job => isActiveJob(job) && !active.has(job.id)).map(job => job.id);
+}
+
+export function jobStatus(job) {
+  if (job.status === "failed") return { label: "추출 실패", tone: "warning", detail: job.error?.message || "처리 중 오류가 났습니다." };
+  if (job.status === "running") return { label: "추출 중", tone: "neutral", detail: job.attempt > 1 ? "다시 시도하고 있습니다." : "모델이 문서를 읽고 있습니다." };
+  const order = job.ahead ? `앞에 ${job.ahead}건 있습니다.` : "다음 차례입니다.";
+  return { label: "대기", tone: "neutral", detail: job.error ? `${job.error.message} 한 번 더 시도합니다.` : order };
+}
+
+// 대기 중인 작업이 있는데 바로 처리할 수 없는 까닭
+export function workerNotice(jobs, worker) {
+  if (!jobs.some(isActiveJob)) return "";
+  return { off: "추출 워커가 꺼져 있습니다. 워커를 켜면 접수한 순서대로 처리합니다.",
+    loading: "워커가 모델을 올리고 있습니다. 준비되면 접수한 순서대로 처리합니다.",
+    unknown: "작업 큐(Redis)에 연결할 수 없습니다. 접수한 문서는 보관돼 있고, 연결되면 처리합니다." }[worker] || "";
+}

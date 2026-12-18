@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, API_MODE, source } from "./api.js";
 import { FIELD_DEFS } from "./data.js";
-import { ROUTES, applyReview, canConfirmMatched, count, current, download, downloadDocuments, effective, filteredDocuments, unverifiedHazard } from "./model.js";
+import { ROUTES, applyReview, canConfirmMatched, count, current, download, downloadDocuments, effective, endedJobIds, filteredDocuments, isActiveJob, jobStatus, unverifiedHazard } from "./model.js";
 
 function initialState() {
   return {
     view: ROUTES[location.hash.slice(1)] ? location.hash.slice(1) : "review",
-    documents: [], selectedId: null, field: "hazard_statements", expandedField: "hazard_statements", sourceTab: "original", resultTab: "fields",
+    documents: [], jobs: [], worker: null, selectedId: null, field: "hazard_statements", expandedField: "hazard_statements", sourceTab: "original", resultTab: "fields",
     page: 1, zoom: "fit", query: new URLSearchParams(location.search).get("search") || "",
     filters: { supplier: "", language: "", status: "", split: "" },
     checked: new Set(), columns: { submission: false, language: false, pages: false, owner: false },
@@ -69,16 +69,38 @@ export function useWorkspaceController() {
     });
   }, [update]);
 
+  // 작업 목록을 다시 읽고, 그사이 끝난 작업의 문서를 목록 맨 앞에 넣는다(검토 중인 문서와 저장 전 수정은 그대로 둔다)
+  const refreshJobs = useCallback(async () => {
+    const before = latest.current.jobs;
+    const { jobs, worker } = await api.jobs();
+    const ended = await Promise.all(endedJobIds(before, jobs).map(id => api.job(id)));
+    if (!alive.current) return;
+    const added = ended.map(item => item.document).filter(Boolean);
+    update(next => {
+      next.jobs = jobs;
+      next.worker = worker;
+      for (const doc of added) if (!next.documents.some(item => item.id === doc.id)) next.documents.unshift(doc);
+      next.selectedId ??= next.documents[0]?.id ?? null;
+    });
+    const failed = ended.find(item => item.job.status === "failed");
+    if (failed) notify(`${failed.job.file_name}: ${jobStatus(failed.job).detail}`, true);
+    else if (added.length) notify(added.length > 1 ? `문서 ${added.length}건을 추출했습니다.` : `${added[0].file_name} 추출을 마쳤습니다.`);
+  }, [update, notify]);
+
   const loadDocuments = useCallback(async () => {
     const request = ++docsRequest.current;
     patch({ busy: true });
     try {
+      // 작업을 먼저 읽는다 — 문서를 읽은 뒤 끝난 작업도 refreshJobs가 놓치지 않게
+      const { jobs, worker } = await api.jobs().catch(() => ({ jobs: latest.current.jobs, worker: "unknown" }));
       const docs = await api.documents();
       if (request !== docsRequest.current || !alive.current) return;
       latest.current.documents.filter(doc => doc.local_upload && !docs.some(item => item.id === doc.id)).forEach(doc => URL.revokeObjectURL(doc.pdf_url));
       compareAttempt.current = "";
       update(next => {
         next.documents = docs;
+        next.jobs = jobs;
+        next.worker = worker;
         const retainedSelection = docs.some(doc => doc.id === next.selectedId);
         next.selectedId = retainedSelection ? next.selectedId : docs[0]?.id;
         if (!retainedSelection && source.mode === "results") next.field = "product_name";
@@ -192,32 +214,23 @@ export function useWorkspaceController() {
     if (magic !== "%PDF-") throw new Error("유효한 PDF 파일이 아닙니다. 파일 내용을 확인해 주세요.");
     patch({ busy: true });
     try {
-      const doc = await api.extract(file, model);
+      const { job, created, worker } = await api.extract(file, model);
       if (!alive.current) return;
       if (!API_MODE) {
         const destination = new URL(location.href);
         destination.searchParams.set("mode", "api");
-        destination.hash = "review";
+        destination.hash = "documents";
         location.assign(destination.href);
         return;
       }
-      compareAttempt.current = "";
       update(next => {
-        next.documents.unshift(doc);
-        next.selectedId = doc.id;
-        next.field = "product_name";
-        next.expandedField = "product_name";
-        next.resultTab = "fields";
-        next.sourceTab = "original";
-        next.onlyPending = false;
-        next.experiments = [];
-        next.compareAt = "";
-        next.page = 1;
+        next.jobs = [job, ...next.jobs.filter(item => item.id !== job.id)];
+        next.worker = worker;
         next.modal = null;
         next.error = "";
       });
-      navigate("review");
-      notify("문서를 추출했습니다.");
+      navigate("documents");
+      notify(created ? "추출을 접수했습니다. 끝나면 문서 목록에 추가됩니다." : "같은 문서를 이미 추출하고 있습니다. 끝나면 문서 목록에 추가됩니다.");
     } finally { patch({ busy: false }); }
   }, [navigate, notify, patch, update]);
 
@@ -323,6 +336,21 @@ export function useWorkspaceController() {
       latest.current.documents.filter(doc => doc.local_upload).forEach(doc => URL.revokeObjectURL(doc.pdf_url));
     };
   }, [loadDocuments, patch]);
+
+  // 진행 중인 작업이 있을 때만 2초마다 확인한다. 서버에 연결하지 못하면 5초 뒤 다시 한다
+  const waiting = state.jobs.some(isActiveJob);
+  useEffect(() => {
+    if (!waiting) return;
+    let timer;
+    let stopped = false;
+    const tick = async () => {
+      let delay = 2000;
+      try { await refreshJobs(); } catch { delay = 5000; }
+      if (!stopped) timer = setTimeout(tick, delay);
+    };
+    timer = setTimeout(tick, 2000);
+    return () => { stopped = true; clearTimeout(timer); };
+  }, [waiting, refreshJobs]);
 
   useEffect(() => { document.title = `MSDS Lab · ${ROUTES[state.view]}`; }, [state.view]);
   useEffect(() => {

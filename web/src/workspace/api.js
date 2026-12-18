@@ -21,7 +21,7 @@ async function request(path, options = {}, timeoutMs = 120000) {
   try {
     response = await fetch(path, { ...options, signal: AbortSignal.timeout(timeoutMs) });
   } catch (issue) {
-    if (path === '/extract') throw new Error(issue.name === 'TimeoutError' ? '추출 시간이 초과되었습니다. 서버 상태를 확인해 주세요.' : '추출 서버에 연결할 수 없습니다. 서버 실행 상태를 확인해 주세요.');
+    if (path === '/extract') throw new Error(issue.name === 'TimeoutError' ? '업로드 시간이 초과되었습니다. 서버 상태를 확인해 주세요.' : '추출 서버에 연결할 수 없습니다. 서버 실행 상태를 확인해 주세요.');
     if (path === '/ask') throw new Error(issue.name === 'TimeoutError' ? '답변 생성 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.' : '질의응답 서버에 연결할 수 없습니다. FastAPI 서버 상태를 확인해 주세요.');
     throw issue;
   }
@@ -125,9 +125,19 @@ export const api = {
   },
   async extract(file, model) {
     const data = new FormData(); data.append('file', file); data.append('model', model);
-    const result = await request('/extract', { method: 'POST', body: data }, 600000);
-    if (!result.document?.extraction) throw new Error('추출 응답에 document.extraction이 필요합니다.');
-    return prepareDocument(result.document);
+    const result = await request('/extract', { method: 'POST', body: data });
+    if (!result.job?.id) throw new Error('추출 접수 응답에 job이 필요합니다.');
+    return result;
+  },
+  async jobs() {
+    if (!API_MODE) return { jobs: [], worker: null };
+    const result = await request('/jobs', { cache: 'no-store' }, 10000);
+    if (!Array.isArray(result.jobs)) throw new Error('작업 목록 응답에 jobs 배열이 필요합니다.');
+    return result;
+  },
+  async job(id) {
+    const result = await request(`/jobs/${encodeURIComponent(id)}`, { cache: 'no-store' }, 30000);
+    return { job: result.job, document: result.document ? prepareDocument(result.document) : null };
   },
   async compare(documentId, split = 'val', subset = 'all') {
     if (!API_MODE) {

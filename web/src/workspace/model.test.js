@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canConfirmMatched, reviewBadge, mixtureCalc, mixtureMismatch } from './model.js';
+import { canConfirmMatched, endedJobIds, jobStatus, reviewBadge, mixtureCalc, mixtureMismatch, workerNotice } from './model.js';
 
 test('근거 없는 OK는 대조 완료로 표시하거나 일괄 확정하지 않는다', () => {
   const rule = { review_status: 'OK', source_text: '  ' };
@@ -45,4 +45,22 @@ test('2항 분류 검증은 참고 정보라서 확정 가능 여부를 바꾸�
   assert.equal(mixtureMismatch(check).length, 1);
   assert.deepEqual(check.items.map(mixtureCalc), ['구분 2 ~ 구분 1', '분류 안 됨 ~ 구분 1', '분류 안 됨']);
   assert.deepEqual(mixtureMismatch(undefined), []);
+});
+
+test('진행 중이던 작업이 목록에서 빠지거나 실패하면 끝난 것으로 본다', () => {
+  const job = (id, status) => ({ id, status });
+  const before = [job('a', 'running'), job('b', 'queued'), job('c', 'queued'), job('d', 'failed')];
+  assert.deepEqual(endedJobIds(before, [job('b', 'running'), job('c', 'failed'), job('d', 'failed'), job('e', 'queued')]), ['a', 'c']);
+  assert.deepEqual(endedJobIds([], [job('a', 'queued')]), []);
+});
+
+test('작업 상태와 바로 처리할 수 없는 까닭을 보여 준다', () => {
+  const error = { message: '추출 시간이 초과됐습니다.' };
+  assert.equal(jobStatus({ status: 'queued', ahead: 2 }).detail, '앞에 2건 있습니다.');
+  assert.match(jobStatus({ status: 'queued', ahead: 0, error }).detail, /한 번 더 시도/);
+  assert.deepEqual(jobStatus({ status: 'failed', error }), { label: '추출 실패', tone: 'warning', detail: error.message });
+  const queued = [{ id: 'a', status: 'queued' }];
+  assert.match(workerNotice(queued, 'off'), /꺼져/);
+  assert.equal(workerNotice(queued, 'ready'), '');
+  assert.equal(workerNotice([{ id: 'a', status: 'failed' }], 'off'), '');
 });

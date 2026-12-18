@@ -19,6 +19,13 @@ jobs:
     name: 파이썬 시험 · 라벨 · 분할
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    services:
+      redis:
+        image: redis:8.2.13-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 15
+    env:
+      MSDS_TEST_REDIS_URL: redis://127.0.0.1:6379/0  # 없으면 test/test_worker.py가 건너뛴다
     steps:
       - uses: actions/checkout@v7
         with:

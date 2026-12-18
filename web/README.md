@@ -44,7 +44,7 @@ FastAPI는 `web/dist/`만 공개합니다. 다른 정적 서버를 사용한다�
 
 첫 문서에서 원문에 없는 `H335`를 삭제하거나 근거를 입력하고, 핵심 5필드 확정 후 **확정하고 저장**을 누르면 해당 문서의 검토값이 브라우저 `localStorage`에 저장됩니다. 모델 원본 `extraction`과 담당자 수정값 `reviews`를 분리합니다. JSON 다운로드는 수정 반영값을, JSON 탭의 모델 원본 다운로드는 최초 모델 값을 내보냅니다. 참고 필드와 동결 스키마 키를 유지합니다.
 
-원문 재현은 첨부 화면의 1쪽에 한정하며 나머지 페이지는 미제공으로 표시합니다. PDF 업로드는 최대 30MB, 한 번에 1개입니다. 업로드 창에서 PDF를 선택하면 바로 `업로드하고 추출`을 누르거나 먼저 로컬 PDF를 미리 볼 수 있습니다. 추출 시 `/extract` API로 전송합니다. 추출이 성공하면 API 모드의 문서 검토 화면으로 이동합니다. 추출 서버가 실행 중이어야 하며 모델 추론·OCR·DB 저장은 백엔드에서 수행합니다.
+원문 재현은 첨부 화면의 1쪽에 한정하며 나머지 페이지는 미제공으로 표시합니다. PDF 업로드는 최대 30MB, 한 번에 1개입니다. 업로드 창에서 PDF를 선택하면 바로 `업로드하고 추출`을 누르거나 먼저 로컬 PDF를 미리 볼 수 있습니다. 추출 시 `/extract` API로 전송하고 API 모드의 문서 목록으로 이동합니다. 진행 상태는 문서 목록 위 "추출 작업"에 보이고, 끝나면 문서가 목록에 추가됩니다. 추출 서버가 실행 중이어야 하며(아래 "추출 서버") 모델 추론·DB 저장은 워커가 합니다.
 
 ## 저장된 val 실험 결과 모드 (기본)
 
@@ -59,6 +59,27 @@ FastAPI는 `web/dist/`만 공개합니다. 다른 정적 서버를 사용한다�
 - 검토 · 확정값은 브라우저 `localStorage`에만 저장합니다(결과 파일이 바뀌면 초기화). DB 저장은 API 모드에서 합니다.
 - val은 조건 선택용 결과이며 최종 보고 수치(test)가 아닙니다.
 
+## 추출 서버
+
+추출에는 Redis, 워커, API 세 가지가 필요합니다. 저장소 루트에서 터미널마다 하나씩 켭니다. 워커와 API는 **같은 컴퓨터에서 같은 환경 변수**로 켜야 합니다(`.env.example`의 `MSDS_` 항목).
+
+```bash
+docker run -d --name msds-redis -p 127.0.0.1:6379:6379 redis:8.2.13-alpine
+```
+
+```bash
+python3 -m app.worker
+```
+
+```bash
+python3 -m app.main serve
+```
+
+- GPU가 없으면 워커와 API 앞에 모두 `MSDS_BACKEND=fake MSDS_DATA_DIR=data/db/fake`를 붙입니다. 저장된 출력이나 빈 출력을 돌려주는 시험용이며 실제 추출이 아닙니다.
+- 워커는 모델을 한 번 올리고 작업을 하나씩 처리합니다. GPU 1대에는 워커를 1개만 켭니다.
+- 워커나 Redis가 꺼져 있어도 접수는 됩니다. 켜지면 접수한 순서대로 처리합니다.
+- 처리 중에 워커가 죽으면 기본 60초 뒤 다른 워커(또는 다시 켠 워커)가 이어받습니다. 죽은 워커를 자동으로 다시 켜지는 않습니다.
+
 ## 실제 API 연결 계약
 
 `http://localhost:8000/workspace.html?mode=api#documents`로 API 모드를 선택합니다. `app/main.py`가 문서 조회·PDF 추출·확정 저장 API와 빌드된 프런트엔드를 제공합니다. Vite 개발 서버에서는 `web/vite.config.js`가 API 요청을 로컬 FastAPI 서버로 전달합니다. 서버가 없거나 요청이 실패하면 오류를 표시하며 예시 데이터로 대체하지 않습니다.
@@ -66,7 +87,9 @@ FastAPI는 `web/dist/`만 공개합니다. 다른 정적 서버를 사용한다�
 | 호출 | 요청 | 응답 |
 |---|---|---|
 | `GET /documents` | 없음 | `{ "documents": [Document, ...] }` |
-| `POST /extract` | `multipart/form-data`: `file` PDF, `model` (`base`/`qlora`) | `{ "document": Document }` |
+| `POST /extract` | `multipart/form-data`: `file` PDF, `model` (`base`/`qlora`) | `{ "job": Job, "created": bool, "worker": 상태 }` |
+| `GET /jobs` | 없음 | `{ "jobs": [Job, ...], "worker": 상태 }` (진행 중 · 최근 실패) |
+| `GET /jobs/{id}` | 없음 | `{ "job": Job, "document": Document 또는 null }` |
 | `POST /confirm` | `{ "document_id": id, "reviews": {...}, "confirmed_fields": [...] }` | 성공 시 JSON 또는 204 |
 | `POST /owner` | `{ "document_id": id, "owner": "어채은" }` (팀원 4명 또는 `"미지정"`) | `{ "document_id": id, "owner": "..." }` |
 | `POST /compare` | `{ "document_id": id, "split": "val", "subset": "all" }` | 아래 비교 응답 |

@@ -7,7 +7,7 @@
   어댑터 폴더 해시가 고정값과 다르면 올리지 않는다.
 - "base"는 Base few-shot(k=2, eval/fewshot.json의 train 문서)이다. val · test의 대조군(base_fs)과 같은 조건.
 - 로딩 · 생성 · 프롬프트는 eval/infer.py와 같은 함수를 쓴다(학습 · 평가 · 서빙이 한 경로).
-- 처음 부를 때 올린다(수십 초). 시연 전에는 `python3 -m app.main serve --preload`로 서버를 켤 때 미리 올린다(warm_up).
+- 처음 부를 때 올린다(수십 초). 워커(app/worker.py)는 작업을 받기 전에 warm_up으로 미리 올린다.
   생성은 한 번에 하나씩(잠금) — GPU 하나에서 두 요청을 겹쳐 돌리지 않는다.
 """
 from __future__ import annotations
