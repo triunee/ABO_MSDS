@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canConfirmMatched, reviewBadge } from './model.js';
+import { canConfirmMatched, reviewBadge, mixtureCalc, mixtureMismatch } from './model.js';
 
 test('근거 없는 OK는 대조 완료로 표시하거나 일괄 확정하지 않는다', () => {
   const rule = { review_status: 'OK', source_text: '  ' };
@@ -36,4 +36,13 @@ test('항목 제목 줄만 있는 근거(값 없음)는 통과로 표시하거�
 test('검사 결과 없음과 담당자 확정을 구분한다', () => {
   assert.equal(reviewBadge(undefined).label, '대조 대기');
   assert.equal(reviewBadge(undefined, true).label, '담당자 확인');
+});
+
+test('2항 분류 검증은 참고 정보라서 확정 가능 여부를 바꾸지 않는다', () => {
+  const rule = { review_status: 'OK', source_text: '인화성 액체 : 구분 3' };
+  const check = { items: [{ result: 'DOC_WEAKER', calc_min: '구분 2', calc_max: '구분 1' }, { result: 'INSUFFICIENT', calc_min: null, calc_max: '구분 1' }, { result: 'MATCH', calc_min: null, calc_max: null }] };
+  assert.equal(canConfirmMatched({ rule_results: { ghs_classification: rule }, mixture_check: check, confirmed_fields: [], reviews: {} }, 'ghs_classification'), true);
+  assert.equal(mixtureMismatch(check).length, 1);
+  assert.deepEqual(check.items.map(mixtureCalc), ['구분 2 ~ 구분 1', '분류 안 됨 ~ 구분 1', '분류 안 됨']);
+  assert.deepEqual(mixtureMismatch(undefined), []);
 });

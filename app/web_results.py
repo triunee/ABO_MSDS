@@ -29,6 +29,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from app.rules.engine import run_rules  # noqa: E402
+from app.rules.mixture import mixture_check  # noqa: E402
 from core.repair import repair_output  # noqa: E402
 from core.schema import extract_json  # noqa: E402
 
@@ -204,6 +205,7 @@ def build_documents(root: Path = ROOT) -> dict:
                 "pdf_url": f"./pdfs/{doc_id}.pdf" if source_file else None, "source": None, "source_text": text,
                 "extraction": obj, "reviews": {}, "confirmed_fields": [],
                 "rule_results": field_rule_results(obj, text, doc_id, pages.get(doc_id)),
+                "mixture_check": mixture_check(obj),
             })
     stamp = hashlib.sha256(json.dumps(docs, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
     return {"generated_from": "outputs/*/val · data/text · app/rules", "split": "val", "stamp": stamp,

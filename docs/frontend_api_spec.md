@@ -149,6 +149,17 @@
     "ghs_classification": {"review_status": "OK", "reason_code": null, "page": 1, "section": "2항 가.", "source_text": "인화성 액체 : 구분 3"},
     "signal_word": {"review_status": "OK", "reason_code": null, "page": 1, "section": "2항 나.", "source_text": "경고"},
     "hazard_statements": {"review_status": "OK", "reason_code": null, "page": 1, "section": "2항 나.", "source_text": "H226 인화성 액체 및 증기"}
+  },
+  "mixture_check": {
+    "rule_version": "v1", "substance_table": "sha256:…", "applicable": true, "reason": null,
+    "source_dates": {"kosha": "2026-12-19"},
+    "items": [{
+      "hazard": "피부 과민성", "document": null, "calc_min": "구분 1", "calc_max": "구분 1", "result": "DOC_WEAKER",
+      "message": "…", "basis": "고시 별표 1 3.4 다",
+      "ingredients": [{"name": "예시 성분", "cas": "108-01-0", "content": "2~3", "category": {"kosha": "구분 1"}}]
+    }],
+    "unknown_ingredients": [{"name": "영업비밀", "cas": null, "content": "1~5", "reason": "CAS 없음"}],
+    "unread_contents": []
   }
 }
 ```
@@ -159,6 +170,7 @@
 | `extraction` | 필수. `MSDSLabel` 전체 객체. JSON 탭의 모델 원본으로 보존 |
 | `reviews`, `confirmed_fields` | 목록 로드 때 함께 반환. 없으면 프런트가 `{}`·`[]`로 보정하지만 저장 상태를 유지하려면 서버 값이 필요 |
 | `rule_results` | 5개 핵심 필드의 근거·상태. 상태는 `OK`, `REVIEW_REQUIRED`, `SOURCE_CHECK_REQUIRED`. `reason_code`, 1부터 시작하는 `page`, `section`, `source_text` 제공. 근거가 없으면 `null`을 명시하고 서버에서 확정 가능 여부를 검증 |
+| `mixture_check` | 선택(없으면 `null`). 3항 성분으로 계산한 분류와 2항의 비교(`app/rules/mixture/`). **참고 정보라서 `rule_results`의 상태와 확정 가능 여부를 바꾸지 않는다.** `result`는 `MATCH`·`BORDERLINE`·`INSUFFICIENT`·`DOC_WEAKER`·`DOC_STRONGER`. `applicable`이 `false`면 `items`가 비고 `reason`에 이유가 있다. 다른 칸의 형식 오류로 스키마를 어긴 출력도 계산한다. 모델이 추출한 값으로 계산하며 담당자 수정은 반영하지 않는다 |
 | `pdf_url` | 실제 원문을 보여 줄 수 있는 같은 origin의 URL. 브라우저 `iframe`에서 접근 가능해야 하며 `application/pdf`로 반환. 서버가 제공하지 않으면 화면은 원문 미리보기를 표시하지 못함 |
 | `source` | 가상 문서의 종이 모양 미리보기에만 쓰는 `MSDSLabel` 형태 객체. 실제 문서는 `null`과 `pdf_url`을 사용 |
 | `language`, `split`, `owner`, `number` | 목록 필터·헤더·표시용. `language`은 현재 `한국어`/`영어`/`미확인` |

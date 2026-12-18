@@ -4,6 +4,7 @@ import { FIELD_DEFS, sourceText } from "./data.js";
 import { canConfirmMatched, count, effective, reviewBadge, unverifiedHazard } from "./model.js";
 import { useWorkspace } from "./WorkspaceContext.jsx";
 import { Button, FieldValue, Icon, Multiline, Progress } from "./ui.jsx";
+import { MixtureCheck, MixtureHint } from "./MixtureCheck.jsx";
 import PreviewPanel from "./PreviewPanel.jsx";
 
 // 추출 텍스트(모델이 읽은 1~3항 원문)는 필드 검토의 "원문 텍스트"에서만 본다. 왼쪽 패널은 원본 PDF 전용
@@ -66,12 +67,12 @@ function ReviewField({ doc, field }) {
   return <article className={`review-field-card ${selected ? "is-selected" : ""}`}>
     <Button action="field" data-field={key} className="review-field-open" aria-label={`${fieldName(field)} ${selected ? "접기" : "펼치기"}`} aria-expanded={selected} title={selected ? "접기" : "펼치기"}><Icon name="chevron" /></Button>
     <div className="review-field-label">{fieldName(field)}</div>
-    <div className="review-field-content"><div className="review-field-value">{key === "ingredients" ? <div className="review-ingredients">{effective(doc).ingredients.length ? effective(doc).ingredients.map((item, i) => <div className="review-ingredient" key={i}><span>{item.chemical_name || `성분 ${i + 1}`}</span><code>{item.cas_number || (item.is_substitute_data ? "영업비밀" : "CAS 미기재")}</code><span>{item.content || "함유량 미기재"}</span></div>) : effective(doc).list_status.ingredients}</div> : <FieldValue doc={doc} field={key} />}</div><div className="review-field-meta"><span>{page ? `원문 ${page}쪽` : rule?.section || "위치 미제공"}</span><span aria-hidden="true">·</span><MatchBadge rule={rule} reviewed={confirmed} /></div></div>
+    <div className="review-field-content"><div className="review-field-value">{key === "ingredients" ? <div className="review-ingredients">{effective(doc).ingredients.length ? effective(doc).ingredients.map((item, i) => <div className="review-ingredient" key={i}><span>{item.chemical_name || `성분 ${i + 1}`}</span><code>{item.cas_number || (item.is_substitute_data ? "영업비밀" : "CAS 미기재")}</code><span>{item.content || "함유량 미기재"}</span></div>) : effective(doc).list_status.ingredients}</div> : <FieldValue doc={doc} field={key} />}</div><div className="review-field-meta"><span>{page ? `원문 ${page}쪽` : rule?.section || "위치 미제공"}</span><span aria-hidden="true">·</span><MatchBadge rule={rule} reviewed={confirmed} />{key === "ghs_classification" && <MixtureHint check={doc.mixture_check} />}</div></div>
     <div className="review-field-actions">
       <Button action="edit-field" data-field={key} className="review-edit-button" aria-label={`${fieldName(field)} 수정`} title="수정" disabled={doc.pending_extraction || state.busy}><Icon name="edit" /></Button>
       <label className="review-field-confirm"><input type="checkbox" checked={confirmed} disabled={doc.pending_extraction || state.busy} onChange={event => toggleConfirm(key, event.target.checked)} /><span className="sr-only">{fieldName(field)} 담당자 확정</span></label>
     </div>
-    {selected && <div className="review-field-evidence"><b>원문 근거</b>{rule?.messages?.length > 0 && <ul className="review-rule-messages">{rule.messages.map((message, i) => <li key={i}>{message}</li>)}</ul>}<Multiline>{evidence?.source_text || rule?.source_text || "원문 근거가 아직 제공되지 않았습니다."}</Multiline></div>}
+    {selected && <div className="review-field-evidence"><b>원문 근거</b>{rule?.messages?.length > 0 && <ul className="review-rule-messages">{rule.messages.map((message, i) => <li key={i}>{message}</li>)}</ul>}<Multiline>{evidence?.source_text || rule?.source_text || "원문 근거가 아직 제공되지 않았습니다."}</Multiline>{key === "ghs_classification" && <MixtureCheck check={doc.mixture_check} edited={Boolean(doc.reviews?.ingredients || doc.reviews?.ghs_classification)} />}</div>}
   </article>;
 }
 

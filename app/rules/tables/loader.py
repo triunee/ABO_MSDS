@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import csv
 import functools
+import hashlib
 from pathlib import Path
 
 _TABLES_DIR = Path(__file__).resolve().parent
@@ -62,3 +63,23 @@ def normalize_hazard_class(raw: str) -> str:
     alias = load_hazard_class_alias()
     raw = (raw or "").strip()
     return alias.get(raw, raw)
+
+
+SUBSTANCE_CSV = _TABLES_DIR / "substance_ghs.csv"
+
+
+@functools.lru_cache(maxsize=1)
+def load_substance_ghs() -> dict[str, dict[str, dict[str, object]]]:
+    """{cas: {자료(kosha · keco): {"fetched_at": 조회일, "classes": [(분류명, 구분), ...]}}} — 표기는 자료 그대로."""
+    result: dict[str, dict[str, dict[str, object]]] = {}
+    with SUBSTANCE_CSV.open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            entry = result.setdefault(row["cas"], {}).setdefault(row["source"], {"fetched_at": row["fetched_at"], "classes": []})
+            entry["classes"].append((row["hazard"], row["category"]))
+    return result
+
+
+@functools.lru_cache(maxsize=1)
+def substance_table_sha256() -> str:
+    """판정에 쓴 성분 분류표의 버전. 결과와 함께 남긴다."""
+    return hashlib.sha256(SUBSTANCE_CSV.read_bytes()).hexdigest()

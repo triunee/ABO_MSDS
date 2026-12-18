@@ -110,3 +110,12 @@ export function validateList(key, value, sourceStatus) {
     if (item.category != null && !/^구분 \d[A-C]?$/.test(item.category) && !['액화가스', '압축가스', '냉동액화가스', '용해가스'].includes(item.category)) throw new Error('구분은 구분 3, 구분 1A 또는 가스 상태명으로 입력해 주세요.');
   }
 }
+
+// 2항 분류 검증(app/rules/mixture) 결과의 화면 표기
+export const MIXTURE_RESULT = { MATCH: "계산과 같음", BORDERLINE: "범위에 따라 다름", INSUFFICIENT: "근거 부족", DOC_WEAKER: "계산과 다름", DOC_STRONGER: "계산과 다름" };
+export const MIXTURE_SOURCE = { kosha: "한국산업안전보건공단", keco: "한국환경공단" };
+export const mixtureMismatch = check => (check?.items || []).filter(item => item.result === "DOC_WEAKER" || item.result === "DOC_STRONGER");
+export const mixtureCalc = item => {
+  const [low, high] = [item.calc_min || "분류 안 됨", item.calc_max || "분류 안 됨"];
+  return low === high ? low : `${low} ~ ${high}`;
+};

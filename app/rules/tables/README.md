@@ -21,6 +21,19 @@ H코드 → 공식 유해·위험 문구. `data/gold_set/`·`data/labels/`·`eva
 - `expected_h_codes`가 `|`로 여러 개면 "그 중 하나 이상 있으면 통과"라는 뜻이다(예: 특정표적장기 독성(1회 노출) 구분3의 H335/H336).
 - `signal_word` 칸이 비어 있으면 그 분류 단독으로는 신호어가 없다는 뜻(예: 만성 수생환경 구분3의 H412 — `EN-SIKA-001`이 실제 사례).
 
+## substance_ghs.csv
+
+성분 CAS → GHS 분류. 2항 분류 검증(`app/rules/mixture/`)이 쓴다. 위의 두 표와 달리 정답 라벨이 아니라 공공 자료에서 만든다.
+
+| `source` | 자료 | 이용 |
+|---|---|---|
+| `kosha` | [한국산업안전보건공단 물질안전보건자료 조회 서비스](https://www.data.go.kr/data/15157612/openapi.do) | 이용허락범위 제한 없음. MSDS 작성 · 검토의 참고용 |
+| `keco` | [한국환경공단 유독물GHS 정보 조회 서비스](https://www.data.go.kr/data/15149423/openapi.do) | 이용허락범위 제한 없음 |
+
+- 한 행 = CAS · 자료 · 분류 하나. 같은 CAS라도 자료마다 값이 달라서 합치지 않는다. `hazard` · `category`는 자료의 표기 그대로이고, `fetched_at`은 조회일이다.
+- **표에 없는 CAS는 "분류를 모름"이다. 유해성이 없다는 뜻이 아니다.**
+- 다시 만들기: `python3 scripts/check_ghs_coverage.py`(조회) → `python3 scripts/build_substance_table.py`. 손으로 고치지 않고, 정답 라벨이나 모델 출력으로 채우지 않는다.
+
 ## 검증
 
 `data/gold_set`(43건) + `data/labels`(28건) + `eval/test`(20건) + `eval/val_en`(2건) 전체 93건(중복 포함)을 원문 없이(`source_text=None`) `run_rules()`로 돌려본 결과, `INCONSISTENT`로 잡힌 문서는 전부 `docs/labeling_review_notes.md` B절에 이미 적힌 "원문 자체가 모순인 문서"이거나(KR-HANIL-002·KR-NOROO-001·KR-NOROO-004·KR-CHIPQUIK-001·EN-3M-001) 실제로 신호어가 통째로 빠진 문서였다(KR-DUKSAN-001 — 분류·H코드는 있는데 원문에 신호어가 없음). 오탐(false positive)은 없었다. 표를 더 채우면서 이 스윕을 다시 돌려보는 걸 권장한다.
