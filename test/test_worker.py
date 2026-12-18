@@ -8,17 +8,20 @@ MSDS_TEST_REDIS_URL이 없으면 건너뛴다(CI는 항상 준다). 큐 이름�
 import io
 import os
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+import httpx  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import job_queue, jobs, main  # noqa: E402
@@ -47,6 +50,11 @@ def stuck(self, text, model_name):  # 시간 초과 신호를 받아도 끝나�
             pass
 FakeBackend.predict = stuck
 worker.HARD_LIMIT_MARGIN = 1
+"""
+DIES_AFTER_SAVE = """
+import os
+save = worker.process_job
+worker.process_job = lambda *a: (save(*a), os._exit(9))
 """
 LOAD_FAILS = """
 def load(self):
@@ -77,10 +85,28 @@ class WorkerTest(unittest.TestCase):
         self.addCleanup(self.conn.close)
 
     def worker(self, extra="", **env):
+        return self.spawn(extra + "\nsys.exit(worker.main())", env)
+
+    def api(self):
+        """서버를 별도 프로세스로 켠다 → (프로세스, 주소)"""
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        proc = self.spawn(f"\nimport uvicorn\nuvicorn.run(main.app, host='127.0.0.1', port={port}, log_level='warning')", {})
+        url = f"http://127.0.0.1:{port}"
+
+        def up():
+            try:
+                return httpx.get(url + "/documents").status_code == 200
+            except httpx.TransportError:
+                return False
+        self.wait(up)
+        return proc, url
+
+    def spawn(self, code, env):
         log = open(self.dir / "worker.log", "ab")
         self.addCleanup(log.close)
-        proc = subprocess.Popen([sys.executable, "-c", CHILD + extra + "\nsys.exit(worker.main())"], stdout=log, stderr=log,
-                                env={**os.environ, **env})
+        proc = subprocess.Popen([sys.executable, "-c", CHILD + code], stdout=log, stderr=log, env={**os.environ, **env})
         self.addCleanup(proc.wait)
         self.addCleanup(proc.kill)
         return proc
@@ -134,6 +160,35 @@ class WorkerTest(unittest.TestCase):
         self.worker()
         done = self.wait_status(job_id, "succeeded", "failed")
         self.assertEqual((done["status"], done["attempt"], self.documents()), ("succeeded", 2, 1))
+
+    def test_killed_right_after_save_is_not_repeated(self):
+        job_id = self.post()["job"]["id"]
+        self.assertEqual(self.worker(DIES_AFTER_SAVE).wait(30), 9)
+        self.worker()
+        following = self.post(1)["job"]["id"]  # 다시 켠 워커가 다음 작업까지 처리한 뒤에 본다
+        self.wait_status(following, "succeeded")
+        self.assertEqual((self.job(job_id)["status"], self.job(job_id)["attempt"], self.documents()), ("succeeded", 1, 2))
+
+    def test_api_killed_while_processing(self):
+        api, url = self.api()
+
+        def upload(n):
+            files = {"file": (f"{n}.pdf", b"%PDF-" + str(n).encode())}
+            return httpx.post(url + "/extract", files=files, timeout=30).json()["job"]["id"]
+        with ThreadPoolExecutor(6) as pool:  # 서로 다른 5건 + 같은 파일 한 번 더
+            ids = list(pool.map(upload, [0, 1, 2, 3, 4, 0]))
+        self.assertEqual((len(set(ids)), ids[0]), (5, ids[5]))
+        self.worker(MSDS_FAKE_SECONDS="1")
+        self.wait(lambda: any(self.job(i)["status"] == "running" for i in ids))
+        self.assertEqual(httpx.get(url + "/documents").status_code, 200)  # 추론 중에도 조회가 된다
+        api.kill()
+        api.wait()
+        _, url = self.api()
+        shown = {job["id"] for job in httpx.get(url + "/jobs").json()["jobs"]}
+        self.assertTrue(shown and shown <= set(ids))  # 다시 켠 서버가 남은 작업을 이어서 보여 준다
+        for job_id in ids:
+            self.assertEqual(self.wait_status(job_id, "succeeded", "failed")["attempt"], 1)
+        self.assertEqual((self.documents(), len(httpx.get(url + "/documents").json()["documents"])), (5, 5))
 
     def test_stop_signal_finishes_current_job(self):
         job_id, waiting = self.post(0)["job"]["id"], self.post(1)["job"]["id"]

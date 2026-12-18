@@ -87,3 +87,27 @@ bash scripts/runpod/collect.sh
    - 끊기면 같은 명령으로 다시 돌린다. 끝난 단위 · 문서는 건너뛴다.
 4. 결과 묶음(`report.md` · `scores.csv` · `paired.csv` · `hardware.txt`)을 받아 저장소 루트에서 풀고 `git add cv/newtest`로 커밋한다.
 - 시간: 4090에서 추론 약 1시간 50분~2시간 30분 + 준비 약 30분(추정). 비용은 약 $1~2다(Community Cloud $0.34/시간 기준).
+
+## 추출 서버 측정 (개인 확장)
+
+추출 요청을 큐와 워커로 나누기 전과 후를 같은 pod에서 이어서 잰다. 학습과 채점은 하지 않는다. 문서는 val 10건만 쓴다.
+
+1. Mac: val PDF 10건만 담은 폴더와 어댑터를 묶어 pod의 `/workspace/`로 보낸다(`runpodctl send` 또는 scp). **test 문서가 있는 `data/raw/`를 통째로 보내지 않는다.**
+   ```bash
+   mkdir -p /tmp/bench/val_pdfs && awk -F, '$2=="val"{print $1}' data/splits.csv | while read -r d; do cp "data/raw/$d.pdf" /tmp/bench/val_pdfs/; done
+   ```
+   ```bash
+   COPYFILE_DISABLE=1 tar --no-mac-metadata -czf ~/bench_input.tar.gz -C /tmp/bench val_pdfs -C "$PWD" runs/0928_r1/adapter
+   ```
+2. pod(위 1절과 같은 GPU · 이미지 · 볼륨):
+   ```bash
+   cd /workspace && git clone https://github.com/triunee/ABO_MSDS.git && tar xzf bench_input.tar.gz && mkdir -p ABO_MSDS/runs/0928_r1 && mv runs/0928_r1/adapter ABO_MSDS/runs/0928_r1/
+   ```
+   ```bash
+   cd /workspace/ABO_MSDS && nohup bash scripts/runpod/bench.sh > /workspace/bench.out 2>&1 &
+   ```
+3. `/workspace/bench_*.tar.gz`를 받고 pod를 삭제한다. 안에 `summary.md`(비교표), `summary.csv`, 요청별 기록 `requests.csv`, 조건 `run.json`, 모델 출력 `raw/`가 있다.
+
+- 시간(추정): 한쪽에 추론 약 50회다. 4090에서 문서당 11~15초로 보면 양쪽 합쳐 20~25분이고, 설치와 모델 받기가 20~30분 더 든다.
+- 비교 대상은 기본으로 `f363dbb`(큐를 넣기 직전)와 지금 커밋이다. 두 커밋의 추론 코드는 같다.
+- pod에 올리기 전에 Mac에서 가짜 모델로 흐름을 먼저 확인할 수 있다(`scripts/bench_extract.py` 설명 참고). 이때 나온 시간은 성능 수치가 아니다.
