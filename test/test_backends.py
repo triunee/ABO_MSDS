@@ -1,0 +1,130 @@
+"""추론 백엔드(app/backends/) — 고르기, 가짜 모델, 실제 추론 감싸기. GPU · 모델 없이 돈다."""
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from fastapi.testclient import TestClient
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from app import backends, main  # noqa: E402
+from app.backends.fake import PLACEHOLDER, FakeBackend  # noqa: E402
+from app.backends.transformers_backend import TransformersBackend  # noqa: E402
+from app.db import connect  # noqa: E402
+from core.schema import check_schema  # noqa: E402
+
+VAL = "KR-ITW-001"
+KEYS = {"raw", "model_name", "seconds", "input_tokens", "output_tokens", "hit_max_new_tokens", "prompt_version", "base",
+        "adapter", "fewshot_doc_ids"}  # /extract가 쓰는 키
+
+
+def text_of(doc_id):
+    return (ROOT / "data" / "text" / f"{doc_id}.txt").read_text(encoding="utf-8")
+
+
+class SelectTest(unittest.TestCase):
+    def get(self, **env):
+        backends.get_backend.cache_clear()
+        self.addCleanup(backends.get_backend.cache_clear)
+        clean = {k: v for k, v in os.environ.items() if not k.startswith("MSDS_")}
+        with mock.patch.dict(os.environ, {**clean, **env}, clear=True):
+            return backends.get_backend()
+
+    def test_default_is_real_model(self):
+        self.assertEqual(self.get().name, "transformers")
+
+    def test_fake_reads_settings(self):
+        backend = self.get(MSDS_BACKEND="fake", MSDS_DATA_DIR="data/db/fake", MSDS_FAKE_SECONDS="0.5", MSDS_FAKE_MODE="invalid")
+        self.assertEqual((backend.name, backend.seconds, backend.mode), ("fake", 0.5, "invalid"))
+
+    def test_fake_refuses_real_database(self):
+        for env in ({}, {"MSDS_DATA_DIR": "data/db"}, {"MSDS_DATA_DIR": "data/db/../db/"}, {"MSDS_DATA_DIR": str(ROOT / "data/db")}):
+            with self.subTest(env), self.assertRaisesRegex(RuntimeError, "MSDS_DATA_DIR"):
+                self.get(MSDS_BACKEND="fake", **env)
+
+    def test_bad_settings_are_rejected(self):
+        for env in ({"MSDS_BACKEND": "vllm"}, {"MSDS_FAKE_SECONDS": "x"}, {"MSDS_FAKE_SECONDS": "-1"}, {"MSDS_FAKE_SECONDS": "nan"},
+                    {"MSDS_FAKE_MODE": "x"}):
+            with self.subTest(env), self.assertRaises(RuntimeError):
+                self.get(**{"MSDS_BACKEND": "fake", "MSDS_DATA_DIR": "data/db/fake", **env})
+
+
+class FakeTest(unittest.TestCase):
+    def test_val_text_returns_saved_output(self):
+        for model_name, folder in (("qlora", "qlora_r1"), ("base", "base_fs")):
+            out = FakeBackend(0).predict(text_of(VAL), model_name)
+            self.assertEqual(out["raw"], (ROOT / "outputs" / folder / "val" / f"{VAL}.json").read_text(encoding="utf-8"))
+            self.assertEqual(set(out), KEYS)
+            self.assertEqual((out["seconds"], out["output_tokens"]), (None, None))  # 성능 수치로 쓰이지 않게
+
+    def test_other_text_returns_labelled_placeholder(self):
+        for text in ("처음 보는 문서", text_of("KR-HANIL-002")):  # train 문서도 저장된 출력을 쓰지 않는다
+            self.assertEqual(json.loads(FakeBackend(0).predict(text, "qlora")["raw"]), PLACEHOLDER)
+        self.assertEqual(check_schema(PLACEHOLDER)[0], True)
+
+    def test_failures(self):
+        with self.assertRaises(RuntimeError):
+            FakeBackend(0, "error").predict("x", "qlora")
+        with self.assertRaises(ValueError):
+            json.loads(FakeBackend(0, "invalid").predict("x", "qlora")["raw"])
+        with self.assertRaises(ValueError):
+            FakeBackend(0).predict("x", "mock")
+
+
+class TransformersTest(unittest.TestCase):
+    def test_passes_through_and_turns_exit_into_error(self):
+        from app import model
+        with mock.patch.object(model, "predict_detail", return_value={"raw": "{}"}) as call:
+            self.assertEqual(TransformersBackend().predict("본문", "base"), {"raw": "{}"})
+            call.assert_called_once_with("본문", "base")
+        for name, use in (("warm_up", lambda b: b.load()), ("predict_detail", lambda b: b.predict("본문", "qlora"))):
+            with mock.patch.object(model, name, side_effect=SystemExit("설정 없음")):
+                with self.assertRaisesRegex(RuntimeError, "설정 없음"):
+                    use(TransformersBackend())
+
+
+class ExtractTest(unittest.TestCase):
+    """POST /extract가 백엔드를 거쳐 저장하는지. PDF 파싱만 준비한 텍스트로 바꾼다."""
+
+    def post(self, backend, model="qlora"):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        with mock.patch.multiple(main, DB_DIR=self.dir, DB_PATH=self.dir / "msds.sqlite", UPLOADS=self.dir / "uploads",
+                                 META=self.dir / "meta", get_backend=backend, _pdf_pages=lambda _: None,
+                                 get_text=lambda *_: (text_of(VAL), None)):
+            return TestClient(main.app).post("/extract", files={"file": ("a.pdf", io.BytesIO(b"%PDF-1.4"))}, data={"model": model})
+
+    def test_saved_and_labelled(self):
+        response = self.post(lambda: FakeBackend(0))
+        self.assertEqual(response.status_code, 200, response.text)
+        doc = response.json()["document"]
+        self.assertEqual(doc["model_name"], "QLoRA r1 (가짜 모델)")
+        self.assertIsNone(doc["generation_seconds"])
+        self.assertTrue(doc["extraction"]["product_name"]["value"])
+
+    def test_backend_errors_are_503(self):
+        def misconfigured():
+            raise RuntimeError("설정 오류")
+        for backend in (misconfigured, lambda: FakeBackend(0, "error")):
+            self.assertEqual(self.post(backend).status_code, 503)
+            self.assertFalse((self.dir / "msds.sqlite").exists())
+
+    def test_invalid_output_is_kept(self):
+        self.assertEqual(self.post(lambda: FakeBackend(0, "invalid")).status_code, 422)
+        conn = connect(self.dir / "msds.sqlite")
+        self.addCleanup(conn.close)
+        self.assertEqual([r[0] for r in conn.execute("SELECT raw_json FROM msds_documents")], ["JSON이 아닌 가짜 출력"])
+
+    def test_unknown_model_is_rejected(self):
+        self.assertEqual(self.post(lambda: FakeBackend(0), model="mock").status_code, 422)
+
+
+if __name__ == "__main__":
+    unittest.main()
