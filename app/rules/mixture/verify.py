@@ -75,7 +75,7 @@ def hazard_keys(name: Optional[str]) -> set[str]:
 
 
 def is_nameless(name: Optional[str]) -> bool:
-    """분류명 자리에 이름이 없음(모델이 비우거나 "구분2"만 넣은 출력). 어떤 항목인지 알 수 없다.
+    """분류명 자리에 이름이 없음(비었거나 "구분2"만 있는 출력). 어떤 항목인지 알 수 없다.
     이런 줄이 있으면 "2항에 없음 = 계산과 일치"라고 하지 않는다."""
     return len(re.sub(r"구분|category|cat|[^가-힣a-z]", "", (squash(name) or "").lower())) < 2
 

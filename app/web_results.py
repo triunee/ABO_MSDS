@@ -9,7 +9,8 @@
 - 파싱에 실패했거나 필수 키가 없는 출력은 목록에 넣지 않고 skipped에 사유와 함께 남긴다(조용히 버리지 않음).
 - val만 다룬다. test는 저장소 밖이며 여기서 읽지 않는다.
 - 원본 PDF는 커밋하지 않는다(data/raw/, 저작권). pdf_url은 "./pdfs/{doc_id}.pdf"로만 적고, 개발 · 미리보기 서버
-  (web/vite.config.js)가 이 결과 파일에 있는 문서만 로컬 data/raw/에서 찾아 보여 준다. 쪽수는 로컬에 PDF가 있을 때만 센다.
+  (web/vite.config.js)가 이 결과 파일에 있는 문서만 로컬 data/raw/에서 찾아 보여 준다. 쪽수는 로컬에 PDF가 있을 때만 세고,
+  없으면 이전 결과의 값을 이어 쓴다(근거 쪽은 근거 문장이 그대로인 칸만).
 나중에 app/main.py의 GET /documents · POST /compare가 같은 함수를 쓰면 된다.
 """
 from __future__ import annotations
@@ -160,7 +161,19 @@ def _missing_keys(obj: Any) -> list[str]:
             + [k for k in REQUIRED_LISTS if not isinstance(obj.get(k), list)])
 
 
-def build_documents(root: Path = ROOT) -> dict:
+def _keep_pages(doc: dict, old: Optional[dict]) -> None:
+    """원본 PDF가 로컬에 없을 때 이전 결과의 쪽수 · 근거 쪽을 이어 쓴다. 근거 쪽은 근거 문장이 그대로일 때만."""
+    if not old or old.get("file_name") != doc["file_name"]:
+        return
+    doc["page_count"] = old.get("page_count")
+    for field, rule in doc["rule_results"].items():
+        before = (old.get("rule_results") or {}).get(field) or {}
+        if rule["source_text"] and before.get("source_text") == rule["source_text"]:
+            rule["page"] = before.get("page")
+
+
+def build_documents(root: Path = ROOT, previous: Optional[dict] = None) -> dict:
+    old = {d["id"]: d for d in (previous or {}).get("documents", [])}
     splits = {r["doc_id"]: r for r in csv.DictReader(open(root / "data/splits.csv", encoding="utf-8-sig"))}
     sources = {}
     if (root / "data/sources.csv").exists():
@@ -207,6 +220,8 @@ def build_documents(root: Path = ROOT) -> dict:
                 "rule_results": field_rule_results(obj, text, doc_id, pages.get(doc_id)),
                 "mixture_check": mixture_check(obj),
             })
+            if pages.get(doc_id) is None:
+                _keep_pages(docs[-1], old.get(docs[-1]["id"]))
     stamp = hashlib.sha256(json.dumps(docs, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
     return {"generated_from": "outputs/*/val · data/text · app/rules", "split": "val", "stamp": stamp,
             "n_val_docs": len(val_ids), "documents": docs, "skipped": skipped}
@@ -281,7 +296,9 @@ def main(argv=None):
     args = ap.parse_args(argv)
     root, out = Path(args.root), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    docs, comp = build_documents(root), build_compare(root)
+    saved = out / "documents.json"
+    previous = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else None
+    docs, comp = build_documents(root, previous), build_compare(root)
     (out / "documents.json").write_text(json.dumps(docs, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "compare.json").write_text(json.dumps(comp, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"documents {len(docs['documents'])}건 · 건너뜀 {len(docs['skipped'])}건 {docs['skipped']}")
