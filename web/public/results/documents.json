@@ -1,7 +1,7 @@
 {
  "generated_from": "outputs/*/val · data/text · app/rules",
  "split": "val",
- "stamp": "903379a08ce06a73",
+ "stamp": "2c026a03d13435dc",
  "n_val_docs": 10,
  "documents": [
   {
@@ -107,6 +107,15 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": false,
+    "reason": "성분이 1개라 혼합물 계산을 하지 않음",
+    "items": [],
+    "unknown_ingredients": [],
+    "source_dates": {}
    }
   },
   {
@@ -267,6 +276,80 @@
      "source_text": "유해·위험 문구 H304 : 삼켜서 기도로 유입되면 치명적일 수 있음\nH314 : 피부에 심한 화상과 눈에 손상을 일으킴\nH318 : 눈에 심한 손상을 일으킴\nH335 : 호흡기계 자극을 일으킬 수 있음",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 1",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "Portland cement",
+        "cas": "65997-15-1",
+        "content": "10-20",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "Portland cement",
+        "cas": "65997-15-1",
+        "content": "10-20",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "모래",
+      "cas": null,
+      "content": "65-75",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "공기연행제",
+      "cas": null,
+      "content": "0-1",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -450,6 +533,143 @@
      "source_text": "H225 고인화성 액체 및 증기.\nH315 피부에 자극을 일으킴\nH317 알레르기성 피부 반응을 일으킬 수 있음.\nH319 눈에 심한 자극을 일으킴.\nH360 태아 또는 생식능력에 손상을 일으킬 수 있음.\nH411 장기적인 영향에 의해 수생생물에게 유독함.",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "메타크릴산",
+        "cas": "79-41-4",
+        "content": "1-5",
+        "category": {
+         "keco": "구분 1A",
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "메타크릴산",
+        "cas": "79-41-4",
+        "content": "1-5",
+        "category": {
+         "keco": "피부 구분 1",
+         "kosha": "구분 1 · 피부 구분 1"
+        }
+       },
+       {
+        "name": "트라이메틸올프로페인 트라이메타크릴레이트",
+        "cas": "3290-92-4",
+        "content": "1-5",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [],
+    "source_dates": {
+     "kosha": "2026-12-19",
+     "keco": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -516,11 +736,11 @@
     ],
     "ghs_classification": [
      {
-      "hazard_class": "물리적 위험성",
+      "hazard_class": "",
       "category": "구분 2"
      },
      {
-      "hazard_class": "건강 유해성",
+      "hazard_class": "",
       "category": "구분 2"
      },
      {
@@ -528,7 +748,7 @@
       "category": "구분 1"
      },
      {
-      "hazard_class": "환경 유해성",
+      "hazard_class": "",
       "category": "구분 3"
      }
     ],
@@ -580,33 +800,128 @@
      "messages": []
     },
     "ghs_classification": {
+     "review_status": "REVIEW_REQUIRED",
+     "reason_code": "FORMAT_ERROR",
+     "page": 1,
+     "section": "2항 가.",
+     "source_text": "피부 과민성 구분 1",
+     "messages": [
+      "1번째 분류에 분류명이 없습니다(''). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "2번째 분류에 분류명이 없습니다(''). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "4번째 분류에 분류명이 없습니다(''). 원문 2항에서 어떤 유해성인지 확인하세요."
+     ]
+    },
+    "signal_word": {
      "review_status": "OK",
      "reason_code": null,
      "page": 1,
-     "section": "2항 가.",
-     "source_text": "물리적 위험성 인화성 액체 구분 2\n건강 유해성 피부 부식성/자극성 구분 2\n피부 과민성 구분 1\n환경 유해성 수생환경 유해성, 만성 구분 3",
-     "messages": []
-    },
-    "signal_word": {
-     "review_status": "REVIEW_REQUIRED",
-     "reason_code": "INCONSISTENT",
-     "page": 1,
      "section": "2항 나.",
      "source_text": "o 신호어 위험",
-     "messages": [
-      "분류로 미루어 신호어는 '경고'이어야 하는데 문서는 '위험'입니다."
-     ]
+     "messages": []
     },
     "hazard_statements": {
-     "review_status": "REVIEW_REQUIRED",
-     "reason_code": "INCONSISTENT",
+     "review_status": "OK",
+     "reason_code": null,
      "page": 1,
      "section": "2항 나.",
      "source_text": "H225 고인화성 액체 및 증기.\nH315 피부에 자극을 일으킴\nH317 알레르기성 피부 반응을 일으킬 수 있음.\nH412 장기적 영향에 의해 수생생물에 유해함.",
-     "messages": [
-      "문구 코드 ['H225', 'H315', 'H412']는 목록에 있는 분류로 설명되지 않습니다."
-     ]
+     "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 2 ~ 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요. 분류명 없이 추출된 줄이 있습니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "2항의 분류명이나 구분을 읽지 못해 비교하지 않았습니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "보고가능 수준보다 낮은 기타 성분",
+      "cas": null,
+      "content": null,
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": [
+     "보고가능 수준보다 낮은 기타 성분"
+    ]
    }
   },
   {
@@ -784,6 +1099,103 @@
      "source_text": "- H225 고인화성 액체 및 증기\n- H302 삼키면 유해함\n- H315 피부에 자극을 일으킴\n- H319 눈에 심한 자극을 일으킴\n- H332 흡입하면 유해함\n- H336 졸음 또는 현기증을 일으킬 수 있음\n- H351 암을 일으킬 것으로 의심됨",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "2-뷰톡시에탄올",
+        "cas": "111-76-2",
+        "content": "59~60",
+        "category": {
+         "keco": "구분 2",
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "2-뷰톡시에탄올",
+        "cas": "111-76-2",
+        "content": "59~60",
+        "category": {
+         "keco": "구분 2",
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-프로판올",
+        "cas": "67-63-0",
+        "content": "38~39",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1 · 피부 구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [],
+    "source_dates": {
+     "keco": "2026-12-19",
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -889,6 +1301,15 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": false,
+    "reason": "성분이 1개라 혼합물 계산을 하지 않음",
+    "items": [],
+    "unknown_ingredients": [],
+    "source_dates": {}
    }
   },
   {
@@ -1089,7 +1510,8 @@
      "section": "3항",
      "source_text": "Peptones, casein 자료없음 CAS 번호: 91079-40-2 ≥ 15 – < 25\nMOPS Sodium Salt 자료없음 CAS 번호: 71119-22-7 ≥ 15 – < 25\nSodium pyruvate 2-oxo-propanoic acid, sodium salt / acetylformic acid, sodium salt / propanoic acid, 2-oxo-, sodium salt / pyruvic acid sodium salt / sodium pyruvate CAS 번호: 113-24-6 기존화학물질 번호: KE-27653 ≥ 10 – < 15\n3-Morpholinopropanesulfonic acid 3-(N-morpholino)propanesulfonic acid / 3-(N-morpholino)propanesulphonic acid / 3-morpholinopropanesulphonic acid / 4-morpholinepropanesulfonic acid / MOPS / MOPS, DNase, RNase, protease free / morpholinepropanesulfonic acid / N-(3-sulfopropyl)morpholine / WAS 15 CAS 번호: 1132-61-2 기존화학물질 번호: 2010-3-4223 ≥ 10 – < 15\nSodium chloride AKZO, BROXO 6/15 / AXAL / BRINE / BROXO 6/15 / common salt / dendritis / evaporated salt / extra fine 200 salt / extra fine 325 salt / halite / HG blending / iron-fighter salt / purex / purified brine / road salt / rock salt / saline / salt / sea salt / sodium chloride / sodium chloride (NaCl) / solar salt / solsel / sterling (=sodium chloride) / table salt / top flake / USP sodiumchloride / vacuum salt / white crystal CAS 번호: 7647-14-5 기존화학물질 번호: KE-31387 ≥ 5 – < 10\nMagnesium sulfate anhydrous E518 / epsom salts / magnesium sulfate / magnesium sulphate / magnesium sulphate (1:1) / magnesium sulphate, anhydrous / magnesium sulphate, anhydrous, crystalline / magnesium sulphate, dried, pure / magnesiumsulphate, dried / PST13510 / sal angalis / sal de sedlitz / sulfuric acid magnesium salt (1:1) / sulphuric acid magnesium salt CAS 번호: 7487-88-9 기존화학물질 번호: KE-22752 ≥ 5 – < 10\nPotassium phosphate dibasic anhydrous dibasic potassium phosphate, anhydrous / dikalium phosphate, anhydrous / dipotassium hydrogenorthophosphate / dipotassium monohydrogen phosphate, anhydrous / dipotassium monophosphate, anhydrous / dipotassium orthophosphate, anhydrous / dipotassium phosphate, anhydrous / dipotassium-o-phosphate, anhydrous / DKP, anhydrous / hydrogen dipotassium phosphate, anhydrous / orthophosphate dipotassium, anhydrous / phosphoric acid, dipotassium salt / phosphoric acid, dipotassium salt, anhydrous / potassium biphosphate, anhydrous / potassium dibasic phosphate, anhydrous / potassium hydrogen phosphate(=di potassium hydrogen phosphate) / potassium hydrogenphosphate, anhydrous / potassium monohydrogen orthophosphate, anhydrous / potassium monohydrogen phosphate, anhydrous / potassium orthophosphate, mono-H, anhydrous / potassium phosphate dibasic, anhydrous / sec-potassium phosphate, anhydrous / secundary potassium phosphate, anhydrous CAS 번호: 7758-11-4 기존화학물질 번호: KE-12167 ≥ 1 – < 5",
      "messages": [
-      "ingredients.3.ke_number: Value error, KE 번호 형식 오류: 'KE-2010-3-4223'"
+      "ingredients.3.ke_number: Value error, KE 번호 형식 오류: 'KE-2010-3-4223'",
+      "원문에 있는 CAS 71119-22-7, 91079-40-2이(가) 성분 목록에 없습니다. 누락된 성분이 있는지 확인하세요."
      ]
     },
     "ghs_classification": {
@@ -1121,6 +1543,86 @@
       "H코드 H313의 문구가 대응표와 다릅니다: '피부에 접촉하면 유해할 수 있음'"
      ]
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "2항의 분류명이나 구분을 읽지 못해 비교하지 않았습니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 6개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 6개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "Peptones, casein",
+      "cas": null,
+      "content": "≥15–<25",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "MOPS Sodium Salt",
+      "cas": null,
+      "content": "≥15–<25",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "Sodium pyruvate",
+      "cas": "113-24-6",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "3-Morpholinopropanesulfonic acid",
+      "cas": "1132-61-2",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Sodium chloride",
+      "cas": "7647-14-5",
+      "content": "≥5–<10",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Potassium phosphate dibasic anhydrous",
+      "cas": "7758-11-4",
+      "content": "≥1–<5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -1365,10 +1867,111 @@
      "messages": [
       "H코드 H302의 문구가 대응표와 다릅니다: '삼키거나, 피부에 접촉하거나 흡입하면 유해함'",
       "H코드 H312의 문구가 대응표와 다릅니다: '피부에 자극을 일으킴'",
-      "H코드 H332의 문구가 대응표와 다릅니다: '알레르기성 피부 반응을 일으킬 수 있음'",
-      "문구 코드 ['H371']는 목록에 있는 분류로 설명되지 않습니다."
+      "H코드 H332의 문구가 대응표와 다릅니다: '알레르기성 피부 반응을 일으킬 수 있음'"
      ]
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "Lithium chloride",
+        "cas": "7447-41-8",
+        "content": "≥10–<15",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "Lithium chloride",
+        "cas": "7447-41-8",
+        "content": "≥10–<15",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "Citric acid trisodium salt",
+        "cas": "68-04-2",
+        "content": "≥5–<10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "Sodium carbonate anhydrous",
+        "cas": "497-19-8",
+        "content": "≥1–<5",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "3-Morpholinopropanesulfonic acid",
+      "cas": "1132-61-2",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Peptones, casein",
+      "cas": "91079-40-2",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Peptones, beef",
+      "cas": "91079-38-8",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Sodium pyruvate",
+      "cas": "113-24-6",
+      "content": "≥1–<5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -1521,6 +2124,82 @@
      "source_text": "- H315 피부에 자극을 일으킴\n- H319 눈에 심한 자극을 일으킴\n- H335 호흡기 자극을 일으킬 수 있음",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "요소",
+        "cas": "57-13-6",
+        "content": "96.6-97.6",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "뷰렛",
+        "cas": "108-19-0",
+        "content": "0.1-1.0",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "요소",
+        "cas": "57-13-6",
+        "content": "96.6-97.6",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "요소 수지 가공품",
+      "cas": "68611-64-3",
+      "content": "1.3-1.5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -1661,6 +2340,75 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "MIXED PERFORMANCE ADDITIVE",
+      "cas": null,
+      "content": "9.3~13.6",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "VISCOSITY INDEX IMPROVER",
+      "cas": null,
+      "content": "4.7~6.9",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "POLYMER, ESTERS OF METHACRYLIC ACID AND MIXED LONG CHAIN ALCOHOLS",
+      "cas": null,
+      "content": "0.1∼0.5",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "POLYMERIZED DIMETHYL SILICONE FLUID",
+      "cas": null,
+      "content": "0.01∼0.2",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19",
+     "keco": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -1771,6 +2519,15 @@
      "source_text": "물에 대한 반응성이 높음. 접촉 시 피부에 바로 접착됩니다. 접촉 시 눈꺼풀이 달라붙습니다. 접촉 시 입이 바로 달라붙습니다.",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": false,
+    "reason": "성분이 1개라 혼합물 계산을 하지 않음",
+    "items": [],
+    "unknown_ingredients": [],
+    "source_dates": {}
    }
   },
   {
@@ -1931,6 +2688,80 @@
      "source_text": "유해·위험 문구 H304 : 삼켜서 기도로 유입되면 치명적일 수 있음\nH314 : 피부에 심한 화상과 눈에 손상을 일으킴\nH318 : 눈에 심한 손상을 일으킴\nH335 : 호흡기계 자극을 일으킬 수 있음",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 1",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "Portland cement",
+        "cas": "65997-15-1",
+        "content": "10-20",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "Portland cement",
+        "cas": "65997-15-1",
+        "content": "10-20",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "모래",
+      "cas": null,
+      "content": "65-75",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "공기연행제",
+      "cas": null,
+      "content": "0-1",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -2114,6 +2945,143 @@
      "source_text": "H225 고인화성 액체 및 증기.\nH315 피부에 자극을 일으킴\nH317 알레르기성 피부 반응을 일으킬 수 있음.\nH319 눈에 심한 자극을 일으킴.\nH360 태아 또는 생식능력에 손상을 일으킬 수 있음.\nH411 장기적인 영향에 의해 수생생물에게 유독함.",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "메타크릴산",
+        "cas": "79-41-4",
+        "content": "1-5",
+        "category": {
+         "keco": "구분 1A",
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "메타크릴산",
+        "cas": "79-41-4",
+        "content": "1-5",
+        "category": {
+         "keco": "피부 구분 1",
+         "kosha": "구분 1 · 피부 구분 1"
+        }
+       },
+       {
+        "name": "트라이메틸올프로페인 트라이메타크릴레이트",
+        "cas": "3290-92-4",
+        "content": "1-5",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [],
+    "source_dates": {
+     "kosha": "2026-12-19",
+     "keco": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -2267,6 +3235,101 @@
      "source_text": "H225 고인화성 액체 및 증기.\nH315 피부에 자극을 일으킴\nH317 알레르기성 피부 반응을 일으킬 수 있음.\nH412 장기적 영향에 의해 수생생물에 유해함.",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "보고가능 수준보다 낮은 기타 성분",
+      "cas": null,
+      "content": null,
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": [
+     "보고가능 수준보다 낮은 기타 성분"
+    ]
    }
   },
   {
@@ -2444,6 +3507,103 @@
      "source_text": "- H225 고인화성 액체 및 증기\n- H302 삼키면 유해함\n- H315 피부에 자극을 일으킴\n- H319 눈에 심한 자극을 일으킴\n- H332 흡입하면 유해함\n- H336 졸음 또는 현기증을 일으킬 수 있음\n- H351 암을 일으킬 것으로 의심됨",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "2-뷰톡시에탄올",
+        "cas": "111-76-2",
+        "content": "59~60",
+        "category": {
+         "keco": "구분 2",
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "2-뷰톡시에탄올",
+        "cas": "111-76-2",
+        "content": "59~60",
+        "category": {
+         "keco": "구분 2",
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-프로판올",
+        "cas": "67-63-0",
+        "content": "38~39",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1 · 피부 구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [],
+    "source_dates": {
+     "keco": "2026-12-19",
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -2549,6 +3709,15 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": false,
+    "reason": "성분이 1개라 혼합물 계산을 하지 않음",
+    "items": [],
+    "unknown_ingredients": [],
+    "source_dates": {}
    }
   },
   {
@@ -2749,7 +3918,8 @@
      "source_text": "Peptones, casein 자료없음 CAS 번호: 91079-40-2 ≥ 15 – < 25\nMOPS Sodium Salt 자료없음 CAS 번호: 71119-22-7 ≥ 15 – < 25\nSodium pyruvate 2-oxo-propanoic acid, sodium salt / acetylformic acid, sodium salt / propanoic acid, 2-oxo-, sodium salt / pyruvic acid sodium salt / sodium pyruvate CAS 번호: 113-24-6 기존화학물질 번호: KE-27653 ≥ 10 – < 15\n3-Morpholinopropanesulfonic acid 3-(N-morpholino)propanesulfonic acid / 3-(N-morpholino)propanesulphonic acid / 3-morpholinopropanesulphonic acid / 4-morpholinepropanesulfonic acid / MOPS / MOPS, DNase, RNase, protease free / morpholinepropanesulfonic acid / N-(3-sulfopropyl)morpholine / WAS 15 CAS 번호: 1132-61-2 기존화학물질 번호: 2010-3-4223 ≥ 10 – < 15\nSodium chloride AKZO, BROXO 6/15 / AXAL / BRINE / BROXO 6/15 / common salt / dendritis / evaporated salt / extra fine 200 salt / extra fine 325 salt / halite / HG blending / iron-fighter salt / purex / purified brine / road salt / rock salt / saline / salt / sea salt / sodium chloride / sodium chloride (NaCl) / solar salt / solsel / sterling (=sodium chloride) / table salt / top flake / USP sodiumchloride / vacuum salt / white crystal CAS 번호: 7647-14-5 기존화학물질 번호: KE-31387 ≥ 5 – < 10\nMagnesium sulfate anhydrous E518 / epsom salts / magnesium sulfate / magnesium sulphate / magnesium sulphate (1:1) / magnesium sulphate, anhydrous / magnesium sulphate, anhydrous, crystalline / magnesium sulphate, dried, pure / magnesiumsulphate, dried / PST13510 / sal angalis / sal de sedlitz / sulfuric acid magnesium salt (1:1) / sulphuric acid magnesium salt CAS 번호: 7487-88-9 기존화학물질 번호: KE-22752 ≥ 5 – < 10\nPotassium phosphate dibasic anhydrous dibasic potassium phosphate, anhydrous / dikalium phosphate, anhydrous / dipotassium hydrogenorthophosphate / dipotassium monohydrogen phosphate, anhydrous / dipotassium monophosphate, anhydrous / dipotassium orthophosphate, anhydrous / dipotassium phosphate, anhydrous / dipotassium-o-phosphate, anhydrous / DKP, anhydrous / hydrogen dipotassium phosphate, anhydrous / orthophosphate dipotassium, anhydrous / phosphoric acid, dipotassium salt / phosphoric acid, dipotassium salt, anhydrous / potassium biphosphate, anhydrous / potassium dibasic phosphate, anhydrous / potassium hydrogen phosphate(=di potassium hydrogen phosphate) / potassium hydrogenphosphate, anhydrous / potassium monohydrogen orthophosphate, anhydrous / potassium monohydrogen phosphate, anhydrous / potassium orthophosphate, mono-H, anhydrous / potassium phosphate dibasic, anhydrous / sec-potassium phosphate, anhydrous / secundary potassium phosphate, anhydrous CAS 번호: 7758-11-4 기존화학물질 번호: KE-12167 ≥ 1 – < 5",
      "messages": [
       "ingredients.3.ke_number: Value error, KE 번호 형식 오류: 'KE-2010-3-4223'",
-      "함유량 'N-'에서 하한값을 읽을 수 없어 합계 검사에서 제외했습니다."
+      "함유량 'N-'에서 하한값을 읽을 수 없어 합계 검사에서 제외했습니다.",
+      "원문에 있는 CAS 71119-22-7, 91079-40-2이(가) 성분 목록에 없습니다. 누락된 성분이 있는지 확인하세요."
      ]
     },
     "ghs_classification": {
@@ -2781,6 +3951,94 @@
       "H코드 H313의 문구가 대응표와 다릅니다: '피부에 접촉하면 유해할 수 있음'"
      ]
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "2항의 분류명이나 구분을 읽지 못해 비교하지 않았습니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 7개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 7개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "Peptones, casein",
+      "cas": null,
+      "content": "≥15–<25",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "MOPS Sodium Salt",
+      "cas": null,
+      "content": "≥15–<25",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "Sodium pyruvate",
+      "cas": "113-24-6",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "3-Morpholinopropanesulfonic acid",
+      "cas": "1132-61-2",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "MOPS",
+      "cas": null,
+      "content": "N-",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "Sodium chloride",
+      "cas": "7647-14-5",
+      "content": "≥5–<10",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Potassium phosphate dibasic",
+      "cas": "7758-11-4",
+      "content": "≥1–<5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": [
+     "MOPS"
+    ]
    }
   },
   {
@@ -3026,10 +4284,111 @@
       "H코드 H302의 문구가 대응표와 다릅니다: '삼키거나, 피부에 접촉하거나 흡입하면 유해함'",
       "H코드 H312의 문구가 대응표와 다릅니다: '피부에 자극을 일으킴'",
       "H코드 H332의 문구가 대응표와 다릅니다: '알레르기성 피부 반응을 일으킬 수 있음'",
-      "H코드 H373의 문구가 대응표와 다릅니다: '장기적인 영향에 의해 수생생물에게 유독함'",
-      "문구 코드 ['H371']는 목록에 있는 분류로 설명되지 않습니다."
+      "H코드 H373의 문구가 대응표와 다릅니다: '장기적인 영향에 의해 수생생물에게 유독함'"
      ]
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "Lithium chloride",
+        "cas": "7447-41-8",
+        "content": "≥10–<15",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "Lithium chloride",
+        "cas": "7447-41-8",
+        "content": "≥10–<15",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "Citric acid trisodium salt",
+        "cas": "68-04-2",
+        "content": "≥5–<10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "Sodium carbonate",
+        "cas": "497-19-8",
+        "content": "≥1–<5",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "3-Morpholinopropanesulfonic acid",
+      "cas": "1132-61-2",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Peptones, casein",
+      "cas": "91079-40-2",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Peptones, beef",
+      "cas": "91079-38-8",
+      "content": "≥10–<15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Sodium pyruvate",
+      "cas": "113-24-6",
+      "content": "≥1–<5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -3182,6 +4541,82 @@
      "source_text": "- H315 피부에 자극을 일으킴\n- H319 눈에 심한 자극을 일으킴\n- H335 호흡기 자극을 일으킬 수 있음",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "요소",
+        "cas": "57-13-6",
+        "content": "96.6-97.6",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "뷰렛",
+        "cas": "108-19-0",
+        "content": "0.1-1.0",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "요소",
+        "cas": "57-13-6",
+        "content": "96.6-97.6",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "요소 수지 가공품",
+      "cas": "68611-64-3",
+      "content": "1.3-1.5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -3322,6 +4757,75 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "MIXED PERFORMANCE ADDITIVE",
+      "cas": null,
+      "content": "9.3~13.6",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "VISCOSITY INDEX IMPROVER",
+      "cas": null,
+      "content": "4.7~6.9",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "POLYMER, ESTERS OF METHACRYLIC ACID AND MIXED LONG CHAIN ALCOHOLS",
+      "cas": null,
+      "content": "0.1∼0.5",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "POLYMERIZED DIMETHYL SILICONE FLUID",
+      "cas": null,
+      "content": "0.01∼0.2",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19",
+     "keco": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -3432,6 +4936,15 @@
      "source_text": "물에 대한 반응성이 높음. 접촉 시 피부에 바로 접착됩니다. 접촉 시 눈꺼풀이 달라붙습니다. 접촉 시 입이 바로 달라붙습니다.",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": false,
+    "reason": "성분이 1개라 혼합물 계산을 하지 않음",
+    "items": [],
+    "unknown_ingredients": [],
+    "source_dates": {}
    }
   },
   {
@@ -3592,6 +5105,80 @@
      "source_text": "유해·위험 문구 H304 : 삼켜서 기도로 유입되면 치명적일 수 있음\nH314 : 피부에 심한 화상과 눈에 손상을 일으킴\nH318 : 눈에 심한 손상을 일으킴\nH335 : 호흡기계 자극을 일으킬 수 있음",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 1",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "포틀란드 시멘트",
+        "cas": "65997-15-1",
+        "content": "10-20",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "포틀란드 시멘트",
+        "cas": "65997-15-1",
+        "content": "10-20",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "모래",
+      "cas": null,
+      "content": "65-75",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "공기연행제",
+      "cas": null,
+      "content": "0-1",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -3672,11 +5259,11 @@
     ],
     "ghs_classification": [
      {
-      "hazard_class": "물리적 위험성",
+      "hazard_class": "",
       "category": "구분 2"
      },
      {
-      "hazard_class": "건강 유해성",
+      "hazard_class": "",
       "category": "구분 2"
      },
      {
@@ -3692,7 +5279,7 @@
       "category": "구분 1B"
      },
      {
-      "hazard_class": "환경 유해성",
+      "hazard_class": "",
       "category": "구분 2"
      }
     ],
@@ -3744,20 +5331,25 @@
      "messages": []
     },
     "ingredients": {
-     "review_status": "OK",
-     "reason_code": null,
+     "review_status": "REVIEW_REQUIRED",
+     "reason_code": "NOT_FOUND",
      "page": 2,
      "section": "3항",
      "source_text": "메틸 메타크릴레이트 80-62-6 KE-25050 30-60%\nDODECYL METHACRYLATE 142-90-5 KE-24976 5-10%\n메타크릴산 79-41-4 KE-24906 1-5%\n트라이메틸올프로페인 트라이메타크릴레이트 3290-92-4 KE-25014 1-5%\nN,N-DIETHYLAMINOETHYL METHACRYLATE 105-16-8 KE-24955 0.10-0.99%",
-     "messages": []
+     "messages": [
+      "원문에 있는 CAS 142-90-5이(가) 성분 목록에 없습니다. 누락된 성분이 있는지 확인하세요."
+     ]
     },
     "ghs_classification": {
-     "review_status": "SOURCE_CHECK_REQUIRED",
-     "reason_code": null,
+     "review_status": "REVIEW_REQUIRED",
+     "reason_code": "FORMAT_ERROR",
      "page": 1,
      "section": "2항 가.",
-     "source_text": "물리적 위험성 인화성 액체 구분 2\n건강 유해성 피부 부식성/자극성 구분 2\n피부 과민성 구분 1\n생식독성 구분 1B\n환경 유해성 수생환경 유해성, 만성 구분 2",
+     "source_text": "피부 과민성 구분 1\n생식독성 구분 1B",
      "messages": [
+      "1번째 분류에 분류명이 없습니다(''). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "2번째 분류에 분류명이 없습니다(''). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "6번째 분류에 분류명이 없습니다(''). 원문 2항에서 어떤 유해성인지 확인하세요.",
       "'심한 눈 손상성/눈 자극성'이(가) 원문에서 찾아지지 않습니다. 추출 오류나 환각 가능성이 있습니다."
      ]
     },
@@ -3770,15 +5362,133 @@
      "messages": []
     },
     "hazard_statements": {
-     "review_status": "REVIEW_REQUIRED",
-     "reason_code": "INCONSISTENT",
+     "review_status": "OK",
+     "reason_code": null,
      "page": 1,
      "section": "2항 나.",
      "source_text": "H225 고인화성 액체 및 증기.\nH315 피부에 자극을 일으킴\nH317 알레르기성 피부 반응을 일으킬 수 있음.\nH319 눈에 심한 자극을 일으킴.\nH360 태아 또는 생식능력에 손상을 일으킬 수 있음.\nH411 장기적인 영향에 의해 수생생물에게 유독함.",
-     "messages": [
-      "문구 코드 ['H225', 'H315', 'H411']는 목록에 있는 분류로 설명되지 않습니다."
-     ]
+     "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 2 ~ 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요. 분류명 없이 추출된 줄이 있습니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "메타크릴산",
+        "cas": "79-41-4",
+        "content": "1-5%",
+        "category": {
+         "keco": "구분 1A",
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "메타크릴산",
+        "cas": "79-41-4",
+        "content": "1-5%",
+        "category": {
+         "keco": "피부 구분 1",
+         "kosha": "구분 1 · 피부 구분 1"
+        }
+       },
+       {
+        "name": "트라이메틸올프로페인 트라이메타크릴레이트",
+        "cas": "3290-92-4",
+        "content": "1-5%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "DODECYL METHACRYLATE",
+      "cas": null,
+      "content": "5-10%",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19",
+     "keco": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -3917,25 +5627,116 @@
      "messages": []
     },
     "signal_word": {
-     "review_status": "REVIEW_REQUIRED",
-     "reason_code": "INCONSISTENT",
+     "review_status": "OK",
+     "reason_code": null,
      "page": 1,
      "section": "2항 나.",
      "source_text": "o 신호어 위험",
-     "messages": [
-      "분류로 미루어 신호어는 '경고'이어야 하는데 문서는 '위험'입니다."
-     ]
+     "messages": []
     },
     "hazard_statements": {
-     "review_status": "REVIEW_REQUIRED",
-     "reason_code": "INCONSISTENT",
+     "review_status": "OK",
+     "reason_code": null,
      "page": 1,
      "section": "2항 나.",
      "source_text": "H225 고인화성 액체 및 증기.\nH315 피부에 자극을 일으킴\nH317 알레르기성 피부 반응을 일으킬 수 있음.\nH412 장기적 영향에 의해 수생생물에 유해함.",
-     "messages": [
-      "문구 코드 ['H225', 'H412']는 목록에 있는 분류로 설명되지 않습니다."
-     ]
+     "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "보고가능 수준보다 낮은 기타 성분",
+      "cas": null,
+      "content": null,
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": [
+     "보고가능 수준보다 낮은 기타 성분"
+    ]
    }
   },
   {
@@ -4113,6 +5914,103 @@
      "source_text": "- H225 고인화성 액체 및 증기\n- H302 삼키면 유해함\n- H315 피부에 자극을 일으킴\n- H319 눈에 심한 자극을 일으킴\n- H332 흡입하면 유해함\n- H336 졸음 또는 현기증을 일으킬 수 있음\n- H351 암을 일으킬 것으로 의심됨",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "2-뷰톡시에탄올",
+        "cas": "111-76-2",
+        "content": "59~60",
+        "category": {
+         "keco": "구분 2",
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "2-뷰톡시에탄올",
+        "cas": "111-76-2",
+        "content": "59~60",
+        "category": {
+         "keco": "구분 2",
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-프로판올",
+        "cas": "67-63-0",
+        "content": "38~39",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1 · 피부 구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [],
+    "source_dates": {
+     "keco": "2026-12-19",
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -4218,6 +6116,15 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": false,
+    "reason": "성분이 1개라 혼합물 계산을 하지 않음",
+    "items": [],
+    "unknown_ingredients": [],
+    "source_dates": {}
    }
   },
   {
@@ -4394,7 +6301,8 @@
      "section": "3항",
      "source_text": "Peptones, casein 자료없음 CAS 번호: 91079-40-2 ≥ 15 – < 25\nMOPS Sodium Salt 자료없음 CAS 번호: 71119-22-7 ≥ 15 – < 25\nSodium pyruvate 2-oxo-propanoic acid, sodium salt / acetylformic acid, sodium salt / propanoic acid, 2-oxo-, sodium salt / pyruvic acid sodium salt / sodium pyruvate CAS 번호: 113-24-6 기존화학물질 번호: KE-27653 ≥ 10 – < 15\n3-Morpholinopropanesulfonic acid 3-(N-morpholino)propanesulfonic acid / 3-(N-morpholino)propanesulphonic acid / 3-morpholinopropanesulphonic acid / 4-morpholinepropanesulfonic acid / MOPS / MOPS, DNase, RNase, protease free / morpholinepropanesulfonic acid / N-(3-sulfopropyl)morpholine / WAS 15 CAS 번호: 1132-61-2 기존화학물질 번호: 2010-3-4223 ≥ 10 – < 15\nSodium chloride AKZO, BROXO 6/15 / AXAL / BRINE / BROXO 6/15 / common salt / dendritis / evaporated salt / extra fine 200 salt / extra fine 325 salt / halite / HG blending / iron-fighter salt / purex / purified brine / road salt / rock salt / saline / salt / sea salt / sodium chloride / sodium chloride (NaCl) / solar salt / solsel / sterling (=sodium chloride) / table salt / top flake / USP sodiumchloride / vacuum salt / white crystal CAS 번호: 7647-14-5 기존화학물질 번호: KE-31387 ≥ 5 – < 10\nMagnesium sulfate anhydrous E518 / epsom salts / magnesium sulfate / magnesium sulphate / magnesium sulphate (1:1) / magnesium sulphate, anhydrous / magnesium sulphate, anhydrous, crystalline / magnesium sulphate, dried, pure / magnesiumsulphate, dried / PST13510 / sal angalis / sal de sedlitz / sulfuric acid magnesium salt (1:1) / sulphuric acid magnesium salt CAS 번호: 7487-88-9 기존화학물질 번호: KE-22752 ≥ 5 – < 10\nPotassium phosphate dibasic anhydrous dibasic potassium phosphate, anhydrous / dikalium phosphate, anhydrous / dipotassium hydrogenorthophosphate / dipotassium monohydrogen phosphate, anhydrous / dipotassium monophosphate, anhydrous / dipotassium orthophosphate, anhydrous / dipotassium phosphate, anhydrous / dipotassium-o-phosphate, anhydrous / DKP, anhydrous / hydrogen dipotassium phosphate, anhydrous / orthophosphate dipotassium, anhydrous / phosphoric acid, dipotassium salt / phosphoric acid, dipotassium salt, anhydrous / potassium biphosphate, anhydrous / potassium dibasic phosphate, anhydrous / potassium hydrogen phosphate(=di potassium hydrogen phosphate) / potassium hydrogenphosphate, anhydrous / potassium monohydrogen orthophosphate, anhydrous / potassium monohydrogen phosphate, anhydrous / potassium orthophosphate, mono-H, anhydrous / potassium phosphate dibasic, anhydrous / sec-potassium phosphate, anhydrous / secundary potassium phosphate, anhydrous CAS 번호: 7758-11-4 기존화학물질 번호: KE-12167 ≥ 1 – < 5",
      "messages": [
-      "ingredients.3.ke_number: Value error, KE 번호 형식 오류: 'KE-2010-3-4223'"
+      "ingredients.3.ke_number: Value error, KE 번호 형식 오류: 'KE-2010-3-4223'",
+      "원문에 있는 CAS 71119-22-7, 91079-40-2이(가) 성분 목록에 없습니다. 누락된 성분이 있는지 확인하세요."
      ]
     },
     "ghs_classification": {
@@ -4426,6 +6334,86 @@
       "H코드 H313의 문구가 대응표와 다릅니다: '피부에 접촉하면 유해할 수 있음'"
      ]
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "2항의 분류명이나 구분을 읽지 못해 비교하지 않았습니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 6개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 6개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "Peptones, casein",
+      "cas": null,
+      "content": "≥ 15 – < 25",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "MOPS Sodium Salt",
+      "cas": null,
+      "content": "≥ 15 – < 25",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "Sodium pyruvate",
+      "cas": "113-24-6",
+      "content": "≥ 10 – < 15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "3-Morpholinopropanesulfonic acid",
+      "cas": "1132-61-2",
+      "content": "≥ 10 – < 15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Sodium chloride",
+      "cas": "7647-14-5",
+      "content": "≥ 5 – < 10",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Potassium phosphate dibasic",
+      "cas": "7758-11-4",
+      "content": "≥ 1 – < 5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -4660,10 +6648,88 @@
      "messages": [
       "H코드 H302의 문구가 대응표와 다릅니다: '삼키거나, 피부에 접촉하거나 흡입하면 유해함'",
       "H코드 H312의 문구가 대응표와 다릅니다: '피부에 접촉하면 유해함'",
-      "문구 코드 ['H371']는 목록에 있는 분류로 설명되지 않습니다.",
       "'피부에 접촉하면 유해함'이(가) 원문에서 찾아지지 않습니다. 추출 오류나 환각 가능성이 있습니다."
      ]
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 3개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "Citric acid trisodium salt / 1,2,3-propanetricarboxylic acid, 2-hydroxy-, trisodium salt / 2-hydroxy-1,2,3-propane tricarboxylic acid trisodium salt / citnatin / citreme / citric acid sodium salt / citric acid trisodium salt / citrosodina / citrosodine / citrosodna / natrocitral / sodium citrate (=trinatriumcitrate) / trisodium citrate / trisodium-2-hydroxy-1,2,3-propanetricarboxylate",
+        "cas": "68-04-2",
+        "content": "≥ 5 – < 10",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "Sodium carbonate anhydrous soda / ash / bisodium carbonate / calcined soda(=sodium carbonate) / carbonic acid sodium salt / carbonic-acid-disodium-salt- / CASWELL NO. 752 / chrystol carbonate / crystol carbonate (=sodium carbonate) / natural ash / Na-X / snowlite 1 / soda (=sodium carbonate) / soda ash / soda, crystals / sodium carbonate / sodium carbonate, anhydrous / sodium carbonate, anhydrous ASTM D458 / sodium carbonate, anhydrous GE materials D4D5 / sodium carbonate, anhydrous powder / sodium carbonate, crude / sodium carbonate, granular / Solvay soda / synthetic ash / washing soda (=sodiumcarbonate)",
+        "cas": "497-19-8",
+        "content": "≥ 1 – < 5",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 3개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "3-Morpholinopropanesulfonic acid / 3-(N-morpholino)propanesulfonic acid / 3-morpholinopropanesulphonic acid / 4-morpholinepropanesulfonic acid / MOPS / MOPS, DNase, RNase, protease free / morpholinepropanesulfonic acid / N-(3-sulfopropyl)morpholine / WAS",
+      "cas": "1132-61-2",
+      "content": "≥ 10 – < 15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Peptones, casein / Peptones, beef / Lithium chloride hydrochloric acid lithium salt / hydrochloric acid, dilithium salt / lithium chloride / lithium chloride (LiCl) / lithium chloride, anhydrous",
+      "cas": null,
+      "content": "≥ 10 – < 15",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "Sodium pyruvate / 2-oxo-propanoic acid, sodium salt / acetylformic acid, sodium salt / propanoic acid, 2-oxo-, sodium salt / pyruvic acid sodium salt / sodium pyruvate",
+      "cas": "113-24-6",
+      "content": "≥ 1 – < 5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -4785,12 +6851,14 @@
      "messages": []
     },
     "ingredients": {
-     "review_status": "OK",
-     "reason_code": null,
+     "review_status": "REVIEW_REQUIRED",
+     "reason_code": "NOT_FOUND",
      "page": 2,
      "section": "3항",
      "source_text": "요소 카바마이드 57-13-6 / KE-35144 96.6-97.6\n요소 수지 가공품 자료없음 68611-64-3 / KE-35223 1.3-1.5\n뷰렛 자료없음 108-19-0 / KE-20952 0.1-1.0\n물 다이하이드로젠 옥사이드 7732-18-5 / KE-35400 0.1-0.5",
-     "messages": []
+     "messages": [
+      "원문에 있는 CAS 108-19-0, 68611-64-3이(가) 성분 목록에 없습니다. 누락된 성분이 있는지 확인하세요."
+     ]
     },
     "ghs_classification": {
      "review_status": "OK",
@@ -4816,6 +6884,80 @@
      "source_text": "- H315 피부에 자극을 일으킴\n- H319 눈에 심한 자극을 일으킴\n- H335 호흡기 자극을 일으킬 수 있음",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "요소 카바마이드",
+        "cas": "57-13-6",
+        "content": "96.6-97.6",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "요소 카바마이드",
+        "cas": "57-13-6",
+        "content": "96.6-97.6",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "요소 수지 가공품",
+      "cas": null,
+      "content": "1.3-1.5",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "뷰렛",
+      "cas": null,
+      "content": "0.1-1.0",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -4956,6 +7098,75 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "MIXED PERFORMANCE ADDITIVE",
+      "cas": null,
+      "content": "9.3 ~ 13.6",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "VISCOSITY INDEX IMPROVER",
+      "cas": null,
+      "content": "4.7 ~ 6.9",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "POLYMER, ESTERS OF METHACRYLIC ACID AND MIXED LONG CHAIN ALCOHOLS",
+      "cas": null,
+      "content": "0.1∼0.5",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "POLYMERIZED DIMETHYL SILICONE FLUID",
+      "cas": null,
+      "content": "0.01∼0.2",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19",
+     "keco": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -5063,6 +7274,15 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": false,
+    "reason": "성분이 1개라 혼합물 계산을 하지 않음",
+    "items": [],
+    "unknown_ingredients": [],
+    "source_dates": {}
    }
   },
   {
@@ -5226,6 +7446,82 @@
      "source_text": "유해·위험 문구 H304 : 삼켜서 기도로 유입되면 치명적일 수 있음\nH314 : 피부에 심한 화상과 눈에 손상을 일으킴\nH318 : 눈에 심한 손상을 일으킴\nH335 : 호흡기계 자극을 일으킬 수 있음",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 1",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "Portland cement",
+        "cas": "65997-15-1",
+        "content": "10-20",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "Portland cement",
+        "cas": "65997-15-1",
+        "content": "10-20",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 2개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "모래",
+      "cas": null,
+      "content": "자료없음",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "공기연행제",
+      "cas": null,
+      "content": "0-1",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": [
+     "모래"
+    ]
    }
   },
   {
@@ -5409,15 +7705,159 @@
      "messages": []
     },
     "hazard_statements": {
-     "review_status": "REVIEW_REQUIRED",
-     "reason_code": "INCONSISTENT",
+     "review_status": "OK",
+     "reason_code": null,
      "page": 1,
      "section": "2항 나.",
      "source_text": "H225 고인화성 액체 및 증기.\nH315 피부에 자극을 일으킴\nH317 알레르기성 피부 반응을 일으킬 수 있음.\nH319 눈에 심한 자극을 일으킴.\nH360 태아 또는 생식능력에 손상을 일으킬 수 있음.\nH411 장기적인 영향에 의해 수생생물에게 유독함.",
-     "messages": [
-      "문구 코드 ['H225']는 목록에 있는 분류로 설명되지 않습니다."
-     ]
+     "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "메타크릴산",
+        "cas": "79-41-4",
+        "content": "1-5%",
+        "category": {
+         "keco": "구분 1A",
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "메타크릴산",
+        "cas": "79-41-4",
+        "content": "1-5%",
+        "category": {
+         "keco": "피부 구분 1",
+         "kosha": "구분 1 · 피부 구분 1"
+        }
+       },
+       {
+        "name": "트라이메틸올프로페인 트라이메타크릴레이트",
+        "cas": "3290-92-4",
+        "content": "1-5%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "DODECYL METHACRYLATE",
+        "cas": "142-90-5",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "N,N-DIETHYLAMINOETHYL METHACRYLATE",
+        "cas": "105-16-8",
+        "content": "0.10-0.99%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "보고가능 수준보다 낮은 기타 성분",
+      "cas": null,
+      "content": null,
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19",
+     "keco": "2026-12-19"
+    },
+    "unread_contents": [
+     "보고가능 수준보다 낮은 기타 성분"
+    ]
    }
   },
   {
@@ -5571,6 +8011,101 @@
      "source_text": "H225 고인화성 액체 및 증기.\nH315 피부에 자극을 일으킴\nH317 알레르기성 피부 반응을 일으킬 수 있음.\nH412 장기적 영향에 의해 수생생물에 유해함.",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": "구분 2",
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 1개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "BORDERLINE",
+      "message": "함유량 범위나 성분 자료의 차이에 따라 결과가 달라집니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": "구분 1",
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "MATCH",
+      "message": "성분으로 계산한 결과와 같습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "메틸 메타크릴레이트",
+        "cas": "80-62-6",
+        "content": "30-60%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       },
+       {
+        "name": "말레산",
+        "cas": "110-16-7",
+        "content": "5-10%",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "보고가능 수준보다 낮은 기타 성분",
+      "cas": null,
+      "content": null,
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": [
+     "보고가능 수준보다 낮은 기타 성분"
+    ]
    }
   },
   {
@@ -5727,7 +8262,11 @@
      "section": "2항 가.",
      "source_text": "- 인화성 액체 : 구분2\n- 급성 독성(경구) : 구분4\n- 특정표적장기 독성(1회 노출) : 구분3(마취영향)",
      "messages": [
-      "ghs_classification.5.category: Value error, category는 '구분 N' 형식이어야 함: '구분 3(마취영향)'"
+      "ghs_classification.5.category: Value error, category는 '구분 N' 형식이어야 함: '구분 3(마취영향)'",
+      "1번째 분류에 분류명이 없습니다('구분2'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "2번째 분류에 분류명이 없습니다('구분4'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "3번째 분류에 분류명이 없습니다('구분2'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "4번째 분류에 분류명이 없습니다('구분2'). 원문 2항에서 어떤 유해성인지 확인하세요."
      ]
     },
     "signal_word": {
@@ -5746,6 +8285,103 @@
      "source_text": "- H225 고인화성 액체 및 증기\n- H302 삼키면 유해함\n- H315 피부에 자극을 일으킴\n- H319 눈에 심한 자극을 일으킴\n- H332 흡입하면 유해함\n- H336 졸음 또는 현기증을 일으킬 수 있음\n- H351 암을 일으킬 것으로 의심됨",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 2 ~ 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요. 분류명 없이 추출된 줄이 있습니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "2-뷰톡시에탄올",
+        "cas": "111-76-2",
+        "content": "59~60",
+        "category": {
+         "keco": "구분 2",
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 2 ~ 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요. 분류명 없이 추출된 줄이 있습니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "2-뷰톡시에탄올",
+        "cas": "111-76-2",
+        "content": "59~60",
+        "category": {
+         "keco": "구분 2",
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-프로판올",
+        "cas": "67-63-0",
+        "content": "38~39",
+        "category": {
+         "kosha": "구분 2"
+        }
+       },
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1 · 피부 구분 1"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": "구분 1",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요. 분류명 없이 추출된 줄이 있습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": [
+       {
+        "name": "2-다이메틸아미노에탄올",
+        "cas": "108-01-0",
+        "content": "2~3",
+        "category": {
+         "kosha": "구분 1"
+        }
+       }
+      ]
+     }
+    ],
+    "unknown_ingredients": [],
+    "source_dates": {
+     "keco": "2026-12-19",
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -5851,6 +8487,15 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": false,
+    "reason": "성분이 1개라 혼합물 계산을 하지 않음",
+    "items": [],
+    "unknown_ingredients": [],
+    "source_dates": {}
    }
   },
   {
@@ -6048,16 +8693,23 @@
      "section": "3항",
      "source_text": "Peptones, casein 자료없음 CAS 번호: 91079-40-2 ≥ 15 – < 25\nMOPS Sodium Salt 자료없음 CAS 번호: 71119-22-7 ≥ 15 – < 25\nSodium pyruvate 2-oxo-propanoic acid, sodium salt / acetylformic acid, sodium salt / propanoic acid, 2-oxo-, sodium salt / pyruvic acid sodium salt / sodium pyruvate CAS 번호: 113-24-6 기존화학물질 번호: KE-27653 ≥ 10 – < 15\n3-Morpholinopropanesulfonic acid 3-(N-morpholino)propanesulfonic acid / 3-(N-morpholino)propanesulphonic acid / 3-morpholinopropanesulphonic acid / 4-morpholinepropanesulfonic acid / MOPS / MOPS, DNase, RNase, protease free / morpholinepropanesulfonic acid / N-(3-sulfopropyl)morpholine / WAS 15 CAS 번호: 1132-61-2 기존화학물질 번호: 2010-3-4223 ≥ 10 – < 15\nSodium chloride AKZO, BROXO 6/15 / AXAL / BRINE / BROXO 6/15 / common salt / dendritis / evaporated salt / extra fine 200 salt / extra fine 325 salt / halite / HG blending / iron-fighter salt / purex / purified brine / road salt / rock salt / saline / salt / sea salt / sodium chloride / sodium chloride (NaCl) / solar salt / solsel / sterling (=sodium chloride) / table salt / top flake / USP sodiumchloride / vacuum salt / white crystal CAS 번호: 7647-14-5 기존화학물질 번호: KE-31387 ≥ 5 – < 10\nMagnesium sulfate anhydrous E518 / epsom salts / magnesium sulfate / magnesium sulphate / magnesium sulphate (1:1) / magnesium sulphate, anhydrous / magnesium sulphate, anhydrous, crystalline / magnesium sulphate, dried, pure / magnesiumsulphate, dried / PST13510 / sal angalis / sal de sedlitz / sulfuric acid magnesium salt (1:1) / sulphuric acid magnesium salt CAS 번호: 7487-88-9 기존화학물질 번호: KE-22752 ≥ 5 – < 10\nPotassium phosphate dibasic anhydrous dibasic potassium phosphate, anhydrous / dikalium phosphate, anhydrous / dipotassium hydrogenorthophosphate / dipotassium monohydrogen phosphate, anhydrous / dipotassium monophosphate, anhydrous / dipotassium orthophosphate, anhydrous / dipotassium phosphate, anhydrous / dipotassium-o-phosphate, anhydrous / DKP, anhydrous / hydrogen dipotassium phosphate, anhydrous / orthophosphate dipotassium, anhydrous / phosphoric acid, dipotassium salt / phosphoric acid, dipotassium salt, anhydrous / potassium biphosphate, anhydrous / potassium dibasic phosphate, anhydrous / potassium hydrogen phosphate(=di potassium hydrogen phosphate) / potassium hydrogenphosphate, anhydrous / potassium monohydrogen orthophosphate, anhydrous / potassium monohydrogen phosphate, anhydrous / potassium orthophosphate, mono-H, anhydrous / potassium phosphate dibasic, anhydrous / sec-potassium phosphate, anhydrous / secundary potassium phosphate, anhydrous CAS 번호: 7758-11-4 기존화학물질 번호: KE-12167 ≥ 1 – < 5",
      "messages": [
-      "ingredients.6.ke_number: Value error, KE 번호 형식 오류: 'KE-2010-3-4223'"
+      "ingredients.6.ke_number: Value error, KE 번호 형식 오류: 'KE-2010-3-4223'",
+      "원문에 있는 CAS 71119-22-7, 91079-40-2이(가) 성분 목록에 없습니다. 누락된 성분이 있는지 확인하세요."
      ]
     },
     "ghs_classification": {
-     "review_status": "OK",
-     "reason_code": null,
+     "review_status": "REVIEW_REQUIRED",
+     "reason_code": "FORMAT_ERROR",
      "page": 1,
      "section": "2항 가.",
      "source_text": "급성 독성 (경구), 구분 5 H303\n심한 눈 손상성/눈 자극성, 구분 2 H319\n피부 과민성, 구분 1 H317",
-     "messages": []
+     "messages": [
+      "1번째 분류에 분류명이 없습니다('구분 5'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "2번째 분류에 분류명이 없습니다('구분 5'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "3번째 분류에 분류명이 없습니다('구분 2'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "4번째 분류에 분류명이 없습니다('구분 1'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "5번째 분류에 분류명이 없습니다('구분 1'). 원문 2항에서 어떤 유해성인지 확인하세요."
+     ]
     },
     "signal_word": {
      "review_status": "OK",
@@ -6078,6 +8730,108 @@
       "H코드 H313의 문구가 대응표와 다릅니다: '삼키거나 피부에 접촉하면 유해할 수 있음'"
      ]
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "2항의 분류명이나 구분을 읽지 못해 비교하지 않았습니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "2항의 분류명이나 구분을 읽지 못해 비교하지 않았습니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "2항의 분류명이나 구분을 읽지 못해 비교하지 않았습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "Peptones, casein",
+      "cas": null,
+      "content": "≥ 15 – < 25",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "MOPS Sodium Salt",
+      "cas": null,
+      "content": "≥ 15 – < 25",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "Sodium pyruvate",
+      "cas": "113-24-6",
+      "content": "≥ 10 – < 15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "acetylformic acid, sodium salt",
+      "cas": null,
+      "content": null,
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "propanoic acid, 2-oxo-, sodium salt",
+      "cas": null,
+      "content": null,
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "3-Morpholinopropanesulfonic acid",
+      "cas": "1132-61-2",
+      "content": "≥ 10 – < 15",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "MOPS / MOPS, DNase, RNase, protease free",
+      "cas": null,
+      "content": null,
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "Sodium chloride",
+      "cas": "7647-14-5",
+      "content": "≥ 5 – < 10",
+      "reason": "성분표에 분류 없음"
+     },
+     {
+      "name": "Potassium phosphate dibasic",
+      "cas": "7758-11-4",
+      "content": "≥ 1 – < 5",
+      "reason": "성분표에 분류 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": [
+     "acetylformic acid, sodium salt",
+     "propanoic acid, 2-oxo-, sodium salt",
+     "MOPS / MOPS, DNase, RNase, protease free"
+    ]
    }
   },
   {
@@ -6199,20 +8953,26 @@
      "messages": []
     },
     "ingredients": {
-     "review_status": "OK",
-     "reason_code": null,
+     "review_status": "REVIEW_REQUIRED",
+     "reason_code": "NOT_FOUND",
      "page": 1,
      "section": "3항",
      "source_text": "요소\n요소 카바마이드 57-13-6 / KE-35144 96.6-97.6\n요소 수지 가공품 자료없음 68611-64-3 / KE-35223 1.3-1.5\n뷰렛 자료없음 108-19-0 / KE-20952 0.1-1.0\n물질안전보건자료 (MSDS)\n물 다이하이드로젠 옥사이드 7732-18-5 / KE-35400 0.1-0.5",
-     "messages": []
+     "messages": [
+      "원문에 있는 CAS 108-19-0, 68611-64-3이(가) 성분 목록에 없습니다. 누락된 성분이 있는지 확인하세요."
+     ]
     },
     "ghs_classification": {
-     "review_status": "OK",
-     "reason_code": null,
+     "review_status": "REVIEW_REQUIRED",
+     "reason_code": "FORMAT_ERROR",
      "page": 1,
      "section": "2항 가.",
      "source_text": "- 피부 부식성/피부 자극성 : 구분2\n- 특정표적장기 독성(1회 노출) : 구분3(호흡기 자극)",
-     "messages": []
+     "messages": [
+      "1번째 분류에 분류명이 없습니다('구분2'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "2번째 분류에 분류명이 없습니다('구분2'). 원문 2항에서 어떤 유해성인지 확인하세요.",
+      "3번째 분류에 분류명이 없습니다('구분3'). 원문 2항에서 어떤 유해성인지 확인하세요."
+     ]
     },
     "signal_word": {
      "review_status": "OK",
@@ -6230,6 +8990,80 @@
      "source_text": "- H315 피부에 자극을 일으킴\n- H319 눈에 심한 자극을 일으킴\n- H335 호흡기 자극을 일으킬 수 있음",
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 2 ~ 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요. 분류명 없이 추출된 줄이 있습니다.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": [
+       {
+        "name": "요소",
+        "cas": "57-13-6",
+        "content": "96.6-97.6",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": "구분 2",
+      "calc_max": "구분 1",
+      "result": "DOC_WEAKER",
+      "message": "성분으로 계산하면 구분 2 ~ 구분 1 분류가 예상되지만 추출한 2항에는 이 분류가 없습니다. 추출이 잘못됐는지, 혼합물 시험 자료로 분류한 문서인지 확인하세요. 분류명 없이 추출된 줄이 있습니다.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": [
+       {
+        "name": "요소",
+        "cas": "57-13-6",
+        "content": "96.6-97.6",
+        "category": {
+         "kosha": "구분 2"
+        }
+       }
+      ]
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "2항의 분류명이나 구분을 읽지 못해 비교하지 않았습니다.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "수지 가공품",
+      "cas": null,
+      "content": "1.3-1.5",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "뷰렛",
+      "cas": null,
+      "content": "0.1-1.0",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19"
+    },
+    "unread_contents": []
    }
   },
   {
@@ -6370,6 +9204,75 @@
      "source_text": null,
      "messages": []
     }
+   },
+   "mixture_check": {
+    "rule_version": "v1",
+    "substance_table": "sha256:ae6b00669168d1e356ae5e08ce3f2372890fd229144580d609d39c865d580485",
+    "applicable": true,
+    "reason": null,
+    "items": [
+     {
+      "hazard": "피부 부식성/피부 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.2 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "심한 눈 손상성/눈 자극성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.3 라",
+      "ingredients": []
+     },
+     {
+      "hazard": "피부 과민성",
+      "document": null,
+      "calc_min": null,
+      "calc_max": "구분 1",
+      "result": "INSUFFICIENT",
+      "message": "근거 부족: 분류를 모르는 성분 4개.",
+      "basis": "고시 별표 1 3.4 다",
+      "ingredients": []
+     }
+    ],
+    "unknown_ingredients": [
+     {
+      "name": "MIXED PERFORMANCE ADDITIVE",
+      "cas": null,
+      "content": "9.3 ~ 13.6",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "VISCOSITY INDEX IMPROVER",
+      "cas": null,
+      "content": "4.7 ~ 6.9",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "POLYMER, ESTERS OF METHACRYLIC ACID AND MIXED LONG CHAIN ALCOHOLS",
+      "cas": null,
+      "content": "0.1∼0.5",
+      "reason": "CAS 없음"
+     },
+     {
+      "name": "POLYMERIZED DIMETHYL SILICONE FLUID",
+      "cas": null,
+      "content": "0.01∼0.2",
+      "reason": "CAS 없음"
+     }
+    ],
+    "source_dates": {
+     "kosha": "2026-12-19",
+     "keco": "2026-12-19"
+    },
+    "unread_contents": []
    }
   }
  ],

@@ -31,6 +31,17 @@ class RuleMappingTest(unittest.TestCase):
             self.assertIn(r["reason_code"], REASONS)
             self.assertIsNone(r["page"])  # 전처리 텍스트에 쪽 경계가 없음
 
+    def test_pages_kept_only_for_same_evidence(self):
+        """PDF가 없을 때: 근거 문장이 바뀐 칸은 이전 쪽 번호를 쓰지 않는다."""
+        rule = lambda text, page: {"source_text": text, "page": page}  # noqa: E731
+        old = {"file_name": "a.pdf", "page_count": 9, "rule_results": {"x": rule("가", 2), "y": rule("나", 3), "z": rule(None, 4)}}
+        doc = {"file_name": "a.pdf", "page_count": None, "rule_results": {"x": rule("가", None), "y": rule("다", None), "z": rule(None, None)}}
+        wr._keep_pages(doc, old)
+        self.assertEqual((doc["page_count"], [r["page"] for r in doc["rule_results"].values()]), (9, [2, None, None]))
+        other = {"file_name": "b.pdf", "page_count": None, "rule_results": {"x": rule("가", None)}}
+        wr._keep_pages(other, old)
+        self.assertEqual((other["page_count"], other["rule_results"]["x"]["page"]), (None, None))
+
     def test_cas_format_error_is_review_required(self):
         lab = self.label()
         lab["ingredients"][0]["cas_number"] = "12-34"  # CAS 형식 오류
