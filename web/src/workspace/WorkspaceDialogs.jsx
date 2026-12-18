@@ -117,7 +117,7 @@ function UploadForm() {
     </>}
     {file && <><label className="form-label" htmlFor="upload-model">추출 모델</label><select id="upload-model" name="model" value={model} onChange={event => setModel(event.target.value)}><option value="qlora">QLoRA</option><option value="base">Base</option></select></>}
     <p id="upload-error" className="form-error" role="alert">{error}</p>
-    <div className="modal-footer"><Button action="close-modal" disabled={state.busy || submitting}>{previewUrl ? "닫기" : "취소"}</Button>{!previewUrl && <button type="submit" disabled={state.busy || submitting || !file}>PDF 미리보기</button>}<button type="button" className="primary" onClick={extract} disabled={state.busy || submitting || !file}>{submitting ? "추출 중…" : "업로드하고 추출"}</button></div>
+    <div className="modal-footer"><Button action="close-modal" disabled={state.busy || submitting}>{previewUrl ? "닫기" : "취소"}</Button>{!previewUrl && <button type="submit" disabled={state.busy || submitting || !file}>PDF 미리보기</button>}<button type="button" className="primary" onClick={extract} disabled={state.busy || submitting || !file}>{submitting ? "업로드 중…" : "업로드하고 추출"}</button></div>
   </form>;
 }
 

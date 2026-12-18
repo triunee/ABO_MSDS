@@ -685,3 +685,15 @@ dialog:has(#upload-form.is-previewing) { width: min(900px, calc(100vw - 32px)); 
 .mixture-detail ul { margin: 4px 0; padding-left: 18px; }
 .mixture-detail small, .mixture-note { color: #66788c; font-size: 12px; }
 .mixture-note { margin: 8px 0 0; line-height: 1.6; }
+
+/* 추출 작업(API 모드) */
+.jobs-panel { margin: 14px 24px 0; }
+.jobs-list { margin: 0; padding: 0; list-style: none; max-height: 240px; overflow: auto; }
+.jobs-list li { display: grid; grid-template-columns: minmax(0, 1.2fr) auto auto minmax(0, 2fr); align-items: center; gap: 14px; padding: 9px 20px; font-size: 13px; color: #546e8b; }
+.jobs-list li + li { border-top: 1px solid var(--line-soft); }
+.jobs-list strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink, #1b2f4b); }
+@media (max-width: 760px) {
+  .jobs-panel { margin: 10px 12px 0; }
+  .jobs-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 9px 12px; }
+  .jobs-list .jobs-detail { grid-column: 1 / -1; }
+}

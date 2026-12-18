@@ -1,6 +1,8 @@
-"""작업 기록(app/jobs.py)과 한 트랜잭션 저장 — 중복 저장 · 중단 · 늦게 돌아온 처리. GPU 없이 돈다."""
+"""작업 기록(app/jobs.py)과 한 트랜잭션 저장 — 중복 저장 · 중단 · 늦게 돌아온 처리. GPU와 Redis 없이 돈다.
+Redis와 워커 프로세스를 함께 쓰는 시험은 test/test_worker.py."""
+import hashlib
 import io
-import json
+import logging
 import subprocess
 import sys
 import tempfile
@@ -16,7 +18,7 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import jobs, main  # noqa: E402
+from app import job_queue, jobs, main, worker  # noqa: E402
 from app.backends.fake import FakeBackend  # noqa: E402
 from app.db import hash_file, save_extraction  # noqa: E402
 
@@ -39,9 +41,15 @@ class Base(unittest.TestCase):
         self.addCleanup(self.conn.close)
         self.pdf = self.dir / "a.pdf"
         self.pdf.write_bytes(PDF)
+        logging.getLogger("msds").setLevel(logging.CRITICAL)
 
-    def start(self, name="a.pdf", sha="h1"):
-        job, _ = jobs.submit(self.conn, name, sha, "qlora")
+    def submit(self, data=PDF):
+        sha = hashlib.sha256(data).hexdigest()
+        main.store_upload(data, sha, "a.pdf")
+        return jobs.submit(self.conn, "a.pdf", sha, "qlora")[0]
+
+    def start(self, data=PDF):
+        job = self.submit(data)
         return job, jobs.claim(self.conn, job["id"])
 
     def expire(self, job):
@@ -49,7 +57,8 @@ class Base(unittest.TestCase):
             self.conn.execute("UPDATE extraction_jobs SET lease_until = ? WHERE id = ?", (jobs._time(-1), job["id"]))
 
     def process(self, job, attempt, backend=None):
-        return main.process_job(self.conn, job, attempt, self.pdf, TEXT, backend or FakeBackend(0))
+        worker.process_job(self.conn, job, attempt, backend or FakeBackend(0))
+        return self.job(job)
 
     def job(self, job):
         return jobs.get(self.conn, job["id"])
@@ -113,12 +122,9 @@ class JobRecordTest(Base):
 
 class SaveTest(Base):
     def test_success_links_document(self):
-        job, attempt = self.start()
-        document_id, shown = self.process(job, attempt)
-        saved = self.job(job)
-        self.assertTrue(shown)
-        self.assertEqual((saved["status"], saved["document_id"], saved["error_code"]), ("succeeded", document_id, None))
-        self.assertEqual(main.read_meta(document_id)["job_id"], job["id"])
+        saved = self.process(*self.start())
+        self.assertEqual((saved["status"], saved["error_code"]), ("succeeded", None))
+        self.assertEqual(main.read_meta(saved["document_id"])["job_id"], saved["id"])
         self.assertTrue(all(self.counts()))
 
     def test_late_attempt_cannot_save(self):
@@ -126,28 +132,37 @@ class SaveTest(Base):
         self.expire(job)
         jobs.recover_expired(self.conn)
         second = jobs.claim(self.conn, job["id"])
-        with self.assertRaises(jobs.JobLost):
-            self.process(job, first)
+        self.assertEqual(self.process(job, first)["status"], "running")  # 두 번째 시도는 그대로 진행한다
         self.assertEqual((self.counts(), self.metas()), ([0, 0, 0, 0], []))
-        self.assertEqual(self.job(job)["status"], "running")  # 두 번째 시도는 그대로 진행한다
-        self.process(job, second)
-        with self.assertRaises(jobs.JobLost):  # 끝난 뒤에 돌아와도 저장하지 않는다
-            self.process(job, first)
+        self.assertEqual(self.process(job, second)["status"], "succeeded")
+        self.assertEqual(self.process(job, first)["status"], "succeeded")  # 끝난 뒤에 돌아와도 저장하지 않는다
         self.assertEqual((self.counts()[0], len(self.metas())), (1, 1))
 
-    def test_save_error_rolls_everything_back(self):
+    def test_save_error_rolls_back_then_retries(self):
         job, attempt = self.start()
-        with mock.patch.object(main, "write_meta", side_effect=OSError("디스크 가득 참")), self.assertRaises(OSError):
-            self.process(job, attempt)
-        self.assertEqual(self.counts(), [0, 0, 0, 0])
-        self.assertEqual((self.job(job)["status"], self.job(job)["error_code"]), ("failed", jobs.INTERNAL_ERROR))
+        with mock.patch.object(main, "write_meta", side_effect=OSError("디스크 가득 참")):
+            saved = self.process(job, attempt)
+        self.assertEqual((self.counts(), saved["status"], saved["error_code"]), ([0, 0, 0, 0], "queued", jobs.INTERNAL_ERROR))
+        saved = self.process(job, jobs.claim(self.conn, job["id"]))
+        self.assertEqual((self.counts()[0], saved["status"], saved["error_code"]), (1, "succeeded", None))
 
-    def test_invalid_output_keeps_raw(self):
+    def test_inference_error_fails_after_two_attempts(self):
         job, attempt = self.start()
-        document_id, shown = self.process(job, attempt, FakeBackend(0, "invalid"))
-        saved = self.job(job)
-        self.assertFalse(shown)
-        self.assertEqual((saved["status"], saved["error_code"], saved["document_id"]), ("failed", jobs.INVALID_OUTPUT, document_id))
+        self.assertEqual(self.process(job, attempt, FakeBackend(0, "error"))["status"], "queued")
+        saved = self.process(job, jobs.claim(self.conn, job["id"]), FakeBackend(0, "error"))
+        self.assertEqual((saved["status"], saved["error_code"], saved["attempt"]), ("failed", jobs.INFERENCE_ERROR, 2))
+
+    def test_errors_that_never_change_are_not_retried(self):
+        saved = self.process(*self.start(), FakeBackend(0, "invalid"))  # 원본 출력은 저장한다
+        self.assertEqual((saved["status"], saved["error_code"], self.counts()[0]), ("failed", jobs.INVALID_OUTPUT, 1))
+        self.assertIsNotNone(saved["document_id"])
+        with mock.patch.object(main, "get_text", lambda *_: (None, "4항 제목 없음")):
+            saved = self.process(*self.start())
+        self.assertEqual((saved["status"], saved["error_code"]), ("failed", jobs.TEXT_EXTRACTION_FAILED))
+        job, attempt = self.start()
+        main.upload_path(job["file_hash"], "a.pdf").write_bytes(b"%PDF-broken")
+        saved = self.process(job, attempt)
+        self.assertEqual((saved["status"], saved["error_code"]), ("failed", jobs.FILE_INVALID))
 
     def test_simultaneous_saves_get_different_revisions(self):
         def run(_):
@@ -177,11 +192,12 @@ class KillTest(Base):
 import os, sys
 from pathlib import Path
 sys.path.insert(0, {root!r})
-from app import jobs, main
+from app import jobs, main, worker
 from app.backends.fake import FakeBackend
 d = Path({dir!r})
 main.DB_DIR, main.DB_PATH, main.UPLOADS, main.META = d, d / "msds.sqlite", d / "uploads", d / "meta"
 main._pdf_pages = lambda _: None
+main.get_text = lambda *_: (text, None)
 text = Path({text!r}).read_text(encoding="utf-8")
 conn = main.db()
 job = jobs.get(conn, {job!r})
@@ -193,7 +209,7 @@ if where == "inference":
 elif where == "before_commit":
     real = main.write_meta
     main.write_meta = lambda *a: (real(*a), os._exit(9))
-main.process_job(conn, job, attempt, d / "a.pdf", text, backend)
+worker.process_job(conn, job, attempt, backend)
 os._exit(9)  # 저장 직후
 """
 
@@ -206,50 +222,75 @@ os._exit(9)  # 저장 직후
         for where in ("inference", "before_commit"):
             with self.subTest(where):
                 before = self.counts()[0]
-                job, _ = jobs.submit(self.conn, "a.pdf", where, "qlora")
+                job = self.submit(PDF + where.encode())
                 self.kill(job, where)
                 self.assertEqual((self.counts()[0], self.job(job)["status"]), (before, "running"))
                 self.expire(job)
-                again, created = jobs.submit(self.conn, "a.pdf", where, "qlora")  # 같은 파일을 다시 올리면 이어서 처리한다
-                self.assertEqual((again["id"], created), (job["id"], False))
-                document_id, _ = self.process(job, jobs.claim(self.conn, job["id"]))
-                self.assertEqual((self.counts()[0], self.job(job)["attempt"]), (before + 1, 2))
-                self.assertEqual(main.read_meta(document_id)["job_id"], job["id"])
+                jobs.recover_expired(self.conn)
+                saved = self.process(job, jobs.claim(self.conn, job["id"]))
+                self.assertEqual((self.counts()[0], saved["attempt"], saved["status"]), (before + 1, 2, "succeeded"))
+                self.assertEqual(main.read_meta(saved["document_id"])["job_id"], job["id"])
 
     def test_killed_after_commit_is_not_processed_again(self):
-        job, _ = jobs.submit(self.conn, "a.pdf", "h1", "qlora")
+        job = self.submit()
         self.kill(job, "after_commit")
         jobs.recover_expired(self.conn)
         self.assertEqual((self.job(job)["status"], jobs.claim(self.conn, job["id"]), self.counts()[0]), ("succeeded", None, 1))
 
 
 class ExtractApiTest(Base):
+    """접수와 조회. 큐에 넣는 것은 바꿔 둔다."""
+
+    def setUp(self):
+        super().setUp()
+        self.sent = []
+        patch = mock.patch.multiple(job_queue, try_send=self.sent.append, worker_state=lambda: "ready")
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.client = TestClient(main.app)
+
     def post(self, data=PDF, name="a.pdf"):
-        return TestClient(main.app).post("/extract", files={"file": (name, io.BytesIO(data))})
+        return self.client.post("/extract", files={"file": (name, io.BytesIO(data))})
 
-    def test_same_file_while_running_is_refused_and_later_makes_new_revision(self):
-        entered, release = threading.Event(), threading.Event()
+    def run_job(self, job, backend=None):
+        return self.process(jobs.get(self.conn, job["id"]), jobs.claim(self.conn, job["id"]), backend)
 
-        class Slow(FakeBackend):
-            def predict(self, text, model_name):
-                entered.set()
-                release.wait(20)
-                return super().predict(text, model_name)
+    def test_submit_then_read_result(self):
+        response = self.post()
+        job = response.json()["job"]
+        self.assertEqual((response.status_code, response.json()["created"], job["status"]), (202, True, "queued"))
+        again = self.post()  # 진행 중에 같은 파일을 다시 올리면 같은 작업
+        self.assertEqual((again.status_code, again.json()["created"], again.json()["job"]["id"]), (200, False, job["id"]))
+        self.assertEqual(self.sent, [job["id"]])
+        self.assertIsNone(self.client.get(f"/jobs/{job['id']}").json()["document"])
+        self.run_job(job)
+        body = self.client.get(f"/jobs/{job['id']}").json()
+        self.assertEqual((body["job"]["status"], body["document"]["revision"]), ("succeeded", 1))
+        self.assertTrue(body["document"]["extraction"]["ingredients"])
+        later = self.post().json()["job"]  # 끝난 뒤에는 새 작업 · 새 revision
+        self.run_job(later)
+        self.assertEqual(self.client.get(f"/jobs/{later['id']}").json()["document"]["revision"], 2)
+        self.assertEqual(self.client.get("/jobs/none").status_code, 404)
 
-        with mock.patch.object(main, "get_backend", lambda: Slow(0)), ThreadPoolExecutor(1) as pool:
-            first = pool.submit(self.post)
-            self.assertTrue(entered.wait(20))
-            try:
-                self.assertEqual(self.post().status_code, 409)
-            finally:
-                release.set()
-            self.assertEqual(first.result().status_code, 200)
-            self.assertEqual(self.post().json()["document"]["revision"], 2)
+    def test_list_shows_active_and_unresolved_failures(self):
+        first, second = (self.post(PDF + bytes([n])).json()["job"] for n in (1, 2))
+        shown = {job["id"]: job for job in self.client.get("/jobs").json()["jobs"]}
+        self.assertEqual((shown[first["id"]]["ahead"], shown[second["id"]]["ahead"]), (0, 1))
+        self.run_job(first, FakeBackend(0, "invalid"))
+        self.run_job(second)
+        shown = self.client.get("/jobs").json()["jobs"]
+        self.assertEqual([(job["id"], job["error"]["code"]) for job in shown], [(first["id"], jobs.INVALID_OUTPUT)])
+        again = self.post(PDF + bytes([1])).json()["job"]  # 다시 올리면 이전 실패는 보이지 않는다
+        self.assertEqual([job["id"] for job in self.client.get("/jobs").json()["jobs"]], [again["id"]])
+
+    def test_rejected_before_submit(self):
+        self.assertEqual(self.post(b"not a pdf").status_code, 422)
+        with mock.patch.object(main, "get_text", lambda *_: (None, "4항 제목 없음")):
+            self.assertEqual(self.post().status_code, 422)
+        self.assertEqual((self.sent, self.client.get("/jobs").json()["jobs"]), ([], []))
 
     def test_unusable_file_name(self):
-        with mock.patch.object(main, "get_backend", lambda: FakeBackend(0)):
-            response = self.post(name="..")
-        self.assertEqual((response.status_code, response.json()["document"]["file_name"]), (200, "upload.pdf"))
+        self.assertEqual(self.post(name="..").json()["job"]["file_name"], "upload.pdf")
 
 
 if __name__ == "__main__":

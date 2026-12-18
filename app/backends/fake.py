@@ -4,12 +4,12 @@
 - 텍스트가 val 문서(data/text/)와 똑같으면 그 문서의 저장된 모델 출력(outputs/{qlora_r1|base_fs}/val/)
 - 그 밖에는 제품명이 "가짜 모델 출력"이고 나머지는 비어 있는 JSON
 
-  MSDS_BACKEND=fake MSDS_DATA_DIR=data/db/fake python3 -m app.main serve
+  MSDS_BACKEND=fake MSDS_DATA_DIR=data/db/fake python3 -m app.worker   # API도 같은 MSDS_DATA_DIR로 켠다
   MSDS_FAKE_SECONDS=3       건당 기다리는 시간(초)
   MSDS_FAKE_MODE=ok         ok · error(추론 오류) · invalid(JSON이 아닌 출력)
 
 - 시간과 토큰 수는 None으로 남긴다. 가짜 시간이 성능 수치로 쓰이지 않게.
-- 실제 결과와 섞이지 않게, 저장 폴더가 기본값(data/db)이면 시작하지 않는다.
+- 실제 결과와 섞이지 않게, 저장 폴더가 기본값(data/db)이면 워커가 시작하지 않는다.
 """
 from __future__ import annotations
 

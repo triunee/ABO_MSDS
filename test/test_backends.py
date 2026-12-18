@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import backends, main  # noqa: E402
+from app import backends, job_queue, main, worker  # noqa: E402
 from app.backends.fake import PLACEHOLDER, FakeBackend  # noqa: E402
 from app.backends.transformers_backend import TransformersBackend  # noqa: E402
 from app.db import connect  # noqa: E402
@@ -21,7 +21,7 @@ from core.schema import check_schema  # noqa: E402
 
 VAL = "KR-ITW-001"
 KEYS = {"raw", "model_name", "seconds", "input_tokens", "output_tokens", "hit_max_new_tokens", "prompt_version", "base",
-        "adapter", "fewshot_doc_ids"}  # /extract가 쓰는 키
+        "adapter", "fewshot_doc_ids"}  # 워커가 쓰는 키
 
 
 def text_of(doc_id):
@@ -90,44 +90,48 @@ class TransformersTest(unittest.TestCase):
 
 
 class ExtractTest(unittest.TestCase):
-    """POST /extract가 백엔드를 거쳐 저장하는지. PDF 파싱만 준비한 텍스트로 바꾼다."""
+    """POST /extract → 워커가 백엔드로 처리해 저장하는지. PDF 파싱과 큐만 바꾼다."""
 
-    def post(self, backend, model="qlora"):
+    def extract(self, backend=None, model="qlora"):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.dir = Path(tmp.name)
-        with mock.patch.multiple(main, DB_DIR=self.dir, DB_PATH=self.dir / "msds.sqlite", UPLOADS=self.dir / "uploads",
-                                 META=self.dir / "meta", get_backend=backend, _pdf_pages=lambda _: None,
-                                 get_text=lambda *_: (text_of(VAL), None)):
-            return TestClient(main.app).post("/extract", files={"file": ("a.pdf", io.BytesIO(b"%PDF-1.4"))}, data={"model": model})
+        d = Path(tmp.name)
+        patch = mock.patch.multiple(main, DB_DIR=d, DB_PATH=d / "msds.sqlite", UPLOADS=d / "uploads", META=d / "meta",
+                                    _pdf_pages=lambda _: None, get_text=lambda *_: (text_of(VAL), None))
+        patch.start()
+        self.addCleanup(patch.stop)
+        client = TestClient(main.app)
+        with mock.patch.multiple(job_queue, try_send=lambda _: True, worker_state=lambda: "ready"):
+            response = client.post("/extract", files={"file": ("a.pdf", io.BytesIO(b"%PDF-1.4"))}, data={"model": model})
+            if response.status_code != 202:
+                return response.status_code, None
+            job_id = response.json()["job"]["id"]
+            with mock.patch.object(worker, "get_backend", lambda: backend):
+                worker.run(job_id)
+        conn = connect(d / "msds.sqlite")
+        self.addCleanup(conn.close)
+        return client.get(f"/jobs/{job_id}").json(), [r[0] for r in conn.execute("SELECT raw_json FROM msds_documents")]
 
     def test_saved_and_labelled(self):
-        response = self.post(lambda: FakeBackend(0))
-        self.assertEqual(response.status_code, 200, response.text)
-        doc = response.json()["document"]
+        result, _ = self.extract(FakeBackend(0))
+        doc = result["document"]
         self.assertEqual(doc["model_name"], "QLoRA r1 (가짜 모델)")
         self.assertIsNone(doc["generation_seconds"])
         self.assertTrue(doc["extraction"]["product_name"]["value"])
 
-    def test_backend_errors_are_503(self):
-        def misconfigured():
-            raise RuntimeError("설정 오류")
-        for backend in (misconfigured, lambda: FakeBackend(0, "error")):
-            self.assertEqual(self.post(backend).status_code, 503)
-        conn = main.connect(self.dir / "msds.sqlite")  # 마지막 경우: 문서는 없고 작업에 사유가 남는다
-        self.addCleanup(conn.close)
-        self.assertEqual(conn.execute("SELECT COUNT(*) FROM msds_documents").fetchone()[0], 0)
-        self.assertEqual([tuple(r) for r in conn.execute("SELECT status, error_code FROM extraction_jobs")],
-                         [("failed", "INFERENCE_ERROR")])
-
     def test_invalid_output_is_kept(self):
-        self.assertEqual(self.post(lambda: FakeBackend(0, "invalid")).status_code, 422)
-        conn = connect(self.dir / "msds.sqlite")
-        self.addCleanup(conn.close)
-        self.assertEqual([r[0] for r in conn.execute("SELECT raw_json FROM msds_documents")], ["JSON이 아닌 가짜 출력"])
+        result, raw = self.extract(FakeBackend(0, "invalid"))
+        self.assertEqual((result["job"]["status"], result["document"], raw), ("failed", None, ["JSON이 아닌 가짜 출력"]))
 
     def test_unknown_model_is_rejected(self):
-        self.assertEqual(self.post(lambda: FakeBackend(0), model="mock").status_code, 422)
+        self.assertEqual(self.extract(model="mock"), (422, None))
+
+    def test_worker_refuses_wrong_backend(self):
+        with mock.patch.dict(os.environ, {"MSDS_BACKEND": "vllm"}), mock.patch.object(worker.logging, "basicConfig"), \
+                self.assertLogs("msds.worker", "ERROR"):
+            backends.get_backend.cache_clear()
+            self.addCleanup(backends.get_backend.cache_clear)
+            self.assertEqual(worker.main(), 1)
 
 
 if __name__ == "__main__":

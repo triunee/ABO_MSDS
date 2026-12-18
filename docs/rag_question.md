@@ -66,4 +66,4 @@ npm --prefix web run dev
 | `MSDS_RAG_EMBED_MODEL` | `bge-m3` | 임베딩용 Ollama 모델 |
 | `MSDS_RAG_NUM_CTX` | `8192` | LLM 컨텍스트 길이 |
 
-추출용 Qwen3-4B QLoRA와 Ollama 모델을 동시에 GPU에 올리면 8GB 환경에서 메모리가 부족할 수 있다. 시연에서는 `serve --preload`를 사용하지 않거나, PDF 추출과 질의응답을 순차적으로 실행한다.
+추출용 Qwen3-4B QLoRA와 Ollama 모델을 동시에 GPU에 올리면 8GB 환경에서 메모리가 부족할 수 있다. 추출 모델은 워커(`python3 -m app.worker`)가 켜져 있는 동안 계속 GPU에 있으므로, 질의응답을 시연할 때는 워커를 끈다. 워커를 꺼도 접수한 작업은 남아 있다.

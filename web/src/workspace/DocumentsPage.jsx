@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FIELD_DEFS, NO_OWNER, TEAM } from "./data.js";
-import { count, effective, filteredDocuments } from "./model.js";
+import { count, effective, filteredDocuments, isActiveJob, jobStatus, workerNotice } from "./model.js";
 import { useWorkspace } from "./WorkspaceContext.jsx";
 import { Badge, Button, FieldValue, Icon, Options } from "./ui.jsx";
 
@@ -39,6 +39,21 @@ function DocumentDetail({ doc, onClose }) {
   </aside>;
 }
 
+function JobsPanel() {
+  const { state } = useWorkspace();
+  if (!state.jobs.length) return null;
+  const notice = workerNotice(state.jobs, state.worker);
+  const active = state.jobs.filter(isActiveJob).length;
+  return <section className="panel jobs-panel" aria-label="추출 작업">
+    <div className="panel-toolbar"><div className="panel-title"><h2>추출 작업</h2><span>{active ? `진행 중 ${active}건` : "최근 하루 안에 실패한 작업"}</span></div></div>
+    {notice && <p className="inline-notice">{notice}</p>}
+    <ul className="jobs-list">{state.jobs.map(job => {
+      const view = jobStatus(job);
+      return <li key={job.id} data-job={job.id}><strong title={job.file_name}>{job.file_name}</strong><span>{job.model_label}</span><span className={"badge " + view.tone}>{view.label}</span><span className="jobs-detail">{view.detail}</span></li>;
+    })}</ul>
+  </section>;
+}
+
 export default function DocumentsPage() {
   const { state, patch, update, selectDocument } = useWorkspace();
   const [detailOpen, setDetailOpen] = useState(true);
@@ -70,6 +85,7 @@ export default function DocumentsPage() {
       </div>
     </header>
     <div id="list-filter-panel" className="list-filter-panel" hidden={!filtersOpen}>{filters.map(([key, label, values, placeholder]) => <select key={key} data-filter={key} aria-label={label} value={state.filters[key]} onChange={event => { const value = event.target.value; update(next => { next.filters[key] = value; next.page = 1; }); }}><Options values={values} placeholder={placeholder} /></select>)}<button type="button" onClick={() => update(next => { next.filters = { supplier: "", language: "", status: "", split: "" }; next.page = 1; })}>필터 초기화</button></div>
+    <JobsPanel />
     <div className={"documents-content" + (detailOpen && selected ? " has-detail" : "")}><section className="panel documents-table-panel">
       <div className="panel-toolbar"><div className="panel-title"><h2>문서 목록</h2><span>총 {docs.length}건{state.checked.size ? " · " + state.checked.size + "건 선택" : ""}</span></div><div className="toolbar-actions">
         <Button action="refresh" disabled={state.busy}><Icon name="refresh" /> 새로고침</Button><Button action="download-list"><Icon name="download" /> CSV 다운로드</Button><Button action="columns">열 설정 <Icon name="chevron" /></Button>

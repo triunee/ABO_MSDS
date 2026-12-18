@@ -5,6 +5,7 @@ plan 7절의 5개 테이블은 그대로 두고 표 하나를 추가한 개인 �
 상태: queued → running → succeeded | failed. running 중 워커가 사라지면 queued로 돌아간다.
 - submit   같은 파일 · 같은 모델의 진행 중 작업은 하나만(부분 UNIQUE 인덱스)
 - claim    queued일 때만 잡고 attempt를 1 올린다. 같은 작업을 둘이 잡을 수 없다
+- retry_or_fail  일시적일 수 있는 오류면 다시 대기로, 시도를 다 썼으면 실패로
 - keep_alive  처리하는 동안 lease_until을 미룬다. 멈추면 recover_expired가 다시 대기로 돌린다
 - finish   attempt가 내 번호와 같을 때만 끝낸다. 늦게 돌아온 처리는 JobLost
 시각은 자릿수를 고정한 UTC 문자열이라 문자열로 비교할 수 있다.
@@ -17,6 +18,8 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterator, Optional
+
+from app.settings import lease_seconds
 
 JOBS_SQL = """
 CREATE TABLE IF NOT EXISTS extraction_jobs (
@@ -35,13 +38,27 @@ CREATE UNIQUE INDEX IF NOT EXISTS extraction_jobs_active
     ON extraction_jobs (file_hash, model_name) WHERE status IN ('queued', 'running');
 """
 MAX_ATTEMPTS = 2
-LEASE_SECONDS = 60.0
-HEARTBEAT_SECONDS = 15.0
+LEASE_SECONDS = lease_seconds()
+HEARTBEAT_SECONDS = LEASE_SECONDS / 4
 # error_code — Rule Engine의 사유 코드(NOT_FOUND 등)와 다른 값이다
+# 다시 해도 같은 결과라 바로 실패
+FILE_INVALID = "FILE_INVALID"                      # 업로드 파일이 없거나 내용이 바뀜
+TEXT_EXTRACTION_FAILED = "TEXT_EXTRACTION_FAILED"  # 1~3항 텍스트를 뽑지 못함
+INVALID_OUTPUT = "INVALID_OUTPUT"                  # 모델 출력을 화면에 보일 수 없음. 원본은 DB에 저장하고 document_id도 남긴다
+# 일시적일 수 있어 MAX_ATTEMPTS까지 다시 시도
+TIMEOUT = "TIMEOUT"                  # 제한 시간 초과
 INFERENCE_ERROR = "INFERENCE_ERROR"  # 추론 실패
-INVALID_OUTPUT = "INVALID_OUTPUT"    # 모델 출력을 화면에 보일 수 없음. 원본은 DB에 저장하고 document_id도 남긴다
 INTERNAL_ERROR = "INTERNAL_ERROR"    # 저장 실패 등 예상하지 못한 오류
-WORKER_LOST = "WORKER_LOST"          # 처리하던 프로세스가 사라졌고 시도를 다 씀
+WORKER_LOST = "WORKER_LOST"          # 처리하던 프로세스가 사라짐
+MESSAGES = {
+    FILE_INVALID: "업로드한 파일을 읽을 수 없습니다. 다시 올려 주세요.",
+    TEXT_EXTRACTION_FAILED: "1~3항 텍스트를 뽑지 못했습니다.",
+    INVALID_OUTPUT: "모델 출력이 올바른 JSON이 아닙니다. 원본 출력은 저장했습니다.",
+    TIMEOUT: "추출 시간이 초과됐습니다.",
+    INFERENCE_ERROR: "추론 중 오류가 났습니다.",
+    INTERNAL_ERROR: "처리 중 오류가 났습니다.",
+    WORKER_LOST: "처리하던 워커가 중단됐습니다.",
+}
 
 
 class JobLost(RuntimeError):
@@ -63,7 +80,6 @@ def get(conn: sqlite3.Connection, job_id: str) -> Optional[dict[str, Any]]:
 
 def submit(conn: sqlite3.Connection, file_name: str, file_hash: str, model_name: str) -> tuple[dict[str, Any], bool]:
     """작업을 접수한다. → (작업, 새로 만들었는지). 같은 파일 · 같은 모델이 진행 중이면 그 작업을 돌려준다."""
-    recover_expired(conn)
     while True:
         job_id = str(uuid.uuid4())
         with conn:
@@ -140,6 +156,36 @@ def fail(conn: sqlite3.Connection, job_id: str, attempt: int, error_code: str, e
     """결과 없이 실패로 끝낸다."""
     with conn:
         finish(conn, job_id, attempt, error_code=error_code, error_detail=error_detail)
+
+
+def retry_or_fail(conn: sqlite3.Connection, job_id: str, attempt: int, error_code: str, error_detail: str) -> None:
+    """일시적일 수 있는 오류. 시도가 남았으면 대기로 돌리고(사유는 남긴다), 다 썼으면 실패로 끝낸다."""
+    if attempt >= MAX_ATTEMPTS:
+        return fail(conn, job_id, attempt, error_code, error_detail)
+    with conn:
+        if conn.execute("UPDATE extraction_jobs SET status = 'queued', lease_until = NULL, error_code = ?, error_detail = ? "
+                        "WHERE id = ? AND attempt = ? AND status = 'running'",
+                        (error_code, error_detail[:500], job_id, attempt)).rowcount != 1:
+            raise JobLost(f"작업 {job_id}의 {attempt}번째 시도는 더 이상 유효하지 않습니다.")
+
+
+def queued_ids(conn: sqlite3.Connection) -> list[str]:
+    return [row["id"] for row in conn.execute("SELECT id FROM extraction_jobs WHERE status = 'queued' ORDER BY created_at, id")]
+
+
+def ahead(conn: sqlite3.Connection, job: dict[str, Any]) -> int:
+    """이 작업보다 먼저 접수돼 아직 끝나지 않은 작업 수."""
+    return conn.execute("SELECT COUNT(*) FROM extraction_jobs WHERE status IN ('queued', 'running') "
+                        "AND (created_at < ? OR (created_at = ? AND id < ?))",
+                        (job["created_at"], job["created_at"], job["id"])).fetchone()[0]
+
+
+def to_show(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    """화면에 보일 작업(최근 접수 순): 진행 중인 작업과, 하루 안에 실패했고 같은 파일 · 모델로 다시 접수하지 않은 작업."""
+    return [dict(row) for row in conn.execute(
+        "SELECT * FROM extraction_jobs AS j WHERE status IN ('queued', 'running') OR (status = 'failed' AND finished_at > ? "
+        "AND NOT EXISTS (SELECT 1 FROM extraction_jobs AS n WHERE n.file_hash = j.file_hash AND n.model_name = j.model_name "
+        "AND n.created_at > j.created_at)) ORDER BY created_at DESC, id", (_time(-24 * 3600),))]
 
 
 def recover_expired(conn: sqlite3.Connection) -> None:
