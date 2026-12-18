@@ -18,6 +18,7 @@
 
 저장 위치는 data/db/(git 제외, MSDS_DATA_DIR로 변경): msds.sqlite, uploads/(업로드 PDF), meta/{document_id}.json(1~3항 텍스트 · 근거 ·
 쪽수 · 출처 · 생성 시간). 테이블 · 열은 동결이라, 화면에 필요한데 테이블에 없는 값은 meta에 둔다.
+업로드 1건은 작업 1건(extraction_jobs, app/jobs.py)으로 남는다. 실패한 작업도 사유와 함께 남는다.
 
 msds_reviews의 field_path: 필드 키(product_name · ingredients · …) 한 행 + 필요할 때 list_status.{키} ·
 {키}.evidence · {키}.resolved 행. 한 번 저장한 행은 같은 confirmed_at으로 묶고, 화면에는 마지막 저장분을 보여 준다.
@@ -31,9 +32,11 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import re
 import sys
 import time
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -45,8 +48,9 @@ if str(ROOT) not in sys.path:
 from fastapi import Body, FastAPI, File, Form, HTTPException, Query, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 
-from app.backends import MODELS, get_backend  # noqa: E402
-from app.db import connect, init_db, save_confirmation, save_extraction  # noqa: E402
+from app import jobs  # noqa: E402
+from app.backends import MODELS, Backend, get_backend  # noqa: E402
+from app.db import connect, hash_file, init_db, insert_extraction, save_confirmation, transaction  # noqa: E402
 from app.pipeline_run import _log_failure, get_text  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
 from app.rules.mixture import mixture_check  # noqa: E402
@@ -72,6 +76,7 @@ app = FastAPI(title="MSDS 1~3항 추출 · 검토 API")
 def db():
     conn = connect(DB_PATH)
     init_db(conn)
+    jobs.init_jobs(conn)
     return conn
 
 
@@ -79,9 +84,31 @@ TEAM = ("어채은", "양세윤", "강덕우", "김건하")  # 문서 담당자�
 NO_OWNER = "미지정"
 
 
+def write_atomic(path: Path, data: bytes) -> None:
+    """임시 파일에 다 쓴 뒤 이름을 바꾼다 — 쓰다가 멈춰도 반쯤 쓴 파일이 최종 이름으로 남지 않는다."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.parent / f".tmp-{uuid.uuid4().hex}"
+    try:
+        with open(tmp, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
 def write_meta(document_id: int, meta: dict) -> None:
-    META.mkdir(parents=True, exist_ok=True)
-    (META / f"{document_id}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    write_atomic(META / f"{document_id}.json", json.dumps(meta, ensure_ascii=False).encode("utf-8"))
+
+
+def store_upload(data: bytes, sha: str, name: str) -> Path:
+    """업로드 PDF를 uploads/{해시 앞 16자}/{파일명}에 둔다. 같은 내용이 온전히 있으면 다시 쓰지 않는다."""
+    path = UPLOADS / sha[:16] / name
+    if not (path.is_file() and hash_file(path) == sha):
+        write_atomic(path, data)
+    return path
 
 
 def read_meta(document_id: int) -> dict:
@@ -94,10 +121,12 @@ def sealed_hashes() -> set[str]:
     return set(_SHA.findall(TEST_MANIFEST.read_text(encoding="utf-8"))) if TEST_MANIFEST.exists() else set()
 
 
-def ingest(conn, pdf_path: Path, model_name: str, raw: str, text: str, key: str, meta: dict) -> tuple[int, bool]:
+def ingest(conn, pdf_path: Path, model_name: str, raw: str, text: str, key: str, meta: dict,
+           job: Optional[tuple[str, int]] = None) -> tuple[int, bool]:
     """모델 출력 1건 → 4개 테이블 + meta. → (document_id, 화면에 보일 수 있는지).
     DB 적재 규칙은 app/pipeline_run.run_pdf와 같다(스키마를 어기면 문서 행만, rule_json에 사유).
-    출력 보정(core/repair.py)은 run_pdf와 같다: 테이블 · Rule Engine · 화면에는 보정본, raw_json에는 모델 원본."""
+    출력 보정(core/repair.py)은 run_pdf와 같다: 테이블 · Rule Engine · 화면에는 보정본, raw_json에는 모델 원본.
+    job=(작업 ID, 시도 번호)를 주면 결과 저장과 작업 완료가 한 트랜잭션이다. 이미 넘어간 작업이면 JobLost이고 아무것도 저장하지 않는다."""
     obj, err = extract_json(raw)
     obj, repair_used = repair_output(obj, text)
     if obj is None:
@@ -113,10 +142,39 @@ def ingest(conn, pdf_path: Path, model_name: str, raw: str, text: str, key: str,
     rule_result["repair"] = {"version": DEFAULT_REPAIR, "rules": {r: repair_used.count(r) for r in sorted(set(repair_used))}}
     shown = obj is not None and not _missing_keys(obj)
     pages = _pdf_pages(pdf_path)
-    document_id = save_extraction(conn, pdf_path, model_name, raw, parsed, rule_result)
-    write_meta(document_id, {**meta, "key": key, "source_text": text, "page_count": len(pages) if pages else None,
-                             "rule_results": field_rule_results(obj, text, key, pages) if shown else {}})
+    meta = {**meta, "key": key, "source_text": text, "page_count": len(pages) if pages else None,
+            "rule_results": field_rule_results(obj, text, key, pages) if shown else {}}
+    file_hash = hash_file(pdf_path)
+    # 오래 걸리는 계산은 위에서 끝냈다. meta는 커밋 직전에 써서, 근거 없는 문서가 DB에 남지 않게 한다
+    with transaction(conn):
+        document_id = insert_extraction(conn, pdf_path.name, file_hash, model_name, raw, parsed, rule_result)
+        if job:
+            jobs.finish(conn, *job, document_id=document_id, error_code=None if shown else jobs.INVALID_OUTPUT,
+                        error_detail=None if shown else "모델 출력이 올바른 JSON이 아닙니다.")
+        write_meta(document_id, meta)
     return document_id, shown
+
+
+def process_job(conn, job: dict, attempt: int, pdf_path: Path, text: str, backend: Backend) -> tuple[int, bool]:
+    """잡은 작업 1건: 추론 → 저장 + 작업 완료. → (document_id, 화면에 보일 수 있는지)
+    실패하면 작업에 사유를 남기고 예외를 그대로 올린다. 처리하는 동안 작업 기한을 계속 미룬다."""
+    ref = (job["id"], attempt)
+    code = jobs.INFERENCE_ERROR
+    try:
+        with jobs.keep_alive(db, *ref):
+            out = backend.predict(text, job["model_name"])
+            code = jobs.INTERNAL_ERROR
+            return ingest(conn, pdf_path, job["model_name"], out["raw"], text, pdf_path.stem, {
+                "origin": "upload", "backend": backend.name, "job_id": job["id"],
+                "seconds": out["seconds"], "input_tokens": out["input_tokens"],
+                "output_tokens": out["output_tokens"], "hit_max_new_tokens": out["hit_max_new_tokens"],
+                "prompt_version": out["prompt_version"], "base": out["base"], "adapter": out["adapter"],
+                "fewshot_doc_ids": out["fewshot_doc_ids"], "generated_at": datetime.now(timezone.utc).isoformat()}, job=ref)
+    except jobs.JobLost:
+        raise
+    except Exception as issue:
+        jobs.fail(conn, *ref, code, f"{type(issue).__name__}: {issue}")
+        raise
 
 
 # ---------------------------------------------------------------- DB → 화면 Document
@@ -251,11 +309,8 @@ def extract(file: UploadFile = File(...), model: str = Form("qlora")):
     sha = hashlib.sha256(data).hexdigest()
     if sha in sealed_hashes():
         raise HTTPException(403, "봉인된 test 문서입니다. 이 화면에서는 test 문서를 다루지 않습니다.")
-    name = Path(file.filename or "upload.pdf").name
-    pdf_path = UPLOADS / sha[:16] / name
-    pdf_path.parent.mkdir(parents=True, exist_ok=True)
-    if not pdf_path.exists():
-        pdf_path.write_bytes(data)
+    name = Path(file.filename or "").name
+    pdf_path = store_upload(data, sha, name if name not in ("", "..") else "upload.pdf")
 
     text, reason = get_text(pdf_path, None)
     if text is None:
@@ -263,17 +318,21 @@ def extract(file: UploadFile = File(...), model: str = Form("qlora")):
         raise HTTPException(422, f"1~3항 텍스트를 뽑지 못했습니다: {reason} (data/db/_failures.csv에 기록)")
     try:
         backend = get_backend()
-        out = backend.predict(text, model)
-    except RuntimeError as issue:  # 백엔드 설정 · 실험 고정 · 어댑터 · 스냅샷 확인 실패
+    except RuntimeError as issue:  # 백엔드 설정 오류
         raise HTTPException(503, f"모델을 올리지 못했습니다: {issue}") from None
 
     conn = db()
     try:
-        document_id, shown = ingest(conn, pdf_path, model, out["raw"], text, Path(name).stem, {
-            "origin": "upload", "backend": backend.name, "seconds": out["seconds"], "input_tokens": out["input_tokens"],
-            "output_tokens": out["output_tokens"], "hit_max_new_tokens": out["hit_max_new_tokens"],
-            "prompt_version": out["prompt_version"], "base": out["base"], "adapter": out["adapter"],
-            "fewshot_doc_ids": out["fewshot_doc_ids"], "generated_at": datetime.now(timezone.utc).isoformat()})
+        job, _ = jobs.submit(conn, pdf_path.name, sha, model)
+        attempt = jobs.claim(conn, job["id"])
+        if attempt is None:
+            raise HTTPException(409, "같은 문서를 이미 추출하고 있습니다. 끝난 뒤 문서 목록에서 확인해 주세요.")
+        try:
+            document_id, shown = process_job(conn, job, attempt, pdf_path, text, backend)
+        except jobs.JobLost:
+            raise HTTPException(409, "처리가 오래 멈춰 작업이 다른 요청으로 넘어갔습니다. 문서 목록에서 확인해 주세요.") from None
+        except RuntimeError as issue:  # 실험 고정 · 어댑터 · 스냅샷 확인 실패, 추론 오류
+            raise HTTPException(503, f"모델을 올리지 못했습니다: {issue}") from None
         if not shown:
             raise HTTPException(422, f"모델 출력이 올바른 JSON이 아닙니다. DB에는 원본 출력으로 적재했습니다(document_id={document_id}).")
         row = conn.execute("SELECT * FROM msds_documents WHERE id = ?", (document_id,)).fetchone()
