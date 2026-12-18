@@ -4,18 +4,19 @@
   python3 -m app.main load-val     # 저장된 val 출력(qlora_r1 · base_fs)을 DB에 적재 — "재생 결과", 이미 있으면 건너뜀
   python3 -m app.main serve        # http://127.0.0.1:8000
   python3 -m app.main serve --preload   # 시연용: 켤 때 모델을 미리 올려 첫 업로드가 모델 적재를 기다리지 않게
+  MSDS_BACKEND=fake MSDS_DATA_DIR=data/db/fake python3 -m app.main serve   # GPU 없이 시험(가짜 모델, app/backends/fake.py)
   cd web && npm run dev            # → http://localhost:5173/workspace.html?mode=api (vite가 API 경로를 8000으로 넘김)
 
 엔드포인트(plan 7절)
   GET  /documents       DB 문서 → 화면 Document 모양(extraction · rule_results · reviews · confirmed_fields)
-  POST /extract         PDF 업로드 → 1~3항 텍스트 → 모델(r1 QLoRA 또는 Base few-shot, app/model.py) → Rule Engine → 4개 테이블 적재
+  POST /extract         PDF 업로드 → 1~3항 텍스트 → 모델(r1 QLoRA 또는 Base few-shot, app/backends/) → Rule Engine → 4개 테이블 적재
   POST /confirm         담당자 확정값 → msds_reviews
   POST /owner           문서 담당자 지정(팀원 목록 TEAM 또는 미지정) → meta/{document_id}.json의 owner
   POST /compare         val 실험 비교표(app/web_results.build_compare — test 수치 아님)
   POST /ask             MSDS 1~16항 RAG 질의응답(근거 · LangGraph 실행 경로 포함)
   GET  /files/{id}.pdf  업로드한 PDF(원문 보기)
 
-저장 위치는 data/db/(git 제외): msds.sqlite, uploads/(업로드 PDF), meta/{document_id}.json(1~3항 텍스트 · 근거 ·
+저장 위치는 data/db/(git 제외, MSDS_DATA_DIR로 변경): msds.sqlite, uploads/(업로드 PDF), meta/{document_id}.json(1~3항 텍스트 · 근거 ·
 쪽수 · 출처 · 생성 시간). 테이블 · 열은 동결이라, 화면에 필요한데 테이블에 없는 값은 meta에 둔다.
 
 msds_reviews의 field_path: 필드 키(product_name · ingredients · …) 한 행 + 필요할 때 list_status.{키} ·
@@ -32,6 +33,7 @@ import hashlib
 import json
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -43,15 +45,17 @@ if str(ROOT) not in sys.path:
 from fastapi import Body, FastAPI, File, Form, HTTPException, Query, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 
+from app.backends import MODELS, get_backend  # noqa: E402
 from app.db import connect, init_db, save_confirmation, save_extraction  # noqa: E402
 from app.pipeline_run import _log_failure, get_text  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
 from app.rules.mixture import mixture_check  # noqa: E402
+from app.settings import data_dir  # noqa: E402
 from app.web_results import CORE_FIELDS, _missing_keys, _pdf_pages, _read_jsonl, build_compare, field_rule_results  # noqa: E402
 from core.repair import DEFAULT_REPAIR, repair_output  # noqa: E402
 from core.schema import check_schema, extract_json  # noqa: E402
 
-DB_DIR = ROOT / "data" / "db"
+DB_DIR = data_dir()
 DB_PATH = DB_DIR / "msds.sqlite"
 UPLOADS = DB_DIR / "uploads"
 META = DB_DIR / "meta"
@@ -160,6 +164,8 @@ def to_document(conn, row) -> tuple[Optional[dict], Optional[str]]:
     reviews, confirmed, saved_at = latest_reviews(conn, row["id"])
     replay = meta.get("origin") == "val_replay"
     label = MODEL_LABEL.get(row["model_name"], row["model_name"])
+    if meta.get("backend") == "fake":
+        label += " (가짜 모델)"
     key = meta.get("key")
     return {
         "id": str(row["id"]), "number": row["id"], "doc_id": key, "file_name": row["file_name"],
@@ -237,8 +243,6 @@ def database_rows(table: str = "msds_documents", limit: int = Query(25, ge=1, le
 
 @app.post("/extract")
 def extract(file: UploadFile = File(...), model: str = Form("qlora")):
-    from app.model import MODELS, predict_detail  # torch · transformers는 추출할 때만 올린다
-
     if model not in MODELS:
         raise HTTPException(422, f"model은 {MODELS} 중 하나여야 합니다.")
     data = file.file.read(MAX_UPLOAD + 1)
@@ -258,14 +262,15 @@ def extract(file: UploadFile = File(...), model: str = Form("qlora")):
         _log_failure(reason or "TEXT_EXTRACTION_FAILED", pdf_path, model, DB_DIR)
         raise HTTPException(422, f"1~3항 텍스트를 뽑지 못했습니다: {reason} (data/db/_failures.csv에 기록)")
     try:
-        out = predict_detail(text, model)
-    except (SystemExit, RuntimeError) as issue:  # 실험 고정 · 어댑터 · 스냅샷 확인 실패
+        backend = get_backend()
+        out = backend.predict(text, model)
+    except RuntimeError as issue:  # 백엔드 설정 · 실험 고정 · 어댑터 · 스냅샷 확인 실패
         raise HTTPException(503, f"모델을 올리지 못했습니다: {issue}") from None
 
     conn = db()
     try:
         document_id, shown = ingest(conn, pdf_path, model, out["raw"], text, Path(name).stem, {
-            "origin": "upload", "seconds": out["seconds"], "input_tokens": out["input_tokens"],
+            "origin": "upload", "backend": backend.name, "seconds": out["seconds"], "input_tokens": out["input_tokens"],
             "output_tokens": out["output_tokens"], "hit_max_new_tokens": out["hit_max_new_tokens"],
             "prompt_version": out["prompt_version"], "base": out["base"], "adapter": out["adapter"],
             "fewshot_doc_ids": out["fewshot_doc_ids"], "generated_at": datetime.now(timezone.utc).isoformat()})
@@ -438,11 +443,16 @@ def main(argv=None):
     else:
         import uvicorn
 
+        try:
+            backend = get_backend()  # 설정이 잘못됐으면 첫 업로드가 아니라 지금 알린다
+        except RuntimeError as issue:
+            ap.error(str(issue))
+        print(f"추론 백엔드: {backend.name} · 저장 폴더: {DB_DIR}", flush=True)
         if args.preload:
-            from app.model import warm_up
-
-            print("모델을 미리 올리는 중(베이스 4bit + r1 어댑터)…", flush=True)
-            print(f"모델 준비 완료 {warm_up()}초 — 첫 업로드부터 생성 시간만 걸린다", flush=True)
+            print("모델을 미리 올리는 중…", flush=True)
+            t0 = time.perf_counter()
+            backend.load()
+            print(f"모델 준비 완료 {time.perf_counter() - t0:.1f}초 — 첫 업로드부터 생성 시간만 걸린다", flush=True)
         uvicorn.run(app, host=args.host, port=args.port)
 
 

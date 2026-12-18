@@ -23,10 +23,10 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from app.backends import MODELS  # noqa: E402
 from core.prompt import build_messages  # noqa: E402
 from eval import infer  # noqa: E402
 
-MODELS = ("qlora", "base")
 _lock = threading.Lock()
 _state: dict[str, Any] = {}
 
