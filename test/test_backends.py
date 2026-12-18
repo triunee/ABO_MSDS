@@ -114,7 +114,11 @@ class ExtractTest(unittest.TestCase):
             raise RuntimeError("설정 오류")
         for backend in (misconfigured, lambda: FakeBackend(0, "error")):
             self.assertEqual(self.post(backend).status_code, 503)
-            self.assertFalse((self.dir / "msds.sqlite").exists())
+        conn = main.connect(self.dir / "msds.sqlite")  # 마지막 경우: 문서는 없고 작업에 사유가 남는다
+        self.addCleanup(conn.close)
+        self.assertEqual(conn.execute("SELECT COUNT(*) FROM msds_documents").fetchone()[0], 0)
+        self.assertEqual([tuple(r) for r in conn.execute("SELECT status, error_code FROM extraction_jobs")],
+                         [("failed", "INFERENCE_ERROR")])
 
     def test_invalid_output_is_kept(self):
         self.assertEqual(self.post(lambda: FakeBackend(0, "invalid")).status_code, 422)

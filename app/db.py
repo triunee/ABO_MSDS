@@ -1,14 +1,16 @@
 """
 [김건하] PDF 추출 결과 SQLite 적재. 테이블 스키마는 동결 — 열·테이블 추가/변경 금지
-(작업지시서 "PDF → SQLite 적재 → JSON 출력" 3절 참고).
+(작업지시서 "PDF → SQLite 적재 → JSON 출력" 3절 참고). 개인 확장으로 추가한 작업 표는 app/jobs.py에 따로 있다.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Iterator, Optional
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS msds_documents (
@@ -61,7 +63,7 @@ CREATE TABLE IF NOT EXISTS msds_reviews (
 def connect(db_path: str | Path) -> sqlite3.Connection:
     path = Path(db_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(path))
+    conn = sqlite3.connect(str(path), timeout=30)  # 다른 연결이 쓰는 동안 기다린다
     conn.execute("PRAGMA foreign_keys = ON")
     conn.row_factory = sqlite3.Row
     return conn
@@ -80,6 +82,15 @@ def _next_revision(conn: sqlite3.Connection, file_hash: str, model_name: str) ->
     return row[0] + 1
 
 
+@contextmanager
+def transaction(conn: sqlite3.Connection) -> Iterator[None]:
+    """쓰기 잠금을 먼저 잡는 트랜잭션. 읽은 값으로 쓸 값을 정할 때(revision) 사이에 다른 저장이 끼어들지 못한다.
+    예외가 나면 전부 롤백한다."""
+    conn.execute("BEGIN IMMEDIATE")
+    with conn:
+        yield
+
+
 def save_extraction(
     conn: sqlite3.Connection,
     pdf_path: str | Path,
@@ -88,16 +99,27 @@ def save_extraction(
     parsed: Optional[dict[str, Any]],
     rule_result: Optional[dict[str, Any]],
 ) -> int:
-    """추출 결과 1건을 테이블 4개에 저장한다. parsed가 None이면 문서 행만 넣는다.
+    """추출 결과 1건을 트랜잭션 하나로 저장한다. 중간에 예외가 나면 문서 행을 포함해 전부 롤백된다."""
+    file_hash = hash_file(pdf_path)
+    with transaction(conn):
+        return insert_extraction(conn, Path(pdf_path).name, file_hash, model_name, raw_output, parsed, rule_result)
 
-    document + ingredients + classifications + hazard_statements를 트랜잭션
-    하나로 묶는다. 중간에 예외가 나면 문서 행을 포함해 전부 롤백된다.
-    """
-    import hashlib
 
-    pdf_path = Path(pdf_path)
-    file_hash = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
-    file_name = pdf_path.name
+def hash_file(path: str | Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def insert_extraction(
+    conn: sqlite3.Connection,
+    file_name: str,
+    file_hash: str,
+    model_name: str,
+    raw_output: str,
+    parsed: Optional[dict[str, Any]],
+    rule_result: Optional[dict[str, Any]],
+) -> int:
+    """추출 결과 1건을 테이블 4개에 넣는다. parsed가 None이면 문서 행만 넣는다.
+    커밋하지 않는다 — transaction() 안에서 부른다."""
     extracted_at = datetime.now(timezone.utc).isoformat()
     revision = _next_revision(conn, file_hash, model_name)
 
@@ -119,53 +141,52 @@ def save_extraction(
 
     rule_json = json.dumps(rule_result, ensure_ascii=False) if rule_result is not None else None
 
-    with conn:
-        cur = conn.execute(
-            """
-            INSERT INTO msds_documents (
-                file_name, file_hash, revision,
-                product_name, product_name_status,
-                recommended_use, use_restrictions,
-                supplier_name, supplier_address, supplier_phone,
-                signal_word, signal_word_status,
-                model_name, raw_json, rule_json, extracted_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-            """,
-            (
-                file_name, file_hash, revision,
-                product_name, product_name_status,
-                recommended_use, use_restrictions,
-                supplier_name, supplier_address, supplier_phone,
-                signal_word, signal_word_status,
-                model_name, raw_output, rule_json, extracted_at,
-            ),
-        )
-        document_id = cur.lastrowid
+    cur = conn.execute(
+        """
+        INSERT INTO msds_documents (
+            file_name, file_hash, revision,
+            product_name, product_name_status,
+            recommended_use, use_restrictions,
+            supplier_name, supplier_address, supplier_phone,
+            signal_word, signal_word_status,
+            model_name, raw_json, rule_json, extracted_at
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        """,
+        (
+            file_name, file_hash, revision,
+            product_name, product_name_status,
+            recommended_use, use_restrictions,
+            supplier_name, supplier_address, supplier_phone,
+            signal_word, signal_word_status,
+            model_name, raw_output, rule_json, extracted_at,
+        ),
+    )
+    document_id = cur.lastrowid
 
-        if parsed is not None:
-            for i, ing in enumerate(parsed.get("ingredients") or []):
-                conn.execute(
-                    """
-                    INSERT INTO msds_ingredients (
-                        document_id, seq, chemical_name, cas_number, ke_number, content, is_substitute_data
-                    ) VALUES (?,?,?,?,?,?,?)
-                    """,
-                    (
-                        document_id, i + 1,
-                        ing.get("chemical_name"), ing.get("cas_number"), ing.get("ke_number"), ing.get("content"),
-                        1 if ing.get("is_substitute_data") else 0,
-                    ),
-                )
-            for c in parsed.get("ghs_classification") or []:
-                conn.execute(
-                    "INSERT INTO msds_classifications (document_id, hazard_class, category) VALUES (?,?,?)",
-                    (document_id, c.get("hazard_class"), c.get("category")),
-                )
-            for hs in parsed.get("hazard_statements") or []:
-                conn.execute(
-                    "INSERT INTO msds_hazard_statements (document_id, code, text) VALUES (?,?,?)",
-                    (document_id, hs.get("code"), hs.get("text")),
-                )
+    if parsed is not None:
+        for i, ing in enumerate(parsed.get("ingredients") or []):
+            conn.execute(
+                """
+                INSERT INTO msds_ingredients (
+                    document_id, seq, chemical_name, cas_number, ke_number, content, is_substitute_data
+                ) VALUES (?,?,?,?,?,?,?)
+                """,
+                (
+                    document_id, i + 1,
+                    ing.get("chemical_name"), ing.get("cas_number"), ing.get("ke_number"), ing.get("content"),
+                    1 if ing.get("is_substitute_data") else 0,
+                ),
+            )
+        for c in parsed.get("ghs_classification") or []:
+            conn.execute(
+                "INSERT INTO msds_classifications (document_id, hazard_class, category) VALUES (?,?,?)",
+                (document_id, c.get("hazard_class"), c.get("category")),
+            )
+        for hs in parsed.get("hazard_statements") or []:
+            conn.execute(
+                "INSERT INTO msds_hazard_statements (document_id, code, text) VALUES (?,?,?)",
+                (document_id, hs.get("code"), hs.get("text")),
+            )
 
     return document_id
 
