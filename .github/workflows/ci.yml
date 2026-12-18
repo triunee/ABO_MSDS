@@ -1,0 +1,64 @@
+# PR과 main에서 GPU 없이 돌릴 수 있는 검사만 한다. 모델 추론 · 학습은 여기서 하지 않는다.
+# test 자료는 저장소 밖에 있으므로 다루지 않는다(CLAUDE.md "test 봉인").
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  python:
+    name: 파이썬 시험 · 라벨 · 분할
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-cpu.txt
+      - run: pip install -r requirements-cpu.txt
+      - name: 정답 라벨 스키마 검사
+        run: python3 scripts/validate_labels.py data/labels
+      - name: 분할 규칙 검사
+        run: python3 scripts/check_splits.py --labels data/labels --final
+      - name: 시험(파일마다 따로 실행, 실패해도 끝까지 돈다)
+        run: |
+          failed=()
+          for f in test/test_*.py tests/test_*.py; do
+            echo "::group::$f"
+            python3 "$f" || failed+=("$f")
+            echo "::endgroup::"
+          done
+          if (( ${#failed[@]} )); then
+            echo "::error::실패한 시험: ${failed[*]}"
+            exit 1
+          fi
+
+  web:
+    name: 화면 시험 · 빌드
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm --prefix web ci
+      - run: node --test web/src/workspace/model.test.js
+      - run: npm --prefix web run build

@@ -74,6 +74,7 @@ npm --prefix web ci && npm --prefix web run dev
 ABO_MSDS/
 ├── README.md · CLAUDE.md        # [프] 과업 개요 · 작업 규칙
 ├── requirements.txt             # [평] 버전 고정
+├── requirements-cpu.txt         # GPU 없이 쓰는 패키지(CI용, requirements.txt가 포함)
 ├── core/                        # [평 · 데] 학습 · 평가 · 서빙 공용 — 전처리 · 스키마 검사 · 프롬프트 · 정규화
 ├── data/                        # [데 · 규]
 │   ├── README.md                # 라벨 표기 규칙, doc_id 규칙

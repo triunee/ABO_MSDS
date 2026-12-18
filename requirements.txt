@@ -9,10 +9,4 @@ huggingface_hub==1.32.0
 peft==0.21.0
 bitsandbytes==0.50.2
 accelerate==1.15.0
-pdfplumber==0.11.10
-pydantic==2.13.5
-fastapi==0.141.1
-uvicorn==0.53.0
-python-multipart==0.0.32   # FastAPI 파일 업로드(POST /extract)
-PyYAML==6.0.3
-numpy==2.5.3
+-r requirements-cpu.txt

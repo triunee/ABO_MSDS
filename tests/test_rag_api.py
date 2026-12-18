@@ -1,6 +1,7 @@
 """MSDS 질의 API의 입력 검증과 응답 전달을 모델 없이 확인한다."""
 from __future__ import annotations
 
+import importlib.util
 import sys
 import threading
 import unittest
@@ -54,6 +55,8 @@ class RagApiTest(unittest.TestCase):
         self.assertEqual(caught.exception.status_code, 503)
         self.assertEqual(caught.exception.detail, "인덱스 없음")
 
+    @unittest.skipUnless(all(map(importlib.util.find_spec, ("langchain_core", "langgraph"))),
+                         "RAG 패키지 없음(requirements-rag.txt)")
     @patch("app.rag.graph.run")
     def test_evidence_keeps_different_products_from_legacy_index(self, run):
         run.return_value = ("답변", ["generate"], [
