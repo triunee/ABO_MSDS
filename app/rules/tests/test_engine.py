@@ -49,6 +49,30 @@ class TestCleanBaseline(unittest.TestCase):
         self.assertTrue(result["source_text_available"])
 
 
+class TestHazardClassWithoutName(unittest.TestCase):
+    """분류명이 비었거나 구분만 들어간 분류는 스키마를 통과해도 OK가 아니다."""
+
+    def flagged(self, name):
+        label = clean_label()
+        label["ghs_classification"].append({"hazard_class": name, "category": "구분 2"})
+        result = run_rules(label, BASE_SOURCE_TEXT)
+        fields = [f["field"] for f in result["findings"] if f["code"] == "HAZARD_CLASS_EMPTY"]
+        return result, fields, f"$.ghs_classification.{len(label['ghs_classification']) - 1}.hazard_class"
+
+    def test_flagged(self):
+        for name in ("", "  ", "-", "구분2", "Category 2"):
+            with self.subTest(name=name):
+                result, fields, expected = self.flagged(name)
+                self.assertTrue(result["schema_valid"])
+                self.assertEqual(fields, [expected])
+                self.assertNotEqual(result["review_status"], "OK")
+
+    def test_real_names_are_not_flagged(self):
+        for name in ("발암성", "Eye Irrit.", "특정표적장기 독성(1회 노출)", "수유독성"):
+            with self.subTest(name=name):
+                self.assertEqual(self.flagged(name)[1], [])
+
+
 class TestNoSourceText(unittest.TestCase):
     def test_evidence_and_not_found_skip_gracefully(self):
         result = run_rules(clean_label(), None, doc_id="FIXTURE-NOSRC")

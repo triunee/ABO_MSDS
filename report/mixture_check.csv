@@ -239,9 +239,9 @@ base_fs,KR-HENKEL-002,train,피부 과민성,,,,구분 1,BORDERLINE,NEEDS_REVIEW
 base_fs,KR-ITW-001,val,피부 부식성/피부 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,NEEDS_REVIEW,1
 base_fs,KR-ITW-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,NEEDS_REVIEW,1
 base_fs,KR-ITW-001,val,피부 과민성,구분 1,구분 1,구분 1,구분 1,MATCH,NEEDS_REVIEW,1
-base_fs,KR-ITW-002,val,피부 부식성/피부 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,OK,1
-base_fs,KR-ITW-002,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,OK,1
-base_fs,KR-ITW-002,val,피부 과민성,구분 1,,구분 1,구분 1,DOC_WEAKER,OK,1
+base_fs,KR-ITW-002,val,피부 부식성/피부 자극성,구분 2,,구분 2,구분 1,DOC_WEAKER,NEEDS_REVIEW,1
+base_fs,KR-ITW-002,val,심한 눈 손상성/눈 자극성,,,,구분 1,INSUFFICIENT,NEEDS_REVIEW,1
+base_fs,KR-ITW-002,val,피부 과민성,구분 1,,구분 1,구분 1,DOC_WEAKER,NEEDS_REVIEW,1
 base_fs,KR-KCC-001,val,피부 부식성/피부 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
 base_fs,KR-KCC-001,val,심한 눈 손상성/눈 자극성,구분 2,구분 2,구분 2,구분 1,BORDERLINE,OK,0
 base_fs,KR-KCC-001,val,피부 과민성,,,구분 1,구분 1,DOC_WEAKER,OK,0
