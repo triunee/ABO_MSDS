@@ -1,0 +1,9 @@
+# GPU 없이 쓰는 패키지(전처리 · 채점 · API · CI). requirements.txt가 이 파일을 포함한다.
+pdfplumber==0.11.10
+pydantic==2.13.5
+fastapi==0.141.1
+uvicorn==0.53.0
+python-multipart==0.0.32   # FastAPI 파일 업로드(POST /extract)
+PyYAML==6.0.3
+numpy==2.5.3
+httpx==0.29.0              # 시험용: fastapi.testclient가 쓴다
