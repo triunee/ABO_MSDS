@@ -38,6 +38,9 @@ data/db/
 data/rag/
 outputs/exports/
 
+# 공개 API 조회 결과 저장본(scripts/check_ghs_coverage.py)
+data/ref/
+
 # 배포 경량화 트랙
 .venv-quark/
 runs/deploy/
