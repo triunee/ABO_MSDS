@@ -18,7 +18,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from app.db import connect, init_db, save_extraction  # noqa: E402
+from app.db import open_db, save_extraction  # noqa: E402
 from app.export import export_json  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
 from app.rules.mixture import mixture_check  # noqa: E402
@@ -136,9 +136,8 @@ def run_pdf(
         rule_result["mixture_check"] = mixture_check(parsed_obj)
     rule_result["repair"] = {"version": DEFAULT_REPAIR, "rules": dict(Counter(repair_used))}
 
-    conn = connect(db_path)
+    conn = open_db(db_path)
     try:
-        init_db(conn)
         document_id = save_extraction(conn, pdf_path, model_name, raw_output, parsed, rule_result)
         export_path = export_json(conn, document_id, out_dir=out_dir)
     finally:

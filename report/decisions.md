@@ -228,3 +228,11 @@
 - **달라진 사용법:** 추출하려면 Redis와 워커를 함께 켠다(`web/README.md` "추출 서버"). 모델을 워커가 올리므로 `serve --preload`는 없앴다.
 - **측정 방법(`scripts/bench_extract.py` · `scripts/runpod/bench.sh`):** 큐를 넣기 직전 커밋 `f363dbb`(추론 코드는 같음)와 이후 커밋을 같은 GPU에서 이어서 잰다. val 10건을 1건씩, 이어서 동시 5건을 각각 3회 잰다. 서버와 워커를 강제 종료하는 시험은 한 번씩 한다. val이 아닌 PDF가 섞여 있으면 시작하지 않는다. **실제 모델로는 아직 재지 않았다.**
 - **시험 자료:** train · val만 쓴다.
+
+### 2026-12-19 · Compose로 묶고 PostgreSQL도 지원하기로 함(SQLite 유지)
+
+- **무엇:** 화면 · API · 워커 · Redis · PostgreSQL을 Docker Compose로 함께 띄운다. 큐와 마찬가지로 plan 밖의 개인 확장이다. 추출이 빨라지지는 않는다.
+- **SQLite는 남긴다:** plan 7절의 기준이고, 런팟 측정 스크립트와 `run_pdf` · 기존 시험이 DB 서버 없이 돌아야 한다. DB 주소를 설정했을 때만 PostgreSQL을 쓴다. 컨테이너 여러 개가 SQLite 파일 하나를 나눠 쓰는 구성은 만들지 않는다.
+- **스키마:** 표와 열의 이름 · 자료형을 바꾸지 않는다. `raw_json`은 깨진 출력도 저장해야 하고 `rule_json`은 SQL로 안을 조회하지 않으므로 둘 다 `TEXT`로 둔다. PostgreSQL에서는 `id`의 자동 증가 방식만 다르다.
+- **순서:** ① DB 코드 정리(SQLite 그대로) ② PostgreSQL 지원과 두 DB 시험 ③ Compose.
+- **① DB 코드 정리:** 화면 API와 내보내기에 흩어진 SQL을 `app/db.py`로 모았다. 표는 요청마다가 아니라 프로세스가 DB를 처음 열 때 만든다. `/confirm`이 행마다 따로 저장해 중간에 실패하면 일부 필드만 확정되던 것을 한 트랜잭션으로 묶었다. val PDF 10건으로 정리 전후의 DB 내용 · API 응답 · 내보낸 JSON이 시각과 작업 번호를 빼고 같음을 확인했다.

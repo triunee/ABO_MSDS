@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import logging
 import os
-import sqlite3
 import sys
 import threading
 import time
@@ -39,7 +38,7 @@ from rq.timeouts import JobTimeoutException  # noqa: E402
 
 from app import job_queue, jobs, main as server  # noqa: E402
 from app.backends import Backend, get_backend  # noqa: E402
-from app.db import hash_file  # noqa: E402
+from app.db import Connection, Error, hash_file  # noqa: E402
 from app.settings import job_timeout  # noqa: E402
 
 log = logging.getLogger("msds.worker")
@@ -72,7 +71,7 @@ def run(job_id: str) -> None:
         conn.close()
 
 
-def process_job(conn: sqlite3.Connection, job: dict, attempt: int, backend: Backend) -> None:
+def process_job(conn: Connection, job: dict, attempt: int, backend: Backend) -> None:
     """잡은 작업 1건: 파일 확인 → 텍스트 → 추론 → 저장 + 작업 완료. 실패하면 사유를 남긴다."""
     ref = (job["id"], attempt)
     code = jobs.INTERNAL_ERROR
@@ -141,7 +140,7 @@ class Watcher(threading.Thread):
                 job_queue.report_worker(connection, self.worker_name, self.state)
                 if self.state == "ready":
                     sweep(connection)
-            except (RedisError, sqlite3.Error) as issue:
+            except (RedisError, Error) as issue:
                 log.warning("감시 중 오류(다음 차례에 다시 합니다): %s", issue)
             self.wake.wait(min(jobs.HEARTBEAT_SECONDS, job_queue.WORKER_TTL / 3))
             self.wake.clear()
