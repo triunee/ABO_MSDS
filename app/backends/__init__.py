@@ -2,6 +2,7 @@
 
 MSDS_BACKEND로 고른다.
   transformers  기본값. app/model.py(베이스 4bit + r1 어댑터)
+  vllm          OpenAI 호환 vLLM 서버(app/backends/vllm_backend.py). Continuous Batching · Guided Decoding 지원
   fake          GPU 없이 큐 · 저장 · 화면을 시험할 때. 결과와 시간은 모델 성능이 아니다(app/backends/fake.py)
 
 백엔드를 추가하려면 아래 Backend 모양을 지키고 get_backend()에 이름을 넣는다.
@@ -38,8 +39,12 @@ def get_backend() -> Backend:
         from app.backends.transformers_backend import TransformersBackend
 
         return TransformersBackend()
+    if name == "vllm":
+        from app.backends.vllm_backend import VllmBackend
+
+        return VllmBackend.from_env()
     if name == "fake":
         from app.backends.fake import FakeBackend
 
         return FakeBackend.from_env()
-    raise RuntimeError(f"MSDS_BACKEND는 transformers 또는 fake여야 합니다: {name}")
+    raise RuntimeError(f"MSDS_BACKEND는 transformers · vllm · fake 중 하나여야 합니다: {name}")

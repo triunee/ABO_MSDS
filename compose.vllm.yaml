@@ -1,0 +1,63 @@
+# vLLM 서버로 실제 모델을 띄울 때 compose.yaml에 더한다(NVIDIA GPU 24GB+, 예: RTX 4090).
+#   COMPOSE_FILE=compose.yaml:compose.vllm.yaml docker compose up -d --build --wait
+# 워커는 GPU 없이 경량 CPU 이미지(msds-app)로 여러 개 뜨고, vLLM 서버 1대가 Continuous Batching으로 묶어 추론한다.
+name: msds-vllm
+
+services:
+  vllm:
+    image: vllm/vllm-openai:v0.8.5
+    restart: unless-stopped
+    gpus: all
+    ipc: host
+    volumes:
+      - models:/root/.cache/huggingface
+      - type: bind
+        source: ${MSDS_VLLM_MODEL_DIR:-./runs/0928_r1/adapter}
+        target: /model-mount
+        read_only: true
+        bind: {create_host_path: false}
+    command:
+      - --model
+      - ${MSDS_VLLM_SERVE_MODEL:-Qwen/Qwen3-4B}
+      - --dtype
+      - bfloat16
+      - --max-model-len
+      - "8192"
+      - --port
+      - "8001"
+      - --enable-lora
+      - --lora-modules
+      - qlora=/model-mount
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 120s
+
+  api:
+    environment: &vllm_env
+      MSDS_BACKEND: vllm
+      MSDS_VLLM_URL: http://vllm:8001/v1
+      MSDS_VLLM_QLORA_MODEL: ${MSDS_VLLM_QLORA_MODEL:-qlora}
+      MSDS_VLLM_BASE_MODEL: ${MSDS_VLLM_BASE_MODEL:-Qwen/Qwen3-4B}
+      MSDS_VLLM_GUIDED: ${MSDS_VLLM_GUIDED:-0}
+      MSDS_DATABASE_URL: postgresql://msds@postgres:5432/msds
+
+  worker:
+    environment: *vllm_env
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      vllm: {condition: service_healthy}
+    deploy:
+      replicas: ${MSDS_WORKERS:-4}
+
+  postgres:
+    environment:
+      POSTGRES_DB: msds
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "msds", "-d", "msds"]
+
+volumes:
+  models:

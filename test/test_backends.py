@@ -1,9 +1,11 @@
 """추론 백엔드(app/backends/) — 고르기, 가짜 모델, 실제 추론 감싸기. GPU · 모델 없이 돈다."""
+import http.server
 import io
 import json
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -16,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 from app import backends, job_queue, main, settings, worker  # noqa: E402
 from app.backends.fake import PLACEHOLDER, FakeBackend  # noqa: E402
 from app.backends.transformers_backend import TransformersBackend  # noqa: E402
+from app.backends.vllm_backend import VllmBackend  # noqa: E402
 from app.db import connect  # noqa: E402
 from core.schema import check_schema  # noqa: E402
 from dbcase import use_test_db  # noqa: E402
@@ -69,10 +72,27 @@ class SelectTest(unittest.TestCase):
             self.assertNotIn("secret", str(caught.exception))  # 비밀번호를 로그에 남기지 않는다
 
     def test_bad_settings_are_rejected(self):
-        for env in ({"MSDS_BACKEND": "vllm"}, {"MSDS_FAKE_SECONDS": "x"}, {"MSDS_FAKE_SECONDS": "-1"}, {"MSDS_FAKE_SECONDS": "nan"},
+        for env in ({"MSDS_BACKEND": "unknown"}, {"MSDS_BACKEND": "vllm"}, {"MSDS_BACKEND": "vllm", "MSDS_VLLM_URL": "ftp://x/v1"},
+                    {"MSDS_BACKEND": "vllm", "MSDS_VLLM_URL": "http://u:pw@x/v1"},
+                    {"MSDS_BACKEND": "vllm", "MSDS_VLLM_URL": "http://127.0.0.1:8001/v1", "MSDS_VLLM_GUIDED": "maybe"},
+                    {"MSDS_BACKEND": "vllm", "MSDS_VLLM_URL": "http://127.0.0.1:8001/v1", "MSDS_VLLM_TIMEOUT": "0"},
+                    {"MSDS_FAKE_SECONDS": "x"}, {"MSDS_FAKE_SECONDS": "-1"}, {"MSDS_FAKE_SECONDS": "nan"},
                     {"MSDS_FAKE_MODE": "x"}):
             with self.subTest(env), self.assertRaises(RuntimeError):
                 self.get(**{"MSDS_BACKEND": "fake", "MSDS_DATA_DIR": "data/db/fake", **env})
+
+    def test_vllm_reads_settings(self):
+        backend = self.get(
+            MSDS_BACKEND="vllm",
+            MSDS_VLLM_URL="http://127.0.0.1:8001/v1/",
+            MSDS_VLLM_QLORA_MODEL="r4_bf16",
+            MSDS_VLLM_GUIDED="1",
+            MSDS_VLLM_TIMEOUT="45",
+        )
+        self.assertEqual(
+            (backend.name, backend.base_url, backend.qlora_model, backend.guided, backend.timeout),
+            ("vllm", "http://127.0.0.1:8001/v1", "r4_bf16", True, 45.0),
+        )
 
 
 class FakeTest(unittest.TestCase):
@@ -148,11 +168,112 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(self.extract(model="mock"), (422, None))
 
     def test_worker_refuses_wrong_backend(self):
-        with mock.patch.dict(os.environ, {"MSDS_BACKEND": "vllm"}), mock.patch.object(worker.logging, "basicConfig"), \
+        with mock.patch.dict(os.environ, {"MSDS_BACKEND": "unknown"}), mock.patch.object(worker.logging, "basicConfig"), \
                 self.assertLogs("msds.worker", "ERROR"):
             backends.get_backend.cache_clear()
             self.addCleanup(backends.get_backend.cache_clear)
             self.assertEqual(worker.main(), 1)
+
+
+class _MockVllmServer:
+    """OpenAI 호환 vLLM HTTP 서버 대역(로컬 루프백 포트)."""
+
+    def __init__(self, models=("qlora", "Qwen/Qwen3-4B"), status=200, finish_reason="stop"):
+        self.models = list(models)
+        self.status = status
+        self.finish_reason = finish_reason
+        self.received: list[dict] = []
+        self.headers_seen: list[str | None] = []
+        owner = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                if self.path == "/v1/models":
+                    body = json.dumps({"data": [{"id": m} for m in owner.models]}).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self.send_response(404)
+                self.end_headers()
+
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                payload = json.loads(self.rfile.read(length).decode("utf-8"))
+                owner.received.append(payload)
+                owner.headers_seen.append(self.headers.get("Authorization"))
+                if owner.status != 200:
+                    self.send_response(owner.status)
+                    self.end_headers()
+                    self.wfile.write(b'{"error":"boom"}')
+                    return
+                resp = {
+                    "choices": [{
+                        "message": {"role": "assistant", "content": json.dumps(PLACEHOLDER, ensure_ascii=False)},
+                        "finish_reason": owner.finish_reason,
+                    }],
+                    "usage": {"prompt_tokens": 1234, "completion_tokens": 321},
+                }
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                self.wfile.write(json.dumps(resp, ensure_ascii=False).encode("utf-8"))
+
+        self._srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self._srv.server_address[1]}/v1"
+        self._thread = threading.Thread(target=self._srv.serve_forever, daemon=True)
+
+    def __enter__(self):
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc):
+        self._srv.shutdown()
+        self._srv.server_close()
+
+
+class VllmTest(unittest.TestCase):
+    def test_load_and_predict_qlora_and_base_with_guided(self):
+        with _MockVllmServer() as srv:
+            backend = VllmBackend(srv.url, guided=True, api_key="tok-123")
+            backend.load()
+            out_q = backend.predict(text_of(VAL), "qlora")
+            out_b = backend.predict(text_of(VAL), "base")
+
+            self.assertEqual(set(out_q), KEYS)
+            self.assertEqual((out_q["input_tokens"], out_q["output_tokens"], out_q["hit_max_new_tokens"]), (1234, 321, False))
+            self.assertEqual(out_q["fewshot_doc_ids"], [])
+            self.assertEqual(len(out_b["fewshot_doc_ids"]), 2)
+            self.assertEqual(srv.headers_seen, ["Bearer tok-123", "Bearer tok-123"])
+
+            req_q, req_b = srv.received
+            self.assertEqual(req_q["model"], "qlora")
+            self.assertEqual(req_b["model"], "Qwen/Qwen3-4B")
+            self.assertEqual(req_q["temperature"], 0.0)
+            self.assertEqual(req_q["chat_template_kwargs"], {"enable_thinking": False})
+            self.assertEqual(req_q["response_format"]["type"], "json_schema")
+            self.assertIn("product_name", req_q["response_format"]["json_schema"]["schema"]["properties"])
+            # qlora는 system+user 2메시지, base는 fewshot 2쌍 포함 6메시지
+            self.assertEqual(len(req_q["messages"]), 2)
+            self.assertEqual(len(req_b["messages"]), 6)
+
+    def test_finish_reason_length_and_errors(self):
+        with _MockVllmServer(finish_reason="length") as srv:
+            out = VllmBackend(srv.url, guided=False).predict(text_of(VAL), "qlora")
+            self.assertTrue(out["hit_max_new_tokens"])
+            self.assertNotIn("response_format", srv.received[0])
+
+        with _MockVllmServer(models=("other-model",)) as srv:
+            with self.assertRaisesRegex(RuntimeError, "기대한 모델"):
+                VllmBackend(srv.url).load()
+
+        with _MockVllmServer(status=500) as srv:
+            with self.assertRaisesRegex(RuntimeError, "HTTP 500"):
+                VllmBackend(srv.url).predict(text_of(VAL), "qlora")
 
 
 if __name__ == "__main__":
