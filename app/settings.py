@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Optional
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_DIR = ROOT / "data" / "db"
@@ -12,6 +14,20 @@ def data_dir() -> Path:
     """DB · 업로드 PDF · meta를 두는 폴더. MSDS_DATA_DIR로 바꾼다(상대 경로는 저장소 루트 기준)."""
     value = os.getenv("MSDS_DATA_DIR")
     return (ROOT / Path(value).expanduser()).resolve() if value else DEFAULT_DATA_DIR
+
+
+def database_url() -> Optional[str]:
+    """PostgreSQL 주소(postgresql://사용자@주소:포트/DB이름). 비어 있으면 저장 폴더의 SQLite를 쓴다.
+    비밀번호는 주소에 적지 않고 PGPASSWORD로 준다 — 주소는 로그에 남을 수 있다."""
+    value = os.getenv("MSDS_DATABASE_URL")
+    if not value:
+        return None
+    parts = urlsplit(value)
+    if parts.scheme != "postgresql" or not parts.path.strip("/"):
+        raise RuntimeError("MSDS_DATABASE_URL은 postgresql://사용자@주소:포트/DB이름 모양이어야 합니다.")
+    if parts.password or "password=" in parts.query:
+        raise RuntimeError("MSDS_DATABASE_URL에 비밀번호를 적지 말고 PGPASSWORD로 주세요.")
+    return value
 
 
 def redis_url() -> str:

@@ -22,6 +22,7 @@ from app.db import open_db, save_extraction  # noqa: E402
 from app.export import export_json  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
 from app.rules.mixture import mixture_check  # noqa: E402
+from app.settings import database_url  # noqa: E402
 from pipeline.extract_text import extract_pdf  # noqa: E402
 from core.repair import DEFAULT_REPAIR, repair_output  # noqa: E402
 from core.schema import check_schema, extract_json  # noqa: E402
@@ -92,12 +93,13 @@ def run_pdf(
     pdf_path: str | Path,
     model_name: str,
     doc_id: Optional[str] = None,
-    db_path: str | Path = "data/db/msds.sqlite",
+    db_path: Optional[str | Path] = None,
     out_dir: str | Path = "outputs/exports",
     saved: bool = False,
 ) -> tuple[Optional[int], Optional[str], Optional[str]]:
     """PDF 1건을 끝까지 처리한다. (document_id, export_path, failure_reason)을 반환한다.
 
+    db_path를 비우면 MSDS_DATABASE_URL의 PostgreSQL, 그것도 없으면 data/db/msds.sqlite에 저장한다.
     실패하면 document_id·export_path는 None이고 failure_reason에 사유가 담긴다.
     """
     pdf_path = Path(pdf_path)
@@ -136,7 +138,7 @@ def run_pdf(
         rule_result["mixture_check"] = mixture_check(parsed_obj)
     rule_result["repair"] = {"version": DEFAULT_REPAIR, "rules": dict(Counter(repair_used))}
 
-    conn = open_db(db_path)
+    conn = open_db(db_path or database_url() or "data/db/msds.sqlite")
     try:
         document_id = save_extraction(conn, pdf_path, model_name, raw_output, parsed, rule_result)
         export_path = export_json(conn, document_id, out_dir=out_dir)
@@ -147,7 +149,7 @@ def run_pdf(
 
 
 def _cli() -> None:
-    parser = argparse.ArgumentParser(description="PDF 1건 -> SQLite 적재 -> JSON 출력")
+    parser = argparse.ArgumentParser(description="PDF 1건 -> DB 적재 -> JSON 출력")
     parser.add_argument("--pdf", required=True, help="원본 PDF 경로 (예: data/raw/foo.pdf)")
     parser.add_argument("--model", required=True, choices=MODEL_CHOICES,
                         help="mock=정답 라벨을 모델 출력인 척 / qlora·base=app/model.py 실시간 추론")
@@ -155,7 +157,7 @@ def _cli() -> None:
                         help="실시간 추론 대신 이미 돌린 모델 출력(qlora→outputs/qlora_r1, base→outputs/base_fs) 사용. GPU 불필요")
     parser.add_argument("--doc-id", default=None,
                         help="mock·--saved는 필수. 주면 data/text/{doc-id}.txt 전처리 텍스트를 우선 씀(학습·평가 입력과 동일)")
-    parser.add_argument("--db", default="data/db/msds.sqlite")
+    parser.add_argument("--db", help="SQLite 파일. 기본: MSDS_DATABASE_URL, 없으면 data/db/msds.sqlite")
     parser.add_argument("--out-dir", default="outputs/exports")
     args = parser.parse_args()
 

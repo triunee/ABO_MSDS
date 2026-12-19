@@ -24,6 +24,9 @@ from app.db import connect, init_db, list_documents, save_confirmation, save_ext
 from app.export import export_json  # noqa: E402
 from src.schema import MSDSLabel  # noqa: E402
 
+sys.path.append(str(_REPO_ROOT / "test"))
+from dbcase import use_test_db  # noqa: E402
+
 LABELS_DIR = _REPO_ROOT / "data" / "labels"
 ALL_LABEL_FILES = sorted(LABELS_DIR.glob("*.json"))
 
@@ -42,7 +45,7 @@ class DbExportTestCase(unittest.TestCase):
         self.out_dir = tmp_path / "exports"
         self.dummy_pdf = tmp_path / "dummy.pdf"
         self.dummy_pdf.write_bytes(b"%PDF-1.4 fake bytes, save_extraction only hashes this")
-        self.conn = connect(self.db_path)
+        self.conn = connect(use_test_db(self, self.db_path))
         init_db(self.conn)
 
     def tearDown(self):
@@ -73,8 +76,8 @@ class TestRowCounts(DbExportTestCase):
         doc_id = self._save(label)
         counts = {
             table: self.conn.execute(
-                f"SELECT COUNT(*) FROM {table} WHERE document_id = ?", (doc_id,)
-            ).fetchone()[0]
+                f"SELECT COUNT(*) AS n FROM {table} WHERE document_id = ?", (doc_id,)
+            ).fetchone()["n"]
             for table in ("msds_ingredients", "msds_classifications", "msds_hazard_statements")
         }
         self.assertEqual(counts["msds_ingredients"], len(label["ingredients"]))
@@ -89,7 +92,7 @@ class TestRevision(DbExportTestCase):
         id2 = self._save(label)
         rev = lambda i: self.conn.execute(  # noqa: E731
             "SELECT revision FROM msds_documents WHERE id = ?", (i,)
-        ).fetchone()[0]
+        ).fetchone()["revision"]
         self.assertEqual((rev(id1), rev(id2)), (1, 2))
 
         p1 = export_json(self.conn, id1, out_dir=self.out_dir)
@@ -105,7 +108,7 @@ class TestModelSeparation(DbExportTestCase):
         id_base = self._save(label, model_name="base")
         rev = lambda i: self.conn.execute(  # noqa: E731
             "SELECT revision FROM msds_documents WHERE id = ?", (i,)
-        ).fetchone()[0]
+        ).fetchone()["revision"]
         self.assertEqual((rev(id_mock), rev(id_base)), (1, 1))
 
 
@@ -118,7 +121,7 @@ class TestBrokenModelOutput(DbExportTestCase):
             rule_result={"review_status": "SCHEMA_ERROR", "reason_code": "FORMAT_ERROR"},
         )
         for table in ("msds_ingredients", "msds_classifications", "msds_hazard_statements"):
-            n = self.conn.execute(f"SELECT COUNT(*) FROM {table} WHERE document_id = ?", (doc_id,)).fetchone()[0]
+            n = self.conn.execute(f"SELECT COUNT(*) AS n FROM {table} WHERE document_id = ?", (doc_id,)).fetchone()["n"]
             self.assertEqual(n, 0, table)
 
         out_path = export_json(self.conn, doc_id, out_dir=self.out_dir)
@@ -133,7 +136,7 @@ class TestRollback(DbExportTestCase):
         broken["ingredients"] = list(label["ingredients"]) + ["dict가 아닌 항목"]  # .get()에서 AttributeError
         with self.assertRaises(AttributeError):
             self._save(broken)
-        n_docs = self.conn.execute("SELECT COUNT(*) FROM msds_documents").fetchone()[0]
+        n_docs = self.conn.execute("SELECT COUNT(*) AS n FROM msds_documents").fetchone()["n"]
         self.assertEqual(n_docs, 0)
 
 

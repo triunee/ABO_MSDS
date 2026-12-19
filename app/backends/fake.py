@@ -9,7 +9,7 @@
   MSDS_FAKE_MODE=ok         ok · error(추론 오류) · invalid(JSON이 아닌 출력)
 
 - 시간과 토큰 수는 None으로 남긴다. 가짜 시간이 성능 수치로 쓰이지 않게.
-- 실제 결과와 섞이지 않게, 저장 폴더가 기본값(data/db)이면 워커가 시작하지 않는다.
+- 실제 결과와 섞이지 않게, 저장 폴더가 기본값(data/db)이거나 PostgreSQL의 DB 이름이 fake로 끝나지 않으면 워커가 시작하지 않는다.
 """
 from __future__ import annotations
 
@@ -18,9 +18,10 @@ import json
 import os
 import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from app.backends import MODELS
-from app.settings import DEFAULT_DATA_DIR, ROOT, data_dir
+from app.settings import DEFAULT_DATA_DIR, ROOT, data_dir, database_url
 
 MODES = ("ok", "error", "invalid")
 SAVED = {"qlora": "qlora_r1", "base": "base_fs"}  # model_name → 저장된 val 출력 폴더
@@ -52,6 +53,9 @@ class FakeBackend:
     def from_env(cls) -> "FakeBackend":
         if data_dir() == DEFAULT_DATA_DIR.resolve():
             raise RuntimeError("가짜 모델 결과가 실제 DB에 섞이지 않게 MSDS_DATA_DIR을 따로 지정하세요(예: data/db/fake).")
+        url = database_url()
+        if url and not urlsplit(url).path.endswith("fake"):
+            raise RuntimeError("가짜 모델 결과가 실제 DB에 섞이지 않게 PostgreSQL의 DB 이름을 fake로 끝내세요(예: msds_fake).")
         value = os.getenv("MSDS_FAKE_SECONDS") or "3"
         try:
             seconds = float(value)

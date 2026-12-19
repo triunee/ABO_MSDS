@@ -17,7 +17,7 @@
   POST /ask             MSDS 1~16항 RAG 질의응답(근거 · LangGraph 실행 경로 포함)
   GET  /files/{id}.pdf  업로드한 PDF(원문 보기)
 
-저장 위치는 data/db/(git 제외, MSDS_DATA_DIR로 변경): msds.sqlite, uploads/(업로드 PDF), meta/{document_id}.json(1~3항 텍스트 · 근거 ·
+저장 위치는 data/db/(git 제외, MSDS_DATA_DIR로 변경): msds.sqlite(MSDS_DATABASE_URL을 주면 대신 PostgreSQL), uploads/(업로드 PDF), meta/{document_id}.json(1~3항 텍스트 · 근거 ·
 쪽수 · 출처 · 생성 시간). 테이블 · 열은 동결이라, 화면에 필요한데 테이블에 없는 값은 meta에 둔다.
 업로드 1건은 작업 1건(extraction_jobs, app/jobs.py)으로 남는다. 실패한 작업도 사유와 함께 남는다.
 
@@ -33,6 +33,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import logging
 import os
 import re
 import sys
@@ -45,18 +46,18 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fastapi import Body, FastAPI, File, Form, HTTPException, Query, Response, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse  # noqa: E402
+from fastapi import Body, FastAPI, File, Form, HTTPException, Query, Request, Response, UploadFile  # noqa: E402
+from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 
 from app import job_queue, jobs  # noqa: E402
 from app.backends import MODELS  # noqa: E402
 from app.db import (  # noqa: E402
-    DATA_TABLES, all_documents, child_rows, columns, count_rows, get_document, hash_file, insert_confirmation,
-    insert_extraction, open_db, page_rows, transaction)
+    DATA_TABLES, Unavailable, all_documents, child_rows, columns, count_rows, get_document, hash_file, insert_confirmation,
+    insert_extraction, open_db, page_rows, storable, transaction)
 from app.pipeline_run import _log_failure, get_text  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
 from app.rules.mixture import mixture_check  # noqa: E402
-from app.settings import data_dir  # noqa: E402
+from app.settings import data_dir, database_url  # noqa: E402
 from app.web_results import CORE_FIELDS, _missing_keys, _pdf_pages, _read_jsonl, build_compare, field_rule_results  # noqa: E402
 from core.repair import DEFAULT_REPAIR, repair_output  # noqa: E402
 from core.schema import check_schema, extract_json  # noqa: E402
@@ -71,12 +72,22 @@ MODEL_LABEL = {"qlora": "QLoRA r1", "base": "Base few-shot (k=2)"}
 REPLAY = {"qlora_r1": "qlora", "base_fs": "base"}  # 저장된 val 출력 폴더 → DB model_name
 _SHA = re.compile(r"\b[0-9a-f]{64}\b")
 
+log = logging.getLogger("msds.api")
 app = FastAPI(title="MSDS 1~3항 추출 · 검토 API")
 
 
 # ---------------------------------------------------------------- 저장소
 def db():
-    return open_db(DB_PATH, jobs.JOBS_SQL)
+    return open_db(database_url() or DB_PATH, jobs.JOBS_SQL)
+
+
+def db_unavailable(request: Request, issue: Exception) -> JSONResponse:
+    log.error("DB를 쓸 수 없습니다(%s %s): %s", request.method, request.url.path, issue)
+    return JSONResponse({"detail": "DB를 쓸 수 없습니다. 잠시 뒤 다시 시도해 주세요."}, 503)
+
+
+for _error in Unavailable:
+    app.add_exception_handler(_error, db_unavailable)
 
 
 TEAM = ("어채은", "양세윤", "강덕우", "김건하")  # 문서 담당자로 고를 수 있는 사람(plan 11절 역할표)
@@ -124,13 +135,19 @@ def sealed_hashes() -> set[str]:
     return set(_SHA.findall(TEST_MANIFEST.read_text(encoding="utf-8"))) if TEST_MANIFEST.exists() else set()
 
 
+def read_output(raw: str) -> tuple[Any, Any]:
+    """모델 원본 → (JSON, 오류). 저장할 수 없는 글자는 DB에 넣을 때와 같게 바꾼다(화면 응답도 이 글자를 보내지 못한다)."""
+    obj, err = extract_json(raw)
+    return storable(obj), err
+
+
 def ingest(conn, pdf_path: Path, model_name: str, raw: str, text: str, key: str, meta: dict,
            job: Optional[tuple[str, int]] = None) -> tuple[int, bool]:
     """모델 출력 1건 → 4개 테이블 + meta. → (document_id, 화면에 보일 수 있는지).
     DB 적재 규칙은 app/pipeline_run.run_pdf와 같다(스키마를 어기면 문서 행만, rule_json에 사유).
     출력 보정(core/repair.py)은 run_pdf와 같다: 테이블 · Rule Engine · 화면에는 보정본, raw_json에는 모델 원본.
     job=(작업 ID, 시도 번호)를 주면 결과 저장과 작업 완료가 한 트랜잭션이다. 이미 넘어간 작업이면 JobLost이고 아무것도 저장하지 않는다."""
-    obj, err = extract_json(raw)
+    obj, err = read_output(raw)
     obj, repair_used = repair_output(obj, text)
     if obj is None:
         parsed, rule_result = None, {"review_status": "SCHEMA_ERROR", "reason_code": "FORMAT_ERROR", "detail": str(err)}
@@ -196,7 +213,7 @@ def latest_reviews(conn, document_id: int) -> tuple[dict, list, Optional[str]]:
 
 
 def to_document(conn, row) -> tuple[Optional[dict], Optional[str]]:
-    obj, err = extract_json(row["raw_json"])
+    obj, err = read_output(row["raw_json"])
     if obj is None or _missing_keys(obj):
         return None, str(err) if obj is None else f"필수 키 없음: {_missing_keys(obj)}"
     meta = read_meta(row["id"])
@@ -344,7 +361,7 @@ def confirm(body: dict = Body(...)):
         row = get_document(conn, document_id)
         if row is None:
             raise HTTPException(404, f"문서가 없습니다: {document_id}")
-        extracted, _ = extract_json(row["raw_json"])
+        extracted, _ = read_output(row["raw_json"])
         extracted = extracted or {}
         rules = read_meta(document_id).get("rule_results") or {}
         at = datetime.now(timezone.utc).isoformat()
@@ -470,7 +487,7 @@ def load_val() -> None:
                     skipped.append((cond, doc_id, "DB에는 적재, 화면에는 안 보임(모델 출력 JSON 파싱 실패)"))
     finally:
         conn.close()
-    print(f"적재 {added}건 → {DB_PATH} (이미 있던 {len(done)}건은 건너뜀)")
+    print(f"적재 {added}건 → {database_url() or DB_PATH} (이미 있던 {len(done)}건은 건너뜀)")
     for s in skipped:
         print("  [참고]", *s)
 
@@ -488,7 +505,7 @@ def main(argv=None):
     else:
         import uvicorn
 
-        print(f"저장 폴더: {DB_DIR} · 추출은 워커가 합니다(다른 터미널에서 python3 -m app.worker)", flush=True)
+        print(f"저장 폴더: {DB_DIR} · DB: {database_url() or 'SQLite'} · 추출은 워커가 합니다(다른 터미널에서 python3 -m app.worker)", flush=True)
         uvicorn.run(app, host=args.host, port=args.port)
 
 

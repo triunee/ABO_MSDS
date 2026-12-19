@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import logging
+import os
 import subprocess
 import sys
 import tempfile
@@ -15,13 +16,15 @@ from pathlib import Path
 from unittest import mock
 
 from fastapi.testclient import TestClient
+from redis.exceptions import RedisError
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from app import job_queue, jobs, main, pipeline_run, worker  # noqa: E402
 from app.backends.fake import FakeBackend  # noqa: E402
-from app.db import connect, hash_file, save_extraction, transaction  # noqa: E402
+from app.db import SCHEMA_SQL, Error, Unavailable, connect, hash_file, save_extraction, transaction  # noqa: E402
+from dbcase import SERVER, empty_postgres, use_test_db  # noqa: E402
 
 VAL = "KR-ITW-001"
 TEXT = (ROOT / "data" / "text" / f"{VAL}.txt").read_text(encoding="utf-8")
@@ -38,6 +41,7 @@ class Base(unittest.TestCase):
                                     META=self.dir / "meta", _pdf_pages=lambda _: None, get_text=lambda *_: (TEXT, None))
         patch.start()
         self.addCleanup(patch.stop)
+        use_test_db(self, main.DB_PATH)
         self.conn = main.db()
         self.addCleanup(self.conn.close)
         self.pdf = self.dir / "a.pdf"
@@ -54,18 +58,17 @@ class Base(unittest.TestCase):
         return job, jobs.claim(self.conn, job["id"])
 
     def expire(self, job):
-        with self.conn:
-            self.conn.execute("UPDATE extraction_jobs SET lease_until = ? WHERE id = ?", (jobs._time(-1), job["id"]))
+        self.conn.execute("UPDATE extraction_jobs SET lease_until = ? WHERE id = ?", (jobs._time(-1), job["id"]))
 
     def process(self, job, attempt, backend=None):
-        worker.process_job(self.conn, job, attempt, backend or FakeBackend(0))
+        worker.process_job(job, attempt, backend or FakeBackend(0))
         return self.job(job)
 
     def job(self, job):
         return jobs.get(self.conn, job["id"])
 
     def counts(self):
-        return [self.conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in TABLES]
+        return [self.conn.execute(f"SELECT COUNT(*) AS n FROM {t}").fetchone()["n"] for t in TABLES]
 
     def metas(self):
         return sorted(p.name for p in (self.dir / "meta").glob("*")) if (self.dir / "meta").exists() else []
@@ -146,7 +149,7 @@ class SaveTest(Base):
                 key = "id" if table == "msds_documents" else "document_id"
                 found[table] = [{k: v for k, v in dict(r).items() if k not in ("id", "document_id", "extracted_at", "rule_json")}
                                 for r in conn.execute(f"SELECT * FROM {table} WHERE {key} = ? ORDER BY id", (document_id,))]
-            found["rule"] = json.loads(conn.execute("SELECT rule_json FROM msds_documents WHERE id = ?", (document_id,)).fetchone()[0])
+            found["rule"] = json.loads(conn.execute("SELECT rule_json FROM msds_documents WHERE id = ?", (document_id,)).fetchone()["rule_json"])
             return found
         conn = connect(self.dir / "other.sqlite")
         self.addCleanup(conn.close)
@@ -198,7 +201,7 @@ class SaveTest(Base):
                 conn.close()
         with ThreadPoolExecutor(8) as pool:
             list(pool.map(run, range(24)))
-        self.assertEqual([r[0] for r in self.conn.execute("SELECT revision FROM msds_documents ORDER BY revision")],
+        self.assertEqual([r["revision"] for r in self.conn.execute("SELECT revision FROM msds_documents ORDER BY revision")],
                          list(range(1, 25)))
 
     def test_store_upload_replaces_broken_file(self):
@@ -213,10 +216,13 @@ class SaveTest(Base):
 class ConnectionTest(Base):
     """연결 · 표 만들기 · 확정값 저장(app/db.py)."""
 
-    def test_tables_are_made_once_and_again_if_the_file_is_gone(self):
-        with mock.patch("app.db.init_db") as made:
+    def test_tables_are_made_once(self):
+        with mock.patch.object(type(self.conn), "create") as made:
             main.db().close()
         made.assert_not_called()  # setUp에서 이미 만들었다
+
+    @unittest.skipIf(SERVER, "SQLite 파일 시험")
+    def test_tables_are_made_again_if_the_file_is_gone(self):
         self.conn.close()
         main.DB_PATH.unlink()
         self.conn = main.db()
@@ -234,8 +240,27 @@ class ConnectionTest(Base):
                     return jobs.queued_ids(conn)
                 finally:
                     conn.close()
-            with mock.patch.object(main, "DB_PATH", self.dir / f"new{i}.sqlite"), ThreadPoolExecutor(8) as pool:
+            target = {"MSDS_DATABASE_URL": empty_postgres(self) if SERVER else ""}
+            with mock.patch.dict(os.environ, target), mock.patch.object(main, "DB_PATH", self.dir / f"new{i}.sqlite"), \
+                    ThreadPoolExecutor(8) as pool:
                 self.assertEqual(list(pool.map(run, range(8))), [[]] * 8)
+
+    def test_making_tables_at_the_same_time(self):
+        """프로세스가 여럿이면 open_db의 잠금이 막아 주지 못한다 — DB 쪽 잠금만으로 버텨야 한다."""
+        for i in range(5):
+            target = empty_postgres(self) if SERVER else self.dir / f"made{i}.sqlite"
+            barrier = threading.Barrier(8)
+
+            def run(_):
+                conn = connect(target)
+                try:
+                    barrier.wait()
+                    conn.create((SCHEMA_SQL, jobs.JOBS_SQL))
+                    return conn.execute("SELECT COUNT(*) AS n FROM extraction_jobs").fetchone()["n"]
+                finally:
+                    conn.close()
+            with ThreadPoolExecutor(8) as pool:
+                self.assertEqual(list(pool.map(run, range(8))), [0] * 8)
 
     def test_single_statement_is_saved_at_once_and_transaction_is_all_or_nothing(self):
         other = main.db()
@@ -273,6 +298,73 @@ class ConnectionTest(Base):
         self.assertEqual(saved(), 2)
 
 
+class TextAndOutageTest(Base):
+    def run_output(self, raw):
+        backend = FakeBackend(0)
+        backend.predict = lambda *_: {**FakeBackend(0).predict(TEXT, "qlora"), "raw": raw}
+        return self.process(*self.start(), backend)
+
+    def test_characters_the_db_cannot_store(self):
+        label = json.loads((ROOT / "data" / "labels" / f"{VAL}.json").read_text(encoding="utf-8"))
+        label["product_name"]["value"] = "A가B나C"
+        escaped = json.dumps(label, ensure_ascii=False).replace("A가B나C", "A\\u0000B\\ud800C")  # 글자가 아니라 표기(\\u0000)
+        saved = self.run_output(escaped)
+        self.assertEqual((saved["status"], saved["attempt"]), ("succeeded", 1))
+        doc = main.get_document(self.conn, saved["document_id"])
+        self.assertEqual((doc["raw_json"], doc["product_name"]), (escaped, "A\ufffdB\ufffdC"))  # 원본 표기는 그대로
+        shown = TestClient(main.app).get("/documents").json()["documents"][0]
+        self.assertEqual(shown["extraction"]["product_name"]["value"], "A\ufffdB\ufffdC")
+        saved = self.run_output("깨진 출력\x00")  # NUL 글자 자체
+        self.assertEqual((saved["error_code"], main.get_document(self.conn, saved["document_id"])["raw_json"]),
+                         (jobs.INVALID_OUTPUT, "깨진 출력\ufffd"))
+
+    def test_db_outage_answers_503_and_keeps_the_job(self):
+        job = self.submit()
+        client = TestClient(main.app, raise_server_exceptions=False)
+        with mock.patch.object(main, "db", side_effect=Unavailable[-1]("연결 끊김")):
+            response = client.get("/documents")
+            self.assertEqual((response.status_code, "DB" in response.json()["detail"]), (503, True))
+            worker.run(job["id"])  # 예외 없이 끝나고 다음 작업을 받는다
+        self.assertEqual((self.job(job)["status"], self.job(job)["attempt"]), ("queued", 0))
+
+    def test_watcher_survives_db_and_redis_errors(self):
+        watcher = worker.Watcher("시험")
+        watcher.state = "ready"
+        calls = []
+
+        def sweep(_):
+            calls.append(1)
+            watcher.wake.set()  # 기다리지 않고 다음 차례로
+            if len(calls) <= len(issues):
+                raise issues[len(calls) - 1]
+            watcher.stopped = True
+        issues = [*(kind("끊김") for kind in (*Error, *Unavailable)), RedisError("끊김")]
+        with mock.patch.multiple(job_queue, connect=mock.Mock(), report_worker=mock.Mock()), mock.patch.object(worker, "sweep", sweep):
+            watcher.start()
+            watcher.join(10)
+        self.assertEqual(len(calls), len(issues) + 1)
+
+    def test_connection_is_not_held_while_inferring(self):
+        opened, real = [], main.db
+
+        def db():
+            opened.append(real())
+            return opened[-1]
+        backend = FakeBackend(0)
+        predict = backend.predict
+
+        def check(*args):
+            for conn in opened:
+                with self.assertRaises(Error):
+                    conn.execute("SELECT 1")
+            return predict(*args)
+        backend.predict = check
+        job = self.submit()
+        with mock.patch.object(main, "db", db), mock.patch.object(worker, "get_backend", lambda: backend):
+            worker.run(job["id"])
+        self.assertEqual(self.job(job)["status"], "succeeded")
+
+
 class KillTest(Base):
     """처리하는 프로세스를 그 자리에서 죽인다(정리 코드가 돌지 않게 os._exit)."""
 
@@ -297,7 +389,7 @@ if where == "inference":
 elif where == "before_commit":
     real = main.write_meta
     main.write_meta = lambda *a: (real(*a), os._exit(9))
-worker.process_job(conn, job, attempt, backend)
+worker.process_job(job, attempt, backend)
 os._exit(9)  # 저장 직후
 """
 

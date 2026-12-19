@@ -79,6 +79,9 @@ python3 -m app.main serve
 - 워커는 모델을 한 번 올리고 작업을 하나씩 처리합니다. GPU 1대에는 워커를 1개만 켭니다.
 - 워커나 Redis가 꺼져 있어도 접수는 됩니다. 켜지면 접수한 순서대로 처리합니다.
 - 처리 중에 워커가 죽으면 기본 60초 뒤 다른 워커(또는 다시 켠 워커)가 이어받습니다. 죽은 워커를 자동으로 다시 켜지는 않습니다.
+- DB는 기본이 SQLite(`data/db/msds.sqlite`)입니다. PostgreSQL을 쓰려면 워커와 API에 모두 `MSDS_DATABASE_URL=postgresql://사용자@주소:포트/DB이름`과 `PGPASSWORD`를 줍니다. 표는 처음 연결할 때 만듭니다. 연결하지 못하면 503을 돌려주고 SQLite로 바꾸지 않습니다.
+- 업로드한 PDF와 근거 파일은 어느 DB를 쓰든 저장 폴더(`MSDS_DATA_DIR`)에 있습니다. 근거 파일 이름이 문서 번호이므로 DB를 바꾸거나 비울 때는 저장 폴더도 새로 지정합니다.
+- 가짜 모델은 PostgreSQL의 DB 이름이 `fake`로 끝날 때만(예: `msds_fake`) 시작합니다.
 
 ## 실제 API 연결 계약
 

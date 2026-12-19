@@ -15,7 +15,7 @@ from redis.exceptions import RedisError
 from rq import Queue
 from rq.serializers import JSONSerializer
 
-from app.settings import data_dir, redis_url
+from app.settings import data_dir, database_url, redis_url
 
 log = logging.getLogger("msds.queue")
 WORKER_TTL = 45  # 워커가 이 시간(초) 동안 신호를 보내지 않으면 꺼진 것으로 본다
@@ -23,9 +23,9 @@ WORKER_ENTRY = "app.worker.run"
 
 
 def _scope() -> str:
-    """저장 폴더마다 큐를 나눈다 — 실제 DB의 작업을 시험용 폴더를 보는 워커가 가져가지 않게.
-    API와 워커는 같은 MSDS_DATA_DIR을 써야 한다."""
-    return hashlib.sha256(str(data_dir()).encode()).hexdigest()[:8]
+    """저장 폴더와 DB마다 큐를 나눈다 — 실제 DB의 작업을 시험용 DB를 보는 워커가 가져가지 않게.
+    API와 워커는 같은 MSDS_DATA_DIR과 MSDS_DATABASE_URL을 써야 한다."""
+    return hashlib.sha256(f"{data_dir()}{database_url() or ''}".encode()).hexdigest()[:8]
 
 
 def connect(timeout: Optional[float] = 1) -> Redis:
