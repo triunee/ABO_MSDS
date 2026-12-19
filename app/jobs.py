@@ -12,13 +12,13 @@ plan 7절의 5개 테이블은 그대로 두고 표 하나를 추가한 개인 �
 """
 from __future__ import annotations
 
-import sqlite3
 import threading
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterator, Optional
 
+from app.db import Connection, Error, transaction
 from app.settings import lease_seconds
 
 JOBS_SQL = """
@@ -65,24 +65,20 @@ class JobLost(RuntimeError):
     """이 작업은 이미 다른 시도로 넘어갔거나 끝났다. 결과를 저장하면 안 된다."""
 
 
-def init_jobs(conn: sqlite3.Connection) -> None:
-    conn.executescript(JOBS_SQL)
-
-
 def _time(seconds_later: float = 0) -> str:
     return (datetime.now(timezone.utc) + timedelta(seconds=seconds_later)).isoformat(timespec="milliseconds")
 
 
-def get(conn: sqlite3.Connection, job_id: str) -> Optional[dict[str, Any]]:
+def get(conn: Connection, job_id: str) -> Optional[dict[str, Any]]:
     row = conn.execute("SELECT * FROM extraction_jobs WHERE id = ?", (job_id,)).fetchone()
     return dict(row) if row else None
 
 
-def submit(conn: sqlite3.Connection, file_name: str, file_hash: str, model_name: str) -> tuple[dict[str, Any], bool]:
+def submit(conn: Connection, file_name: str, file_hash: str, model_name: str) -> tuple[dict[str, Any], bool]:
     """작업을 접수한다. → (작업, 새로 만들었는지). 같은 파일 · 같은 모델이 진행 중이면 그 작업을 돌려준다."""
     while True:
         job_id = str(uuid.uuid4())
-        with conn:
+        with transaction(conn):
             created = conn.execute(
                 "INSERT INTO extraction_jobs (id, file_name, file_hash, model_name, status, created_at) "
                 "VALUES (?, ?, ?, ?, 'queued', ?) ON CONFLICT DO NOTHING",
@@ -96,9 +92,9 @@ def submit(conn: sqlite3.Connection, file_name: str, file_hash: str, model_name:
         # 그 사이에 앞 작업이 끝났다 → 다시 접수
 
 
-def claim(conn: sqlite3.Connection, job_id: str) -> Optional[int]:
+def claim(conn: Connection, job_id: str) -> Optional[int]:
     """대기 중인 작업을 잡는다. → 시도 번호. 이미 다른 쪽이 잡았거나 끝났으면 None."""
-    with conn:
+    with transaction(conn):
         rows = conn.execute(
             "UPDATE extraction_jobs SET status = 'running', attempt = attempt + 1, started_at = ?, lease_until = ? "
             "WHERE id = ? AND status = 'queued' RETURNING attempt",
@@ -106,15 +102,15 @@ def claim(conn: sqlite3.Connection, job_id: str) -> Optional[int]:
     return rows[0]["attempt"] if rows else None
 
 
-def renew(conn: sqlite3.Connection, job_id: str, attempt: int) -> bool:
+def renew(conn: Connection, job_id: str, attempt: int) -> bool:
     """아직 처리 중이라고 알린다. 이미 넘어간 작업이면 False."""
-    with conn:
+    with transaction(conn):
         return conn.execute("UPDATE extraction_jobs SET lease_until = ? WHERE id = ? AND attempt = ? AND status = 'running'",
                             (_time(LEASE_SECONDS), job_id, attempt)).rowcount == 1
 
 
 @contextmanager
-def keep_alive(connect: Callable[[], sqlite3.Connection], job_id: str, attempt: int) -> Iterator[None]:
+def keep_alive(connect: Callable[[], Connection], job_id: str, attempt: int) -> Iterator[None]:
     """처리하는 동안 다른 스레드에서 renew를 부른다(추론이 끝날 때까지 본 스레드는 막혀 있다)."""
     stop = threading.Event()
 
@@ -127,7 +123,7 @@ def keep_alive(connect: Callable[[], sqlite3.Connection], job_id: str, attempt: 
                         return
                 finally:
                     conn.close()
-            except sqlite3.Error:
+            except Error:
                 continue  # 잠깐 잠겨 있으면 다음 차례에 다시 한다(기한까지 여러 번 남아 있다)
 
     thread = threading.Thread(target=beat, name=f"job-{job_id[:8]}", daemon=True)
@@ -139,7 +135,7 @@ def keep_alive(connect: Callable[[], sqlite3.Connection], job_id: str, attempt: 
         thread.join()
 
 
-def finish(conn: sqlite3.Connection, job_id: str, attempt: int, document_id: Optional[int] = None,
+def finish(conn: Connection, job_id: str, attempt: int, document_id: Optional[int] = None,
            error_code: Optional[str] = None, error_detail: Optional[str] = None) -> None:
     """작업을 끝낸다. error_code가 없으면 succeeded. **커밋하지 않는다** — 결과 저장과 같은 트랜잭션에서 부른다.
     내 시도가 아니면 JobLost(부른 쪽의 트랜잭션이 통째로 취소된다)."""
@@ -152,35 +148,35 @@ def finish(conn: sqlite3.Connection, job_id: str, attempt: int, document_id: Opt
         raise JobLost(f"작업 {job_id}의 {attempt}번째 시도는 더 이상 유효하지 않습니다.")
 
 
-def fail(conn: sqlite3.Connection, job_id: str, attempt: int, error_code: str, error_detail: str) -> None:
+def fail(conn: Connection, job_id: str, attempt: int, error_code: str, error_detail: str) -> None:
     """결과 없이 실패로 끝낸다."""
-    with conn:
+    with transaction(conn):
         finish(conn, job_id, attempt, error_code=error_code, error_detail=error_detail)
 
 
-def retry_or_fail(conn: sqlite3.Connection, job_id: str, attempt: int, error_code: str, error_detail: str) -> None:
+def retry_or_fail(conn: Connection, job_id: str, attempt: int, error_code: str, error_detail: str) -> None:
     """일시적일 수 있는 오류. 시도가 남았으면 대기로 돌리고(사유는 남긴다), 다 썼으면 실패로 끝낸다."""
     if attempt >= MAX_ATTEMPTS:
         return fail(conn, job_id, attempt, error_code, error_detail)
-    with conn:
+    with transaction(conn):
         if conn.execute("UPDATE extraction_jobs SET status = 'queued', lease_until = NULL, error_code = ?, error_detail = ? "
                         "WHERE id = ? AND attempt = ? AND status = 'running'",
                         (error_code, error_detail[:500], job_id, attempt)).rowcount != 1:
             raise JobLost(f"작업 {job_id}의 {attempt}번째 시도는 더 이상 유효하지 않습니다.")
 
 
-def queued_ids(conn: sqlite3.Connection) -> list[str]:
+def queued_ids(conn: Connection) -> list[str]:
     return [row["id"] for row in conn.execute("SELECT id FROM extraction_jobs WHERE status = 'queued' ORDER BY created_at, id")]
 
 
-def ahead(conn: sqlite3.Connection, job: dict[str, Any]) -> int:
+def ahead(conn: Connection, job: dict[str, Any]) -> int:
     """이 작업보다 먼저 접수돼 아직 끝나지 않은 작업 수."""
-    return conn.execute("SELECT COUNT(*) FROM extraction_jobs WHERE status IN ('queued', 'running') "
+    return conn.execute("SELECT COUNT(*) AS n FROM extraction_jobs WHERE status IN ('queued', 'running') "
                         "AND (created_at < ? OR (created_at = ? AND id < ?))",
-                        (job["created_at"], job["created_at"], job["id"])).fetchone()[0]
+                        (job["created_at"], job["created_at"], job["id"])).fetchone()["n"]
 
 
-def to_show(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+def to_show(conn: Connection) -> list[dict[str, Any]]:
     """화면에 보일 작업(최근 접수 순): 진행 중인 작업과, 하루 안에 실패했고 같은 파일 · 모델로 다시 접수하지 않은 작업."""
     return [dict(row) for row in conn.execute(
         "SELECT * FROM extraction_jobs AS j WHERE status IN ('queued', 'running') OR (status = 'failed' AND finished_at > ? "
@@ -188,10 +184,10 @@ def to_show(conn: sqlite3.Connection) -> list[dict[str, Any]]:
         "AND n.created_at > j.created_at)) ORDER BY created_at DESC, id", (_time(-24 * 3600),))]
 
 
-def recover_expired(conn: sqlite3.Connection) -> None:
+def recover_expired(conn: Connection) -> None:
     """기한이 지난 running 작업을 다시 대기로 돌린다. 시도를 다 썼으면 실패로 끝낸다."""
     now = _time()
-    with conn:
+    with transaction(conn):
         conn.execute("UPDATE extraction_jobs SET status = 'failed', error_code = ?, error_detail = ?, finished_at = ?, "
                      "lease_until = NULL WHERE status = 'running' AND lease_until < ? AND attempt >= ?",
                      (WORKER_LOST, f"처리하던 프로세스가 {MAX_ATTEMPTS}번 중단됐습니다.", now, now, MAX_ATTEMPTS))

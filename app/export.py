@@ -10,24 +10,17 @@ core.schema.extract_json으로 raw_json을 다시 파싱해서 채운다.
 from __future__ import annotations
 
 import json
-import sqlite3
 from pathlib import Path
 from typing import Any, Optional
 
 from pydantic import ValidationError
 
+from app.db import Connection, child_rows, get_document
 from core.schema import extract_json
 from src.schema import MSDSLabel
 
 
-def _rows(conn: sqlite3.Connection, table: str, document_id: int, order_by: str) -> list[sqlite3.Row]:
-    return conn.execute(
-        f"SELECT * FROM {table} WHERE document_id = ? ORDER BY {order_by}",  # noqa: S608 (table은 상수 4개뿐)
-        (document_id,),
-    ).fetchall()
-
-
-def _build_extraction(conn: sqlite3.Connection, doc: dict[str, Any]) -> Optional[dict[str, Any]]:
+def _build_extraction(conn: Connection, doc: dict[str, Any]) -> Optional[dict[str, Any]]:
     """테이블 값으로 MSDSLabel 모양 dict를 다시 조립한다. 조립 불가면 None."""
     if doc["product_name_status"] is None:
         return None  # save_extraction이 parsed=None으로 저장한 문서(스키마 실패 등)
@@ -44,15 +37,15 @@ def _build_extraction(conn: sqlite3.Connection, doc: dict[str, Any]) -> Optional
             "content": r["content"],
             "is_substitute_data": bool(r["is_substitute_data"]),
         }
-        for r in _rows(conn, "msds_ingredients", document_id, "seq")
+        for r in child_rows(conn, "msds_ingredients", document_id)
     ]
     classifications = [
         {"hazard_class": r["hazard_class"], "category": r["category"]}
-        for r in _rows(conn, "msds_classifications", document_id, "id")
+        for r in child_rows(conn, "msds_classifications", document_id)
     ]
     hazard_statements = [
         {"code": r["code"], "text": r["text"]}
-        for r in _rows(conn, "msds_hazard_statements", document_id, "id")
+        for r in child_rows(conn, "msds_hazard_statements", document_id)
     ]
 
     extraction = {
@@ -84,12 +77,11 @@ def _build_extraction(conn: sqlite3.Connection, doc: dict[str, Any]) -> Optional
     return extraction
 
 
-def export_json(conn: sqlite3.Connection, document_id: int, out_dir: str | Path = "outputs/exports") -> str:
+def export_json(conn: Connection, document_id: int, out_dir: str | Path = "outputs/exports") -> str:
     """문서 1건을 JSON 파일로 내보내고 만든 파일 경로를 반환한다."""
-    row = conn.execute("SELECT * FROM msds_documents WHERE id = ?", (document_id,)).fetchone()
-    if row is None:
+    doc = get_document(conn, document_id)
+    if doc is None:
         raise ValueError(f"document_id {document_id}가 msds_documents에 없습니다")
-    doc = dict(row)
 
     extraction = _build_extraction(conn, doc)
     review = json.loads(doc["rule_json"]) if doc["rule_json"] else None

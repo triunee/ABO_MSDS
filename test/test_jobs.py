@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 from app import job_queue, jobs, main, pipeline_run, worker  # noqa: E402
 from app.backends.fake import FakeBackend  # noqa: E402
-from app.db import hash_file, save_extraction  # noqa: E402
+from app.db import connect, hash_file, save_extraction, transaction  # noqa: E402
 
 VAL = "KR-ITW-001"
 TEXT = (ROOT / "data" / "text" / f"{VAL}.txt").read_text(encoding="utf-8")
@@ -148,7 +148,7 @@ class SaveTest(Base):
                                 for r in conn.execute(f"SELECT * FROM {table} WHERE {key} = ? ORDER BY id", (document_id,))]
             found["rule"] = json.loads(conn.execute("SELECT rule_json FROM msds_documents WHERE id = ?", (document_id,)).fetchone()[0])
             return found
-        conn = main.connect(self.dir / "other.sqlite")
+        conn = connect(self.dir / "other.sqlite")
         self.addCleanup(conn.close)
         self.assertEqual(rows(self.conn, mine), rows(conn, other))
 
@@ -208,6 +208,69 @@ class SaveTest(Base):
         broken.write_bytes(PDF[:5])  # 쓰다가 멈춘 파일
         self.assertEqual(main.store_upload(PDF, sha, "a.pdf").read_bytes(), PDF)
         self.assertEqual([p.name for p in broken.parent.iterdir()], ["a.pdf"])
+
+
+class ConnectionTest(Base):
+    """연결 · 표 만들기 · 확정값 저장(app/db.py)."""
+
+    def test_tables_are_made_once_and_again_if_the_file_is_gone(self):
+        with mock.patch("app.db.init_db") as made:
+            main.db().close()
+        made.assert_not_called()  # setUp에서 이미 만들었다
+        self.conn.close()
+        main.DB_PATH.unlink()
+        self.conn = main.db()
+        self.assertEqual(self.counts(), [0, 0, 0, 0])
+        self.assertEqual(jobs.queued_ids(self.conn), [])
+
+    def test_first_connections_at_the_same_time(self):
+        for i in range(5):
+            barrier = threading.Barrier(8)
+
+            def run(_):
+                barrier.wait()
+                conn = main.db()
+                try:
+                    return jobs.queued_ids(conn)
+                finally:
+                    conn.close()
+            with mock.patch.object(main, "DB_PATH", self.dir / f"new{i}.sqlite"), ThreadPoolExecutor(8) as pool:
+                self.assertEqual(list(pool.map(run, range(8))), [[]] * 8)
+
+    def test_single_statement_is_saved_at_once_and_transaction_is_all_or_nothing(self):
+        other = main.db()
+        self.addCleanup(other.close)
+        insert = "INSERT INTO msds_documents (file_name, file_hash, model_name, raw_json, extracted_at) VALUES (?, 'h', ?, '', '')"
+        count = lambda: other.execute("SELECT COUNT(*) AS n FROM msds_documents").fetchone()["n"]  # noqa: E731
+        self.conn.execute(insert, ("a", "m1"))
+        self.assertEqual(count(), 1)
+        with self.assertRaises(RuntimeError), transaction(self.conn):
+            self.conn.execute(insert, ("b", "m2"))
+            raise RuntimeError
+        self.assertEqual(count(), 1)
+        with transaction(self.conn):  # 실패한 뒤에도 같은 연결을 쓸 수 있다
+            self.conn.execute(insert, ("b", "m2"))
+            self.assertEqual(count(), 1)
+        self.assertEqual(count(), 2)
+
+    def test_confirm_saves_every_field_or_none(self):
+        document_id = self.process(*self.start())["document_id"]
+        client = TestClient(main.app, raise_server_exceptions=False)
+        body = {"document_id": document_id, "confirmed_fields": ["product_name", "signal_word"],
+                "reviews": {"product_name": {"confirmed_value": "a"}, "signal_word": {"confirmed_value": "경고"}}}
+        saved = lambda: self.conn.execute("SELECT COUNT(*) AS n FROM msds_reviews").fetchone()["n"]  # noqa: E731
+        real, calls = main.insert_confirmation, []
+
+        def fail_second(*args, **kwargs):
+            calls.append(args)
+            if len(calls) == 2:
+                raise OSError("디스크 가득 참")
+            return real(*args, **kwargs)
+        with mock.patch.object(main, "insert_confirmation", fail_second):
+            self.assertEqual(client.post("/confirm", json=body).status_code, 500)
+        self.assertEqual((len(calls), saved()), (2, 0))
+        self.assertEqual(client.post("/confirm", json=body).json()["saved_rows"], 2)
+        self.assertEqual(saved(), 2)
 
 
 class KillTest(Base):

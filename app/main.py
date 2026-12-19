@@ -50,7 +50,9 @@ from fastapi.responses import FileResponse  # noqa: E402
 
 from app import job_queue, jobs  # noqa: E402
 from app.backends import MODELS  # noqa: E402
-from app.db import connect, hash_file, init_db, insert_extraction, save_confirmation, transaction  # noqa: E402
+from app.db import (  # noqa: E402
+    DATA_TABLES, all_documents, child_rows, columns, count_rows, get_document, hash_file, insert_confirmation,
+    insert_extraction, open_db, page_rows, transaction)
 from app.pipeline_run import _log_failure, get_text  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
 from app.rules.mixture import mixture_check  # noqa: E402
@@ -74,10 +76,7 @@ app = FastAPI(title="MSDS 1~3항 추출 · 검토 API")
 
 # ---------------------------------------------------------------- 저장소
 def db():
-    conn = connect(DB_PATH)
-    init_db(conn)
-    jobs.init_jobs(conn)
-    return conn
+    return open_db(DB_PATH, jobs.JOBS_SQL)
 
 
 TEAM = ("어채은", "양세윤", "강덕우", "김건하")  # 문서 담당자로 고를 수 있는 사람(plan 11절 역할표)
@@ -175,7 +174,7 @@ def _fmt(iso: Optional[str]) -> Optional[str]:
 
 def latest_reviews(conn, document_id: int) -> tuple[dict, list, Optional[str]]:
     """마지막 저장분(같은 confirmed_at) → (reviews, confirmed_fields, 저장 시각)."""
-    rows = conn.execute("SELECT * FROM msds_reviews WHERE document_id = ? ORDER BY id", (document_id,)).fetchall()
+    rows = child_rows(conn, "msds_reviews", document_id)
     if not rows:
         return {}, [], None
     last = max(r["confirmed_at"] for r in rows)
@@ -225,7 +224,7 @@ def to_document(conn, row) -> tuple[Optional[dict], Optional[str]]:
 
 def list_all(conn) -> tuple[list[dict], list[dict]]:
     docs, skipped = [], []
-    for row in conn.execute("SELECT * FROM msds_documents ORDER BY id DESC").fetchall():
+    for row in all_documents(conn):
         doc, reason = to_document(conn, row)
         if doc:
             docs.append(doc)
@@ -246,10 +245,6 @@ def documents():
     return {"documents": docs, "skipped": skipped}
 
 
-DATA_TABLES = ("msds_documents", "msds_ingredients", "msds_classifications",
-               "msds_hazard_statements", "msds_reviews")
-
-
 @app.get("/data")
 def database_rows(table: str = "msds_documents", limit: int = Query(25, ge=1, le=100),
                   offset: int = Query(0, ge=0)):
@@ -257,26 +252,14 @@ def database_rows(table: str = "msds_documents", limit: int = Query(25, ge=1, le
     if table not in DATA_TABLES:
         raise HTTPException(422, f"조회할 수 있는 테이블: {', '.join(DATA_TABLES)}")
     blocked = sorted(sealed_hashes())
-    where = f" WHERE d.file_hash NOT IN ({','.join('?' for _ in blocked)})" if blocked else ""
-    tables = []
     conn = db()
     try:
-        for name in DATA_TABLES:
-            joined = ("msds_documents AS d" if name == "msds_documents"
-                      else f"{name} AS t JOIN msds_documents AS d ON t.document_id = d.id")
-            count = conn.execute(f"SELECT COUNT(*) FROM {joined}{where}", blocked).fetchone()[0]
-            tables.append({"name": name, "count": count})
-        columns = [{"name": row["name"], "type": row["type"]}
-                   for row in conn.execute(f"PRAGMA table_info({table})")]
-        joined = ("msds_documents AS d" if table == "msds_documents"
-                  else f"{table} AS t JOIN msds_documents AS d ON t.document_id = d.id")
-        alias = "d" if table == "msds_documents" else "t"
-        rows = [dict(row) for row in conn.execute(
-            f"SELECT {alias}.* FROM {joined}{where} ORDER BY {alias}.id DESC LIMIT ? OFFSET ?",
-            [*blocked, limit, offset])]
+        tables = [{"name": name, "count": count_rows(conn, name, blocked)} for name in DATA_TABLES]
+        rows = page_rows(conn, table, blocked, limit, offset)
+        cols = columns(conn, table)
     finally:
         conn.close()
-    return {"table": table, "tables": tables, "columns": columns, "rows": rows,
+    return {"table": table, "tables": tables, "columns": cols, "rows": rows,
             "total": next(item["count"] for item in tables if item["name"] == table),
             "limit": limit, "offset": offset}
 
@@ -340,8 +323,7 @@ def get_job(job_id: str):
             raise HTTPException(404, f"작업이 없습니다: {job_id}")
         doc = None
         if job["status"] == "succeeded":
-            row = conn.execute("SELECT * FROM msds_documents WHERE id = ?", (job["document_id"],)).fetchone()
-            doc, _ = to_document(conn, row)
+            doc, _ = to_document(conn, get_document(conn, job["document_id"]))
         return {"job": job_view(conn, job), "document": doc}
     finally:
         conn.close()
@@ -359,14 +341,14 @@ def confirm(body: dict = Body(...)):
         raise HTTPException(422, "확정한 필드가 없습니다.")
     conn = db()
     try:
-        row = conn.execute("SELECT raw_json FROM msds_documents WHERE id = ?", (document_id,)).fetchone()
+        row = get_document(conn, document_id)
         if row is None:
             raise HTTPException(404, f"문서가 없습니다: {document_id}")
         extracted, _ = extract_json(row["raw_json"])
         extracted = extracted or {}
         rules = read_meta(document_id).get("rule_results") or {}
         at = datetime.now(timezone.utc).isoformat()
-        n = 0
+        rows = []
         for key in keys:
             review, rule = reviews[key], rules.get(key) or {}
             status, reason = rule.get("review_status"), rule.get("reason_code")
@@ -377,12 +359,13 @@ def confirm(body: dict = Body(...)):
                 items.append((f"{key}.evidence", None, review["evidence"]))
             if "resolved" in review:
                 items.append((f"{key}.resolved", None, bool(review["resolved"])))
-            for path, before, after in items:
-                save_confirmation(conn, document_id, path, before, after, status, reason, confirmed_at=at)
-                n += 1
+            rows += [(path, before, after, status, reason) for path, before, after in items]
+        with transaction(conn):  # 한 번에 확정한 필드는 전부 저장되거나 전부 저장되지 않는다
+            for row in rows:
+                insert_confirmation(conn, document_id, *row, confirmed_at=at)
     finally:
         conn.close()
-    return {"document_id": document_id, "saved_rows": n, "confirmed_fields": keys, "confirmed_at": at}
+    return {"document_id": document_id, "saved_rows": len(rows), "confirmed_fields": keys, "confirmed_at": at}
 
 
 @app.post("/owner")
@@ -396,7 +379,7 @@ def set_owner(body: dict = Body(...)):
         raise HTTPException(422, f"담당자는 {' · '.join(TEAM)} 또는 {NO_OWNER}만 지정할 수 있습니다.")
     conn = db()
     try:
-        if conn.execute("SELECT 1 FROM msds_documents WHERE id = ?", (document_id,)).fetchone() is None:
+        if get_document(conn, document_id) is None:
             raise HTTPException(404, f"문서가 없습니다: {document_id}")
     finally:
         conn.close()
@@ -438,7 +421,7 @@ def ask_msds(body: dict = Body(...)):
 def pdf_file(document_id: int):
     conn = db()
     try:
-        row = conn.execute("SELECT file_name, file_hash FROM msds_documents WHERE id = ?", (document_id,)).fetchone()
+        row = get_document(conn, document_id)
     finally:
         conn.close()
     path = UPLOADS / row["file_hash"][:16] / row["file_name"] if row else None
