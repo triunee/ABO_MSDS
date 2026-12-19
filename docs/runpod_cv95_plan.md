@@ -95,6 +95,7 @@ nohup bash scripts/runpod/cv95_all.sh > "$WS/cv95_all.out" 2>&1 &
 ### 3-3. 모니터링 · 재개 옵션
 - 로그 확인: `tail -f "$WS/cv95_all.out"` / `nvidia-smi`
 - 중간에 끊겼을 때: **같은 명령을 다시 실행**하면 완료된 fold의 학습·병합·추론은 건너뛰고 이어서 진행한다.
+- vLLM 포트는 기본 `18001`(`VLLM_PORT`)이다. RunPod 템플릿의 nginx가 `8001`을 쓰고 있어 `/health`는 200, 추론 POST는 405가 된다. `/workspace`(FUSE)에서 모델을 올리는 데 4분 넘게 걸리므로 준비 대기는 기본 900초(`VLLM_WAIT_S`)다.
 - 이미 `bench.sh`를 끝냈다면 `SKIP_BENCH=1 nohup bash scripts/runpod/cv95_all.sh > "$WS/cv95_all.out" 2>&1 &`로 건너뛸 수 있다.
 
 ---
@@ -140,11 +141,11 @@ COMPOSE_FILE=compose.yaml:compose.vllm.yaml \
 
 ### 방식 B: 상시 비용 없이 시연할 때 (로컬 Mac + RunPod vLLM SSH 터널)
 ```bash
-# 1) RunPod에서 vllm serve 실행 (포트 8001)
-vllm serve /workspace/case_a_merged/full --served-model-name r4_bf16 --dtype bfloat16 --max-model-len 8192 --port 8001
+# 1) RunPod에서 vllm serve 실행 (포트 18001 — RunPod 템플릿 nginx가 8001을 점유함)
+vllm serve /workspace/case_a_merged/full --served-model-name r4_bf16 --dtype bfloat16 --max-model-len 8192 --port 18001
 
 # 2) Mac 터미널 1: SSH 포트 포워딩
-ssh -N -L 8001:127.0.0.1:8001 <runpod-ssh>
+ssh -N -L 8001:127.0.0.1:18001 <runpod-ssh>
 
 # 3) Mac 터미널 2: 로컬 Redis · API · 워커가 원격 vLLM을 호출
 MSDS_BACKEND=vllm \

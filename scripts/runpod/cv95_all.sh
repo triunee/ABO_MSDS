@@ -20,7 +20,8 @@ RUNS_ROOT=${RUNS_ROOT:-$WS/case_a_runs}
 MERGED_ROOT=${MERGED_ROOT:-$WS/case_a_merged}
 OUT_ROOT=${OUT_ROOT:-$WS/case_a_outputs}
 REPORT_ROOT=${REPORT_ROOT:-$WS/cv95_report_$(date +%m%d_%H%M)}
-VLLM_PORT=${VLLM_PORT:-8001}
+VLLM_PORT=${VLLM_PORT:-18001}   # RunPod 템플릿 nginx가 8001을 점유한다(health는 200, POST는 405)
+VLLM_WAIT_S=${VLLM_WAIT_S:-900}   # /workspace(FUSE)에서 가중치 로드 · 컴파일에 4분 넘게 걸림
 VLLM_URL="http://127.0.0.1:$VLLM_PORT/v1"
 BASE_MODEL=$(python3 -c 'import yaml; print(yaml.safe_load(open("pipeline/configs/r1.yaml"))["model"])')
 BASE_REV=$(python3 -c 'import yaml; print(yaml.safe_load(open("pipeline/configs/r1.yaml"))["model_revision"])')
@@ -36,12 +37,12 @@ stop_vllm() {
 trap stop_vllm EXIT
 
 wait_vllm() {
-  for _ in $(seq 120); do
-    curl -fsS "http://127.0.0.1:$VLLM_PORT/health" >/dev/null 2>&1 && return 0
+  for _ in $(seq $((VLLM_WAIT_S / 2))); do
+    curl -fsS "http://127.0.0.1:$VLLM_PORT/v1/models" >/dev/null 2>&1 && return 0
     kill -0 "$vllm_pid" 2>/dev/null || { echo "[오류] vLLM 프로세스 종료됨"; exit 1; }
     sleep 2
   done
-  echo "[오류] vLLM 준비 시간 초과"; exit 1
+  echo "[오류] vLLM 준비 시간 초과(${VLLM_WAIT_S}초)"; exit 1
 }
 
 log "1/7 준비물 · GPU 확인"
