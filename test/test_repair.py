@@ -96,5 +96,37 @@ class RepairV1Test(unittest.TestCase):
                 self.assertEqual(out, gold, f"{v} {f.stem} {used}")
 
 
+class RepairV2Test(unittest.TestCase):
+    def test_v1_unchanged_and_v2_keeps_bare_group_header_nonempty(self):
+        pred = label(ghs_classification=[
+            {"hazard_class": "건강 유해성", "category": "구분 2"},
+            {"hazard_class": "건강 유해성 피부 과민성", "category": "구분 1"},
+        ])
+        out_v1, _ = repair_output(pred, version="v1")
+        self.assertEqual(out_v1["ghs_classification"][0]["hazard_class"], "")  # v1 불변 확인
+        out_v2, used = repair_output(pred, version="v2")
+        self.assertEqual(out_v2["ghs_classification"][0]["hazard_class"], "건강 유해성")
+        self.assertEqual(out_v2["ghs_classification"][1]["hazard_class"], "피부 과민성")
+        self.assertEqual(used, ["R4"])
+
+    def test_v2_r6_splits_cas_and_ke_only_when_grounded(self):
+        src = "성분표\n이소프로판올 67-63-0 / KE-29363 10~20\n기타물질 KE-35144 5\n"
+        pred = label(ingredients=[
+            {"chemical_name": "이소프로판올", "cas_number": "67-63-0 / KE-29363", "ke_number": None, "content": "10~20", "is_substitute_data": False},
+            {"chemical_name": "기타물질", "cas_number": "KE-35144", "ke_number": None, "content": "5", "is_substitute_data": False},
+            {"chemical_name": "무근거", "cas_number": "100-00-1 / KE-99999", "ke_number": None, "content": "1", "is_substitute_data": False},
+        ])
+        out, used = repair_output(pred, src, version="v2")
+        self.assertEqual((out["ingredients"][0]["cas_number"], out["ingredients"][0]["ke_number"]), ("67-63-0", "KE-29363"))
+        self.assertEqual((out["ingredients"][1]["cas_number"], out["ingredients"][1]["ke_number"]), (None, "KE-35144"))
+        # 원문에 없는 KE-99999는 ke_number에 채우지 않고 CAS만 분리
+        self.assertEqual((out["ingredients"][2]["cas_number"], out["ingredients"][2]["ke_number"]), ("100-00-1", None))
+        self.assertEqual(used, ["R6", "R6", "R6"])
+        # 멱등성 확인
+        again, used2 = repair_output(out, src, version="v2")
+        self.assertEqual(again, out)
+        self.assertEqual(used2, [])
+
+
 if __name__ == "__main__":
     unittest.main()
