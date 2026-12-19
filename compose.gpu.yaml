@@ -1,0 +1,32 @@
+# 실제 모델로 켤 때 compose.yaml에 더한다(NVIDIA GPU, amd64). .env에 적어 두면 매번 -f를 쓰지 않아도 된다:
+#   COMPOSE_FILE=compose.yaml:compose.gpu.yaml
+# 프로젝트 이름이 달라 DB · 파일 · Redis가 가짜 모델 쪽과 따로 생긴다.
+name: msds
+
+services:
+  api:
+    environment: &real
+      MSDS_BACKEND: transformers
+      MSDS_DATABASE_URL: postgresql://msds@postgres:5432/msds
+
+  worker:
+    image: msds-worker-gpu
+    build: {context: ., target: worker-gpu}
+    gpus: all
+    environment: *real
+    volumes:
+      - models:/models  # 기반 모델. 처음 켤 때 내려받는다
+      - type: bind
+        source: ./runs/0928_r1/adapter
+        target: /app/runs/0928_r1/adapter
+        read_only: true
+        bind: {create_host_path: false}  # 폴더가 없으면 빈 폴더를 만들지 않고 시작을 멈춘다
+
+  postgres:
+    environment:
+      POSTGRES_DB: msds
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "msds", "-d", "msds"]
+
+volumes:
+  models:

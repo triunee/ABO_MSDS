@@ -55,6 +55,14 @@ class RagApiTest(unittest.TestCase):
         self.assertEqual(caught.exception.status_code, 503)
         self.assertEqual(caught.exception.detail, "인덱스 없음")
 
+    @patch.dict(sys.modules, {"app.rag.graph": None})  # import하면 ImportError
+    @patch("app.rag.service._service", None, create=True)
+    def test_missing_packages_are_503(self):
+        with self.assertRaises(HTTPException) as caught:
+            ask_msds({"question": "보호구는?"})
+        self.assertEqual(caught.exception.status_code, 503)
+        self.assertIn("requirements-rag.txt", caught.exception.detail)
+
     @unittest.skipUnless(all(map(importlib.util.find_spec, ("langchain_core", "langgraph"))),
                          "RAG 패키지 없음(requirements-rag.txt)")
     @patch("app.rag.graph.run")

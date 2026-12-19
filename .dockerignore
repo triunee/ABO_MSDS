@@ -1,0 +1,46 @@
+# 허용 목록 — 전부 막고 실행에 필요한 것만 연다. 저장소에 새로 생긴 파일이 저절로 이미지에 들어가지 않는다.
+# 원본 PDF · 가중치 · .env · test 자료는 열지 않는다(test/compose_check.py가 이미지를 검사한다).
+**
+
+# 서버 코드
+!app/**
+!core/**
+!src/schema.py
+!pipeline/extract_text.py
+!pipeline/configs/r1.yaml
+!requirements.txt
+!requirements-cpu.txt
+
+# 추론과 화면이 읽는 자료(train · val)
+!eval/infer.py
+!eval/seal.py
+!eval/experiment.json
+!eval/fewshot.json
+!eval/hazard_class_alias.csv
+!data/splits.csv
+!data/sources.csv
+!data/text/*.txt
+!data/labels/KR-*.json
+!outputs/base_zs/val/**
+!outputs/base_fs/val/**
+!outputs/qlora_r*/val/**
+!outputs/prompt_*/*/val/_run.jsonl
+!runs/*/config.json
+!report/scores.csv
+!report/scores_prompt_*.csv
+# 봉인 문서를 막는 검사가 읽는 해시 목록. 없으면 서버가 시작하지 않는다
+!report/test_manifest.csv
+
+# 화면
+!web/package.json
+!web/package-lock.json
+!web/vite.config.js
+!web/*.html
+!web/favicon.svg
+!web/public/**
+!web/src/**
+!docker/nginx.conf
+
+**/__pycache__
+**/*.pyc
+**/.DS_Store

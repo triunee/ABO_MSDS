@@ -12,7 +12,10 @@ class RagUnavailable(RuntimeError):
 
 class RagService:
     def __init__(self):
-        from app.rag.graph import build_graph, list_products
+        try:
+            from app.rag.graph import build_graph, list_products
+        except ImportError as issue:
+            raise RagUnavailable(f"질의에 필요한 패키지가 없습니다(requirements-rag.txt): {issue}") from issue
 
         if not settings.INDEX_DIR.is_dir():
             raise RagUnavailable(

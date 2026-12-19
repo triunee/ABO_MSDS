@@ -77,6 +77,16 @@ jobs:
             exit 1
           fi
 
+  compose:
+    name: Compose로 켜서 확인(가짜 모델)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: python3 test/compose_check.py
+
   web:
     name: 화면 시험 · 빌드
     runs-on: ubuntu-24.04
