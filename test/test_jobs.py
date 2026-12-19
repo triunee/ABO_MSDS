@@ -318,6 +318,19 @@ class TextAndOutageTest(Base):
         self.assertEqual((saved["error_code"], main.get_document(self.conn, saved["document_id"])["raw_json"]),
                          (jobs.INVALID_OUTPUT, "깨진 출력\ufffd"))
 
+    def test_missing_sealed_list_stops_the_server(self):
+        files = {"file": ("a.pdf", PDF)}
+        client = TestClient(main.app, raise_server_exceptions=False)
+        empty = self.dir / "empty.csv"
+        empty.write_text("sha256\n", encoding="utf-8")
+        for manifest in (self.dir / "missing.csv", empty):
+            with mock.patch.object(main, "TEST_MANIFEST", manifest):
+                with self.assertRaisesRegex(RuntimeError, "봉인 해시"), mock.patch("uvicorn.run") as started:
+                    main.main(["serve"])
+                started.assert_not_called()
+                self.assertEqual(client.post("/extract", files=files).status_code, 500)
+        self.assertEqual(jobs.queued_ids(self.conn), [])
+
     def test_db_outage_answers_503_and_keeps_the_job(self):
         job = self.submit()
         client = TestClient(main.app, raise_server_exceptions=False)

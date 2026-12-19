@@ -83,6 +83,39 @@ python3 -m app.main serve
 - 업로드한 PDF와 근거 파일은 어느 DB를 쓰든 저장 폴더(`MSDS_DATA_DIR`)에 있습니다. 근거 파일 이름이 문서 번호이므로 DB를 바꾸거나 비울 때는 저장 폴더도 새로 지정합니다.
 - 가짜 모델은 PostgreSQL의 DB 이름이 `fake`로 끝날 때만(예: `msds_fake`) 시작합니다.
 
+### Docker로 한 번에 켜기
+
+화면 · API · 워커 · Redis · PostgreSQL을 함께 켭니다. 먼저 `.env.example`을 `.env`로 복사하고 `POSTGRES_PASSWORD`를 정합니다.
+
+```bash
+docker compose up -d --build --wait
+```
+
+`http://localhost:8080/workspace.html?mode=api`로 엽니다. 이 컴퓨터에서만 접속할 수 있습니다. 로그인이 없으므로 다른 컴퓨터에 열지 마세요.
+
+- **기본은 가짜 모델입니다.** 추출 결과는 시험용이며 성능이 아닙니다.
+- **실제 모델(NVIDIA GPU, amd64):** `runs/0928_r1/adapter`에 어댑터를 두고 `.env`에 `COMPOSE_FILE=compose.yaml:compose.gpu.yaml`을 적은 뒤 같은 명령을 씁니다. 기반 모델은 처음 켤 때 내려받습니다. 데이터는 가짜 모델 쪽과 따로 저장됩니다. **GPU 컨테이너는 아직 실제로 켜 보지 않았습니다.**
+- 워커가 죽으면 자동으로 다시 켜집니다. 모델을 올리지 못하면 켜지고 꺼지기를 되풀이하므로 `docker compose logs worker`로 원인을 봅니다. 대기 중인 작업은 남아 있습니다.
+- `docker compose stop`과 `down`은 하던 작업이 끝날 때까지 최대 6분 30초 기다립니다. `MSDS_JOB_TIMEOUT`을 늘리면 `compose.yaml`의 `stop_grace_period`도 늘립니다.
+- **`docker compose down -v`는 DB와 업로드한 파일을 모두 지웁니다.** `-v`가 없으면 남습니다.
+- 질의응답(`/ask`)과 val 재생 결과의 원본 PDF 보기는 컨테이너에 없습니다.
+
+백업은 켜진 상태에서 하고, 복원은 비어 있는 서버에만 됩니다. DB와 파일을 함께 다룹니다.
+
+```bash
+scripts/compose_backup.sh save data/db/backup/2026-12-19
+```
+
+```bash
+scripts/compose_backup.sh restore data/db/backup/2026-12-19
+```
+
+구성을 고치면 아래로 확인합니다. 따로 켰다가 지우므로 쓰고 있는 데이터는 건드리지 않습니다(CI도 같은 것을 돌립니다).
+
+```bash
+python3 test/compose_check.py
+```
+
 ## 실제 API 연결 계약
 
 `http://localhost:8000/workspace.html?mode=api#documents`로 API 모드를 선택합니다. `app/main.py`가 문서 조회·PDF 추출·확정 저장 API와 빌드된 프런트엔드를 제공합니다. Vite 개발 서버에서는 `web/vite.config.js`가 API 요청을 로컬 FastAPI 서버로 전달합니다. 서버가 없거나 요청이 실패하면 오류를 표시하며 예시 데이터로 대체하지 않습니다.

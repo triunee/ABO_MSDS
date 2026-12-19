@@ -1,0 +1,84 @@
+# 추출 서버 전체(화면 · API · 워커 · Redis · PostgreSQL). 기본은 가짜 모델이다 — 실제 모델은 compose.gpu.yaml.
+# 쓰는 법: web/README.md "Docker로 한 번에 켜기". 이 컴퓨터에서만 접속할 수 있다(로그인이 없다).
+name: msds-fake
+
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+x-app: &app
+  <<: *common
+  image: msds-app
+  build: {context: ., target: app}
+  init: true  # 모델을 올리는 중에도 종료 신호가 듣게
+  volumes: ["files:/data"]
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+x-env: &env
+  TZ: Asia/Seoul
+  MSDS_BACKEND: fake
+  MSDS_DATA_DIR: /data
+  MSDS_DATABASE_URL: postgresql://msds@postgres:5432/msds_fake
+  PGPASSWORD: ${POSTGRES_PASSWORD:?.env에 POSTGRES_PASSWORD를 적어 주세요}
+  MSDS_REDIS_URL: redis://redis:6379/0
+  MSDS_LEASE_SECONDS: ${MSDS_LEASE_SECONDS:-60}
+  MSDS_JOB_TIMEOUT: ${MSDS_JOB_TIMEOUT:-300}
+
+services:
+  web:
+    <<: *common
+    image: msds-web
+    build: {context: ., target: web}
+    ports: ["127.0.0.1:${MSDS_PORT:-8080}:8080"]
+    depends_on:
+      api: {condition: service_healthy}
+
+  api:
+    <<: *app
+    environment: *env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/jobs', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *env
+      MSDS_FAKE_SECONDS: ${MSDS_FAKE_SECONDS:-3}
+    stop_grace_period: 6m30s  # 하던 작업을 마치고 끝난다. MSDS_JOB_TIMEOUT(300초) + 60초보다 길어야 한다
+
+  redis:  # 작업 번호만 전달한다. 원본은 DB에 있어서 저장하지 않는다
+    <<: *common
+    image: redis:8.2.13-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    tmpfs: /data
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, start_period: 10s, start_interval: 1s}
+
+  postgres:
+    <<: *common
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_USER: msds
+      POSTGRES_DB: msds_fake
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env에 POSTGRES_PASSWORD를 적어 주세요}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C
+    volumes: ["postgres:/var/lib/postgresql"]
+    healthcheck:  # 주소를 적어야 첫 실행 중의 임시 서버를 준비 완료로 착각하지 않는다
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "msds", "-d", "msds_fake"]
+      interval: 5s
+      timeout: 3s
+      start_period: 60s
+      start_interval: 1s
+
+volumes:
+  files:     # 업로드한 PDF와 근거(meta). 문서 번호로 DB와 이어지므로 postgres 볼륨과 함께 백업 · 삭제한다
+  postgres:

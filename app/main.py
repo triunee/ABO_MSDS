@@ -131,8 +131,12 @@ def read_meta(document_id: int) -> dict:
 
 
 def sealed_hashes() -> set[str]:
-    """봉인된 test 파일 해시(report/test_manifest.csv 안의 sha256 전부). 파일이 없으면 빈 집합."""
-    return set(_SHA.findall(TEST_MANIFEST.read_text(encoding="utf-8"))) if TEST_MANIFEST.exists() else set()
+    """봉인된 test 파일 해시(report/test_manifest.csv 안의 sha256 전부).
+    읽지 못하면 막을 문서를 알 수 없으므로 빈 집합으로 넘어가지 않고 멈춘다."""
+    found = set(_SHA.findall(TEST_MANIFEST.read_text(encoding="utf-8"))) if TEST_MANIFEST.is_file() else set()
+    if not found:
+        raise RuntimeError(f"봉인 해시 목록을 읽지 못했습니다: {TEST_MANIFEST}. 봉인 문서를 막을 수 없어 멈춥니다.")
+    return found
 
 
 def read_output(raw: str) -> tuple[Any, Any]:
@@ -505,6 +509,7 @@ def main(argv=None):
     else:
         import uvicorn
 
+        sealed_hashes()  # 목록이 없으면 첫 업로드까지 기다리지 않고 여기서 멈춘다
         print(f"저장 폴더: {DB_DIR} · DB: {database_url() or 'SQLite'} · 추출은 워커가 합니다(다른 터미널에서 python3 -m app.worker)", flush=True)
         uvicorn.run(app, host=args.host, port=args.port)
 
