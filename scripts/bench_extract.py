@@ -122,7 +122,8 @@ class Server:
     def _spawn(self, name: str, *args: str) -> subprocess.Popen:
         with open(self.out / f"{name}.log", "ab") as log:
             return subprocess.Popen([sys.executable, "-m", *args], cwd=self.repo, stdout=log, stderr=log,
-                                    env={**os.environ, "MSDS_DATA_DIR": str(self.data), "PYTHONUNBUFFERED": "1"})
+                                    env={**os.environ, "MSDS_DATABASE_URL": "",  # 이전 커밋과 같은 조건(SQLite)으로 잰다
+                                         "MSDS_DATA_DIR": str(self.data), "PYTHONUNBUFFERED": "1"})
 
     def start_api(self) -> None:
         with socket.socket() as s:  # 다른 서버가 쓰는 포트면 그 서버를 재게 되므로 먼저 확인한다

@@ -6,6 +6,7 @@ uvicorn==0.53.0
 python-multipart==0.0.32   # FastAPI 파일 업로드(POST /extract)
 rq==3.1.0                  # 추출 작업 큐(app/job_queue.py · app/worker.py)
 redis==8.2.1
+psycopg[binary]==3.3.10    # PostgreSQL을 쓸 때만 필요하다(app/db.py). 기본은 SQLite
 PyYAML==6.0.3
 numpy==2.5.3
 httpx==0.29.0              # 시험용: fastapi.testclient가 쓴다

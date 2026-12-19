@@ -25,6 +25,7 @@ import httpx  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import job_queue, jobs, main  # noqa: E402
+from dbcase import use_test_db  # noqa: E402
 
 REDIS = os.getenv("MSDS_TEST_REDIS_URL")
 DEAD_REDIS = "redis://127.0.0.1:1/0"
@@ -77,6 +78,7 @@ class WorkerTest(unittest.TestCase):
                                           get_text=lambda *_: (TEXT.read_text(encoding="utf-8"), None))):
             patch.start()
             self.addCleanup(patch.stop)
+        use_test_db(self, main.DB_PATH)
         self.redis = job_queue.connect()
         self.addCleanup(self.redis.close)
         self.addCleanup(lambda: job_queue.queue(self.redis).delete(delete_jobs=True))
@@ -131,7 +133,7 @@ class WorkerTest(unittest.TestCase):
         return self.job(job_id)
 
     def documents(self):
-        return self.conn.execute("SELECT COUNT(*) FROM msds_documents").fetchone()[0]
+        return self.conn.execute("SELECT COUNT(*) AS n FROM msds_documents").fetchone()["n"]
 
     def test_jobs_wait_for_worker_and_run_in_order(self):
         first = self.post(0)

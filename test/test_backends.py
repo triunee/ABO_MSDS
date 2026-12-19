@@ -13,11 +13,12 @@ from fastapi.testclient import TestClient
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app import backends, job_queue, main, worker  # noqa: E402
+from app import backends, job_queue, main, settings, worker  # noqa: E402
 from app.backends.fake import PLACEHOLDER, FakeBackend  # noqa: E402
 from app.backends.transformers_backend import TransformersBackend  # noqa: E402
 from app.db import connect  # noqa: E402
 from core.schema import check_schema  # noqa: E402
+from dbcase import use_test_db  # noqa: E402
 
 VAL = "KR-ITW-001"
 KEYS = {"raw", "model_name", "seconds", "input_tokens", "output_tokens", "hit_max_new_tokens", "prompt_version", "base",
@@ -47,6 +48,25 @@ class SelectTest(unittest.TestCase):
         for env in ({}, {"MSDS_DATA_DIR": "data/db"}, {"MSDS_DATA_DIR": "data/db/../db/"}, {"MSDS_DATA_DIR": str(ROOT / "data/db")}):
             with self.subTest(env), self.assertRaisesRegex(RuntimeError, "MSDS_DATA_DIR"):
                 self.get(MSDS_BACKEND="fake", **env)
+
+        url = "postgresql://postgres@127.0.0.1:5432/"
+        with self.assertRaisesRegex(RuntimeError, "msds_fake"):
+            self.get(MSDS_BACKEND="fake", MSDS_DATA_DIR="data/db/fake", MSDS_DATABASE_URL=url + "msds")
+        self.get(MSDS_BACKEND="fake", MSDS_DATA_DIR="data/db/fake", MSDS_DATABASE_URL=url + "msds_fake?connect_timeout=1")
+
+    def test_database_address(self):
+        good = "postgresql://postgres@db:5432/msds"
+        scopes = set()
+        for url in ("", good, good + "_fake"):
+            with mock.patch.dict(os.environ, {"MSDS_DATABASE_URL": url}):
+                self.assertEqual(settings.database_url(), url or None)
+                scopes.add(job_queue._scope())
+        self.assertEqual(len(scopes), 3)  # DB가 다르면 큐도 다르다
+        for url in ("postgresql://u:secret@db/msds", "postgresql://u@db/msds?password=secret", "postgresql://u@db", "mysql://u@db/msds",
+                    "/data/msds.sqlite"):
+            with mock.patch.dict(os.environ, {"MSDS_DATABASE_URL": url}), self.assertRaises(RuntimeError) as caught:
+                settings.database_url()
+            self.assertNotIn("secret", str(caught.exception))  # 비밀번호를 로그에 남기지 않는다
 
     def test_bad_settings_are_rejected(self):
         for env in ({"MSDS_BACKEND": "vllm"}, {"MSDS_FAKE_SECONDS": "x"}, {"MSDS_FAKE_SECONDS": "-1"}, {"MSDS_FAKE_SECONDS": "nan"},
@@ -100,6 +120,7 @@ class ExtractTest(unittest.TestCase):
                                     _pdf_pages=lambda _: None, get_text=lambda *_: (text_of(VAL), None))
         patch.start()
         self.addCleanup(patch.stop)
+        target = use_test_db(self, main.DB_PATH)
         client = TestClient(main.app)
         with mock.patch.multiple(job_queue, try_send=lambda _: True, worker_state=lambda: "ready"):
             response = client.post("/extract", files={"file": ("a.pdf", io.BytesIO(b"%PDF-1.4"))}, data={"model": model})
@@ -108,9 +129,9 @@ class ExtractTest(unittest.TestCase):
             job_id = response.json()["job"]["id"]
             with mock.patch.object(worker, "get_backend", lambda: backend):
                 worker.run(job_id)
-        conn = connect(d / "msds.sqlite")
+        conn = connect(target)
         self.addCleanup(conn.close)
-        return client.get(f"/jobs/{job_id}").json(), [r[0] for r in conn.execute("SELECT raw_json FROM msds_documents")]
+        return client.get(f"/jobs/{job_id}").json(), [r["raw_json"] for r in conn.execute("SELECT raw_json FROM msds_documents")]
 
     def test_saved_and_labelled(self):
         result, _ = self.extract(FakeBackend(0))
