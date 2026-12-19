@@ -1,0 +1,9 @@
+# [양세윤] 개인 확장(Case A): 24GB GPU(RTX 4090)용 순수 bf16 LoRA (all-linear)
+# - r1.yaml 위에 덮어쓴다(model · model_revision · lora_r 16 · lora_alpha 32 · lora_dropout 0.05 · max_length 4096 유지).
+# - 4bit NF4 양자화 없이 bf16 베이스에 직접 LoRA를 학습해 병합(pipeline/merge_bf16.py) 뒤 vLLM으로 손실 없이 서빙한다.
+# - r1의 과적합 완화(학습률 2e-4 → 1e-4, weight_decay 0.01)와 MLP(gate/up/down_proj)까지 포함한 all-linear 적용.
+quantization: none
+target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+learning_rate: 1.0e-4
+weight_decay: 0.01
+num_epochs: 2
