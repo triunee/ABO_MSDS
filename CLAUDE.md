@@ -1,7 +1,7 @@
 # ABO_MSDS
 
 MSDS 1~3항 → 핵심 5필드 고정 JSON 추출(Qwen3-4B QLoRA) + Rule Engine 검토 상태 + SQLite 적재 + 검토 화면. 4인 팀 과업(2026-09-28 재시작).
-상세: @docs/plan.md · 라벨 표기 세부: data/README.md · 결정 기록: report/decisions.md
+상세: @docs/plan.md · 라벨 표기 세부: data/README.md · 결정 기록: report/decisions.md(개인 확장은 report/decisions_personal.md)
 
 ## 재시작 전제
 - **`feat/web` 브랜치는 PM이 혼자 먼저 해 본 파일럿이다.** 그 라벨 · 모델 출력 · 점수 · 문서를 재시작의 근거로 쓰지 않는다. `feat/web`를 main에 병합하지 않는다. 파일럿 코드를 가져올 때는 파일 단위 PR로 올리고 리뷰를 받는다.
@@ -62,6 +62,6 @@ MSDS 1~3항 → 핵심 5필드 고정 JSON 추출(Qwen3-4B QLoRA) + Rule Engine 
 - 점수: `report/scores.csv` (condition, split, subset, metric, value). 평가셋별로 행을 나누고 합산하지 않는다.
 - 짝 비교: `eval/paired.py` → `report/paired.csv`(승 · 패 · 무, 제조사 그룹 부트스트랩 95% 구간). test 봉인: `eval/seal.py` → `report/test_manifest.csv`(내용 해시만, 파일 이름 없음)
 - 학습: `pipeline/configs/r1.yaml`이 기준이고, r2 · r3는 각각 r1에서 조건 1개만 바꾼다(r2 = epoch 1, r3 = 프롬프트 v2_1, 3회째 학습은 PM 결정 2026-09-29). 기록은 `runs/{날짜}_{r1|r2|r3}/`
-- 결정 기록: report/decisions.md
+- 결정 기록: report/decisions.md(팀 과업 기간) · report/decisions_personal.md(fork 뒤 개인 확장)
 - 커밋 prefix: `feat:` / `fix:` / `fix(label):` / `docs:` / `chore:`
 - Git 태그: `label-rules-frozen`(라벨 규칙 동결) → `split-frozen`(train · val 분할 확정) → `test-sealed`(test 정답 확정 · 봉인 해시 커밋 직후)

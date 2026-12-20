@@ -1,6 +1,6 @@
 # MCP 서버 실행 가이드 (개인 확장)
 
-Claude Desktop · Claude Code 같은 MCP 클라이언트에서 MSDS 추출을 요청하고, 결과와 검토 상태를 보고, 사람이 정한 값을 확정합니다. 결정 경위는 `report/decisions.md`(2026-12-20 · MCP 서버)에 있습니다.
+Claude Desktop · Claude Code 같은 MCP 클라이언트에서 MSDS 추출을 요청하고, 결과와 검토 상태를 보고, 사람이 정한 값을 확정합니다. 결정 경위는 `report/decisions_personal.md`(2026-12-20 · MCP 서버)에 있습니다.
 
 ```
 MCP 클라이언트 ─stdio─▶ app/mcp_server.py ─HTTP─▶ API(app/main.py) ─Redis─▶ 워커(app/worker.py) ─▶ DB

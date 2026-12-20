@@ -113,7 +113,7 @@ nohup bash scripts/runpod/cv95_all.sh > "$WS/cv95_all.out" 2>&1 &
 - **커밋 대상 (새 브랜치 `chore/cv95-results`):**
   - `cv/cv95/` 아래 `raw/{report.md,scores.csv,paired.csv}`, `repair_v2/{report.md,scores.csv,paired.csv}`, `meta/`
   - `report/bench_serving.md` (동기 vs 큐 `transformers` vs `vLLM` 3자 비교표)
-  - `report/decisions.md` (실험 결과 · 결론 · 한계 기록)
+  - `report/decisions_personal.md` (실험 결과 · 결론 · 한계 기록)
   - `README.md` 전면 현행화 (팀 과업 + 개인 확장 전체 아키텍처 · 성과표)
 - **절대 커밋 금지:**
   - `*.safetensors` · 어댑터 가중치 · 병합 모델

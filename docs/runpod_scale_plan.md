@@ -136,7 +136,7 @@ vllm serve Qwen/Qwen3-4B \
 - `cv/scale/raw/{report.md,scores.csv,paired.csv}`
 - `cv/scale/repair_v2/{report.md,scores.csv,paired.csv}`
 - `cv/scale/meta/{data_manifest.json,models_meta.json}`
-- `report/decisions.md` (체급 비교 결론 · 분기 판정 기록)
+- `report/decisions_personal.md` (체급 비교 결론 · 분기 판정 기록)
 - `README.md` (최종 결론 반영)
 
 ### 절대 커밋 금지
