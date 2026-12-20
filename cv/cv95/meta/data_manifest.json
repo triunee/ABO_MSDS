@@ -1,0 +1,101 @@
+{
+  "created_at": "2026-12-19T18:59:46+00:00",
+  "k": 5,
+  "seed": 42,
+  "extra_manifest_check": {
+    "label": "sha256_ok",
+    "subset": "sha256_ok",
+    "group": "sha256_ok",
+    "text": "hmac_ok"
+  },
+  "counts": {
+    "total_docs": 95,
+    "public_docs": 45,
+    "extra_docs": 50,
+    "total_groups": 52,
+    "public_groups": 17,
+    "extra_groups": 35,
+    "forms": {
+      "구서식": 12,
+      "수입품 국문판": 18,
+      "현행": 65
+    }
+  },
+  "hashes": {
+    "folds_csv_sha256": "dc4e76534906ae378863da26cc2984c9b74f528bf4822c8e2ee9fcee2c8789d3",
+    "full_splits_sha256": "52d3938103d98f3c03f5ed30424e16c713d3f348a4fa4e87b502287457d0ced3"
+  },
+  "folds": [
+    {
+      "fold": 0,
+      "val_docs": 19,
+      "val_groups": 10,
+      "val_public": 12,
+      "val_extra": 7,
+      "val_forms": {
+        "구서식": 6,
+        "수입품 국문판": 4,
+        "현행": 9
+      },
+      "splits_sha256": "a57968a1e1c6500c0300f5962b9b84ab89f23beb3af1a5c5ea2f44abb480881f"
+    },
+    {
+      "fold": 1,
+      "val_docs": 19,
+      "val_groups": 10,
+      "val_public": 9,
+      "val_extra": 10,
+      "val_forms": {
+        "구서식": 2,
+        "수입품 국문판": 4,
+        "현행": 13
+      },
+      "splits_sha256": "3bd08f6570f5bd22506a7c54960d8e831173ba6eeaed7e9748e5894a8378675f"
+    },
+    {
+      "fold": 2,
+      "val_docs": 19,
+      "val_groups": 10,
+      "val_public": 10,
+      "val_extra": 9,
+      "val_forms": {
+        "구서식": 1,
+        "수입품 국문판": 4,
+        "현행": 14
+      },
+      "splits_sha256": "4cfbca23d9961ec95555ae623a1aedab96376ea7ff2053fec28810a5e289e29b"
+    },
+    {
+      "fold": 3,
+      "val_docs": 19,
+      "val_groups": 11,
+      "val_public": 10,
+      "val_extra": 9,
+      "val_forms": {
+        "구서식": 2,
+        "수입품 국문판": 3,
+        "현행": 14
+      },
+      "splits_sha256": "3e83cdb1c5ce9b48eec8efe0f87245b4f1812ea851211433fcf2dd58110303bc"
+    },
+    {
+      "fold": 4,
+      "val_docs": 19,
+      "val_groups": 11,
+      "val_public": 4,
+      "val_extra": 15,
+      "val_forms": {
+        "구서식": 1,
+        "수입품 국문판": 3,
+        "현행": 15
+      },
+      "splits_sha256": "f649362ada9371fa35aac28dbaa5cbe3d46dc0e1049ef0dd8dd6d68731e03a6c"
+    }
+  ],
+  "build_jsonl": {
+    "enabled": true,
+    "renderers": 3,
+    "secret": 1,
+    "prompt": "v1"
+  }
+}
