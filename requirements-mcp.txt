@@ -1,0 +1,5 @@
+# MCP 서버(app/mcp_server.py)를 켜는 쪽(맥 · 사용자 PC)에만 필요하다. 모델 · DB · 큐는 API 쪽에 있다.
+# GPU 서버 환경(requirements.txt)에는 넣지 않는다. CI는 requirements-cpu.txt와 함께 설치해 test/test_mcp_server.py를 돌린다.
+mcp==2.4.0
+httpx==0.29.0
+pydantic==2.13.5

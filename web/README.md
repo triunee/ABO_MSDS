@@ -123,6 +123,7 @@ python3 test/compose_check.py
 | 호출 | 요청 | 응답 |
 |---|---|---|
 | `GET /documents` | 없음 | `{ "documents": [Document, ...] }` |
+| `GET /documents/{id}` | 없음 | `{ "document": Document 또는 null, "document_id", "file_name", "model_name", "reason" }` (화면은 쓰지 않음. MCP 서버용) |
 | `POST /extract` | `multipart/form-data`: `file` PDF, `model` (`base`/`qlora`) | `{ "job": Job, "created": bool, "worker": 상태 }` |
 | `GET /jobs` | 없음 | `{ "jobs": [Job, ...], "worker": 상태 }` (진행 중 · 최근 실패) |
 | `GET /jobs/{id}` | 없음 | `{ "job": Job, "document": Document 또는 null }` |
