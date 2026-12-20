@@ -58,7 +58,7 @@ from app.db import (  # noqa: E402
 from app.pipeline_run import _log_failure, get_text  # noqa: E402
 from app.rules.engine import run_rules  # noqa: E402
 from app.rules.mixture import mixture_check  # noqa: E402
-from app.settings import data_dir, database_url  # noqa: E402
+from app.settings import DEFAULT_QLORA_LABEL, data_dir, database_url, qlora_label  # noqa: E402
 from app.web_results import CORE_FIELDS, _missing_keys, _pdf_pages, _read_jsonl, build_compare, field_rule_results  # noqa: E402
 from core.repair import DEFAULT_REPAIR, repair_output  # noqa: E402
 from core.schema import check_schema, extract_json  # noqa: E402
@@ -69,7 +69,16 @@ UPLOADS = DB_DIR / "uploads"
 META = DB_DIR / "meta"
 TEST_MANIFEST = ROOT / "report" / "test_manifest.csv"
 MAX_UPLOAD = 30 * 1024 * 1024
-MODEL_LABEL = {"qlora": "QLoRA r1", "base": "Base few-shot (k=2)"}
+BASE_LABEL = "Base few-shot (k=2)"
+
+
+def model_label(model_name: str, replay: bool = False) -> str:
+    """DB model_name → 화면 표시 이름. 저장된 val 출력(replay)은 실제로 r1 출력이라 설정과 관계없이 r1로 적는다."""
+    if model_name == "qlora":
+        return DEFAULT_QLORA_LABEL if replay else qlora_label()
+    return BASE_LABEL if model_name == "base" else model_name
+
+
 REPLAY = {"qlora_r1": "qlora", "base_fs": "base"}  # 저장된 val 출력 폴더 → DB model_name
 _SHA = re.compile(r"\b[0-9a-f]{64}\b")
 
@@ -224,7 +233,7 @@ def to_document(conn, row) -> tuple[Optional[dict], Optional[str]]:
     meta = read_meta(row["id"])
     reviews, confirmed, saved_at = latest_reviews(conn, row["id"])
     replay = meta.get("origin") == "val_replay"
-    label = MODEL_LABEL.get(row["model_name"], row["model_name"])
+    label = model_label(row["model_name"], replay)
     if meta.get("backend") == "fake":
         label += " (가짜 모델)"
     key = meta.get("key")
@@ -337,7 +346,7 @@ def job_view(conn, job: dict) -> dict:
     code = job["error_code"]
     return {**{k: job[k] for k in ("id", "file_name", "model_name", "status", "attempt", "created_at", "started_at", "finished_at",
                                    "document_id")},
-            "model_label": MODEL_LABEL.get(job["model_name"], job["model_name"]),
+            "model_label": model_label(job["model_name"]),
             "ahead": jobs.ahead(conn, job) if job["status"] == "queued" else 0,
             "error": {"code": code, "message": jobs.MESSAGES.get(code, code), "detail": job["error_detail"]} if code else None}
 

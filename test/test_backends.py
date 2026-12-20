@@ -157,8 +157,24 @@ class ExtractTest(unittest.TestCase):
         result, _ = self.extract(FakeBackend(0))
         doc = result["document"]
         self.assertEqual(doc["model_name"], "QLoRA r1 (가짜 모델)")
+        self.assertEqual(result["job"]["model_label"], "QLoRA r1")
         self.assertIsNone(doc["generation_seconds"])
         self.assertTrue(doc["extraction"]["product_name"]["value"])
+
+    def test_qlora_label_from_env(self):
+        # vLLM에 다른 어댑터를 올렸을 때 표시 이름만 바뀐다. DB의 model_name은 qlora 그대로, val 재생은 r1 그대로
+        # extract()의 use_test_db도 os.environ을 patch한다. with 블록으로 감싸면 그쪽 정리가 나중에 돌며
+        # 이 값을 되살려 다른 테스트로 새므로, 정리 순서가 거꾸로 되도록 addCleanup으로 먼저 건다
+        env = mock.patch.dict(os.environ, {"MSDS_QLORA_LABEL": "QLoRA r4_bf16_full"})
+        env.start()
+        self.addCleanup(env.stop)
+        result, _ = self.extract(FakeBackend(0))
+        self.assertEqual(result["document"]["model_name"], "QLoRA r4_bf16_full (가짜 모델)")
+        self.assertEqual(result["job"]["model_label"], "QLoRA r4_bf16_full")
+        self.assertEqual(result["job"]["model_name"], "qlora")
+        self.assertEqual(main.model_label("qlora", replay=True), "QLoRA r1")
+        with mock.patch.dict(os.environ, {"MSDS_QLORA_LABEL": "  "}):
+            self.assertEqual(main.model_label("qlora"), "QLoRA r1")
 
     def test_invalid_output_is_kept(self):
         result, raw = self.extract(FakeBackend(0, "invalid"))

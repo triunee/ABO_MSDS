@@ -104,21 +104,22 @@ vllm serve Qwen/Qwen3-4B \
    ```
    확인: `curl -fsS http://127.0.0.1:8001/v1/models`
 
-2. **Mac 터미널 2 (로컬 Redis · API · 워커 · 화면):**
-   - Docker Compose를 쓰는 경우(로컬 Redis·PostgreSQL·API·Web을 띄우고, 워커가 `host.docker.internal:8001`의 터널 vLLM 호출) 또는 로컬 venv로 직접 기동:
+2. **Mac 터미널 2~4 (로컬 Redis · API · 워커 · 화면):** API와 워커는 **같은 환경 변수**로 켠다(저장 폴더가 다르면 작업 결과가 화면에 안 보인다).
    ```bash
-   cd /Users/yangseyun/dev/ABO_MSDS
-   source .venv-mac/bin/activate
-
-   # 로컬 Redis(6379)가 떠 있는 상태에서 API · 워커 기동
-   MSDS_BACKEND=vllm \
-   MSDS_VLLM_URL=http://127.0.0.1:8001/v1 \
-   MSDS_VLLM_QLORA_MODEL=qlora \
-   MSDS_VLLM_BASE_MODEL=Qwen/Qwen3-4B \
-   MSDS_VLLM_GUIDED=1 \
-     python3 -m app.worker
+   docker run -d --rm --name msds-redis-demo -p 127.0.0.1:6379:6379 redis:7-alpine
    ```
-   - 별도 터미널에서 `uvicorn app.main:app --host 127.0.0.1 --port 8000` 및 `npm --prefix web run dev` 실행 → 브라우저에서 실제 PDF 업로드 · 추출 · 원문 대조 · 확정 시연 녹화.
+   ```bash
+   cd /Users/yangseyun/dev/ABO_MSDS && source .venv-mac/bin/activate
+   export MSDS_DATA_DIR=data/db/demo_vllm MSDS_BACKEND=vllm \
+     MSDS_VLLM_URL=http://127.0.0.1:8001/v1 MSDS_VLLM_QLORA_MODEL=qlora \
+     MSDS_VLLM_BASE_MODEL=Qwen/Qwen3-4B MSDS_VLLM_GUIDED=1 \
+     MSDS_QLORA_LABEL="QLoRA r4_bf16_full"   # 화면 · MCP 표시 이름(비우면 "QLoRA r1")
+   python3 -m app.worker                      # 터미널 3에서는 같은 export 뒤 uvicorn app.main:app --host 127.0.0.1 --port 8000
+   ```
+   ```bash
+   npm --prefix web ci && npm --prefix web run dev   # http://127.0.0.1:5173/workspace.html?mode=api
+   ```
+   - venv에 pip이 없으면(uv로 만든 venv) MCP 의존성은 `uv pip install --python .venv-mac/bin/python3 -r requirements-mcp.txt`로 넣는다. `pip`가 다른 Python(예: anaconda)을 가리키면 그쪽에 설치되니 주의한다.
 
 ### 4-3. MCP 실모델 확인 체크리스트
 - [ ] `app/mcp_server.py`를 `MSDS_API_URL=http://127.0.0.1:8000`(또는 Compose `8080`) · `MSDS_MCP_ROOTS=/Users/yangseyun/dev/ABO_MSDS/data/raw`로 연결

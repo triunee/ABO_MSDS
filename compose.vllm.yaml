@@ -42,6 +42,7 @@ services:
       MSDS_VLLM_QLORA_MODEL: ${MSDS_VLLM_QLORA_MODEL:-qlora}
       MSDS_VLLM_BASE_MODEL: ${MSDS_VLLM_BASE_MODEL:-Qwen/Qwen3-4B}
       MSDS_VLLM_GUIDED: ${MSDS_VLLM_GUIDED:-0}
+      MSDS_QLORA_LABEL: ${MSDS_QLORA_LABEL:-}
       MSDS_DATABASE_URL: postgresql://msds@postgres:5432/msds
 
   worker:

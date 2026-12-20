@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATA_DIR = ROOT / "data" / "db"
+DEFAULT_QLORA_LABEL = "QLoRA r1"
 
 
 def data_dir() -> Path:
@@ -28,6 +29,13 @@ def database_url() -> Optional[str]:
     if parts.password or "password=" in parts.query:
         raise RuntimeError("MSDS_DATABASE_URL에 비밀번호를 적지 말고 PGPASSWORD로 주세요.")
     return value
+
+
+def qlora_label() -> str:
+    """화면 · MCP에 보일 qlora 모델 이름. DB의 model_name("qlora")은 그대로 두고 표시만 바꾼다.
+    transformers 백엔드는 eval/experiment.json의 r1 어댑터를 쓰므로 기본값이 맞다.
+    vLLM에 다른 어댑터를 올리면 API에 MSDS_QLORA_LABEL로 준다(예: "QLoRA r4_bf16_full")."""
+    return (os.getenv("MSDS_QLORA_LABEL") or "").strip() or DEFAULT_QLORA_LABEL
 
 
 def redis_url() -> str:

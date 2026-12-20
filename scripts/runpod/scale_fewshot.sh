@@ -69,6 +69,32 @@ model_spec() {
   esac
 }
 
+prune_hf_blobs() {
+  # huggingface_hub 2.x는 가중치를 모델 폴더가 아닌 공용 $HF_HOME/hub/blobs/에 둔다.
+  # models--* 폴더만 지우면 파일이 남아 볼륨이 찬다(2026-12-21 30B 내려받기 중 용량 초과).
+  # 남은 어떤 snapshot 링크도 가리키지 않는 blob(과 .refs · .lock)을 지운다. 1.x 폴더별 blobs는 rm -rf로 이미 지워진다.
+  python - "$HF_HOME/hub" <<'PY'
+import os, sys
+from pathlib import Path
+hub = Path(sys.argv[1])
+shared = hub / "blobs"
+if not shared.is_dir():
+    sys.exit(0)
+keep = {os.path.realpath(p) for snap in hub.glob("models--*/snapshots") for p in snap.rglob("*") if p.is_symlink()}
+freed = 0
+for blob in shared.rglob("*"):
+    if not blob.is_file() or blob.name.startswith(".") or blob.suffix in (".refs", ".lock") or os.path.realpath(blob) in keep:
+        continue
+    freed += blob.stat().st_size
+    for path in (blob, blob.with_name(blob.name + ".refs"), blob.with_name(blob.name + ".lock")):
+        path.unlink(missing_ok=True)
+for d in sorted((p for p in shared.rglob("*") if p.is_dir()), reverse=True):
+    if not any(d.iterdir()):
+        d.rmdir()
+print(f"[캐시] 참조 없는 blob {freed / 1e9:.1f}GB 삭제")
+PY
+}
+
 cond_done() {
   local cond=$1
   python - "$DATA_ROOT/folds.csv" "$OUT_ROOT/$cond" <<'PY'
@@ -197,6 +223,7 @@ PY
       log "[$cond] 디스크 확보를 위해 HF 캐시 삭제: $cache_dir"
       rm -rf "$cache_dir"
     fi
+    prune_hf_blobs
   fi
 done
 
