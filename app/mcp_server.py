@@ -1,4 +1,4 @@
-"""MCP 서버 — Claude Desktop · Claude Code 같은 MCP 클라이언트에서 추출 · 조회 · 확정을 부른다(개인 확장, report/decisions.md 2026-12-20).
+"""MCP 서버 — Claude Desktop · Claude Code 같은 MCP 클라이언트에서 추출 · 조회 · 확정을 부른다(개인 확장, report/decisions_personal.md 2026-12-20).
 
 기존 API(app/main.py)를 HTTP로 감싼다. 모델 · DB · 큐는 이 프로세스에 없다.
   MCP 클라이언트 ─stdio─▶ 이 서버 ─HTTP─▶ API(/extract · /jobs · /documents · /confirm) ─Redis─▶ 워커 ─▶ DB

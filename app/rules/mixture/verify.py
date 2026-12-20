@@ -1,4 +1,4 @@
-"""3항 성분으로 계산한 혼합물 분류와 2항에 적힌 분류를 비교한다(개인 확장, report/decisions.md 2026-12-19).
+"""3항 성분으로 계산한 혼합물 분류와 2항에 적힌 분류를 비교한다(개인 확장, report/decisions_personal.md 2026-12-19).
 
 - 문서가 맞다 · 틀리다를 정하지 않는다. 혼합물 시험 자료로 분류한 문서는 계산과 달라도 맞을 수 있다.
 - review_status를 바꾸지 않는다. 결과는 rule_json의 mixture_check 자리에만 들어간다.
@@ -27,7 +27,7 @@ HAZARDS = {  # 항목 → (정규 분류명, 계산 함수, 고시 별표 1의 �
     "sens": ("피부 과민성", rules.skin_sensitisation, "고시 별표 1 3.4 다"),
 }
 # 자료에는 "자료없음"이지만 분류되지 않는다고 보는 물질. 고시는 급성 독성 계산에서만 물을 예로 든다 —
-# 이 세 항목까지 넓힌 것은 우리 결정이다(report/decisions.md 2026-12-19). 물 말고는 넣지 않는다.
+# 이 세 항목까지 넓힌 것은 우리 결정이다(report/decisions_personal.md 2026-12-19). 물 말고는 넣지 않는다.
 NOT_CLASSIFIED = {"7732-18-5": "물"}
 
 MATCH, BORDERLINE, INSUFFICIENT = "MATCH", "BORDERLINE", "INSUFFICIENT"

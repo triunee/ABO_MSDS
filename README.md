@@ -1,6 +1,6 @@
 # ABO_MSDS
 
-> **출처:** 이 저장소는 4인 팀 프로젝트 [EOCHAEEUN/ABO_MSDS](https://github.com/EOCHAEEUN/ABO_MSDS)의 fork입니다. 팀 과업(라벨 · 학습 · test 평가 · API · 검토 화면)은 팀원 4명이 함께 만들었습니다. 그 뒤 이 fork에서 더한 것은 양세윤 개인 확장입니다. 제조사 그룹 교차검증(`cv/`), 새 test 평가와 확인용 문서 봉인, Rule Engine 개선, 출력 보정(`core/repair.py`), 추출 작업 큐 · Compose 배포, vLLM 서빙, Case A 95건 CV, MCP 서버(`app/mcp_server.py`)가 여기에 속합니다. 경위는 `report/decisions.md`와 `cv/`의 사전 등록 · 보고서에 있습니다.
+> **출처:** 이 저장소는 4인 팀 프로젝트 [EOCHAEEUN/ABO_MSDS](https://github.com/EOCHAEEUN/ABO_MSDS)의 fork입니다. 팀 과업(라벨 · 학습 · test 평가 · API · 검토 화면)은 팀원 4명이 함께 만들었습니다. 그 뒤 이 fork에서 더한 것은 양세윤 개인 확장입니다. 제조사 그룹 교차검증(`cv/`), 새 test 평가와 확인용 문서 봉인, Rule Engine 개선, 출력 보정(`core/repair.py`), 추출 작업 큐 · Compose 배포, vLLM 서빙, Case A 95건 CV, MCP 서버(`app/mcp_server.py`)가 여기에 속합니다. 경위는 `report/decisions_personal.md`(팀 과업 기간은 `report/decisions.md`)와 `cv/`의 사전 등록 · 보고서에 있습니다.
 
 실제 MSDS(물질안전보건자료) 1~3항에서 핵심 5개 항목(제품명 · 성분 · GHS 분류 · 신호어 · H코드)을 고정 JSON으로 추출합니다. 추출 모델은 Qwen3-4B LoRA입니다. 추출 결과에 Rule Engine이 원문 근거와 검토 상태를 붙이고, 결과를 DB에 적재한 뒤 검토 화면에서 사람이 확정합니다. 모델은 자동 등록이 아니라 검토 보조로 씁니다. 작업 기준은 `docs/plan.md`이고, 작업 규칙은 `CLAUDE.md`입니다.
 
@@ -31,7 +31,7 @@ PDF ─▶ core/ 텍스트 추출(1~3항 절단 · P문구 제거) ─▶ 프롬
 
 - **"확인하지 못함"은 동등하다는 뜻이 아닙니다.** 판정 기준은 결과를 보기 전에 사전 등록했습니다(`cv/prereg_*.md`).
 - **Case A(95건, 승 13 · 패 8 · 무 74):** 스키마 준수율이 0.811 → 0.926, 파싱률이 0.979 → 0.989(Guided Decoding을 쓰면 1.000)로 올랐습니다. 반면 구서식 12건에서는 주지표가 0.417 → 0.167로 떨어졌습니다. 외부 50건은 개발자 본인이 라벨링했고, 오류 경향을 본 뒤 설계했으므로 미노출 시험이 아닙니다. 미노출 확인용 holdout 17건(`cv/holdout/`)은 아직 열지 않았습니다.
-- **체급 비교(같은 95건, Qwen3 few-shot, 사전 등록 `cv/prereg_scale.md`):** 4B → 8B → 14B → 30B-A3B(FP8) → 32B(FP8)로 키워도 주지표는 0.547 → 0.484~0.547로 4B를 넘지 못했고, 스키마 준수율은 0.800 → 0.589~0.716으로 떨어졌습니다. CAS 없는 성분(`nocas_f1`) · 신호어는 나아졌습니다. 병목이 체급 하나가 아니라고 보고, 추가 학습 없이 4B `r4_bf16_full`로 시연 · MCP 연동을 마무리했습니다(`report/decisions.md` 2026-12-21).
+- **체급 비교(같은 95건, Qwen3 few-shot, 사전 등록 `cv/prereg_scale.md`):** 4B → 8B → 14B → 30B-A3B(FP8) → 32B(FP8)로 키워도 주지표는 0.547 → 0.484~0.547로 4B를 넘지 못했고, 스키마 준수율은 0.800 → 0.589~0.716으로 떨어졌습니다. CAS 없는 성분(`nocas_f1`) · 신호어는 나아졌습니다. 병목이 체급 하나가 아니라고 보고, 추가 학습 없이 4B `r4_bf16_full`로 시연 · MCP 연동을 마무리했습니다(`report/decisions_personal.md` 2026-12-21).
 
 **서빙 측정** (RTX 4090, val 10건, 워커 1개, `report/bench_serving.md`)
 
@@ -99,7 +99,7 @@ ABO_MSDS/
 ├── test/                        # 회귀 테스트(CPU)
 ├── docs/                        # plan.md, 라벨링 노트, API 명세, 배포 · RunPod 가이드
 ├── runs/                        # 학습 기록(config · loss만 커밋)
-└── report/                      # decisions · scores · final_table · failures · bench_serving · test_manifest
+└── report/                      # decisions(팀) · decisions_personal(개인 확장) · scores · final_table · failures · bench_serving · test_manifest
 ```
 
 ## Git 태그

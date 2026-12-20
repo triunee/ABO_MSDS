@@ -1,6 +1,6 @@
 """추출 작업 기록(extraction_jobs) — 접수한 작업이 사라지거나 결과가 두 번 저장되지 않게 한다.
 
-plan 7절의 5개 테이블은 그대로 두고 표 하나를 추가한 개인 확장이다(report/decisions.md 2026-12-19).
+plan 7절의 5개 테이블은 그대로 두고 표 하나를 추가한 개인 확장이다(report/decisions_personal.md 2026-12-19).
 
 상태: queued → running → succeeded | failed. running 중 워커가 사라지면 queued로 돌아간다.
 - submit   같은 파일 · 같은 모델의 진행 중 작업은 하나만(부분 UNIQUE 인덱스)
