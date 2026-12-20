@@ -331,7 +331,7 @@
 - **사전 등록과 다른 점:**
   - **GPU:** 권장 L40S 대신 RTX 6000 Ada 48GB를 썼다. 같은 Ada 세대 · 같은 메모리 · FP8 네이티브 지원이다. 첫 L40S Pod는 외부 내려받기가 약 40KB/s라 설치 단계에서 버렸다(추론 전).
   - **재개 실행:** 30B-A3B를 내려받다가 `/workspace` 볼륨 용량이 찼다. 설치된 `huggingface_hub` 2.8이 모델 파일을 공용 `hub/blobs/`에 두는데, 스크립트의 캐시 정리는 `models--*` 폴더만 지워 8B · 14B 파일 약 43GB가 남았기 때문이다. 저장소 코드는 고치지 않고 Pod에서 쓰지 않는 blob을 지운 뒤 FP8 2종을 하나씩 다시 돌렸다. 앞의 3종은 다시 추론하지 않았다(`cond_done` 재개). 재개 실행은 그때 추론한 조건만 meta에 남기므로, 각 실행의 meta 행을 모아 `models_meta.json` 하나로 합쳤다. 추론 조건 · 결과에는 영향이 없다.
-  - **스크립트 후속 수정 필요:** `scripts/runpod/scale_fewshot.sh`의 캐시 정리를 blob 기준으로 바꿔야 같은 스크립트를 다시 쓸 수 있다(이번 결과를 만든 코드라 이 PR에서는 고치지 않는다).
+  - **스크립트 후속 수정(결과를 만든 뒤, `fix/scale-followups`):** `scripts/runpod/scale_fewshot.sh`의 캐시 정리가 모델 폴더를 지운 뒤 어떤 snapshot 링크도 가리키지 않는 공용 blob까지 지우도록 고쳤다(`prune_hf_blobs`). 이번 결과는 고치기 전 코드(`08022ee`)와 위의 수동 정리로 만들었다.
 - **노출 점검:** 새 Pod에서 묶음을 풀 때 tar가 소유자 변경 경고를 냈지만 출력을 거르고 앞 5줄만 봤다. 보인 것은 공개 val PDF 이름뿐이고, 외부 newtest 문서 ID는 세션에 들어오지 않았다.
 - **한계(사전 등록 4절 그대로):** 외부 50건은 개발자 본인 라벨링 · 2차 검수 없음 · 미노출 시험 아님. 30B-A3B · 32B는 FP8이라 bf16과 정밀도가 다르다. holdout 17건은 계속 열지 않는다.
 
@@ -340,4 +340,7 @@
 - **구성:** 같은 Pod에서 `vllm serve Qwen/Qwen3-4B`(리비전 `1cfa9a72…`, bf16) + LoRA `qlora` = `r4_bf16_full`. 맥에서 SSH 터널(8001 → Pod 18001)로 붙고, 맥의 API · 워커(`MSDS_BACKEND=vllm`, Guided Decoding 켬) · Redis · 화면을 로컬 프로세스로 띄웠다.
 - **화면:** 업로드 → 추출 → 원문 근거 → 같은 문서 Base 추출 → 사전 점검 항목 확정 → 검토 완료 저장 → JSON 다운로드를 val 문서로 끊김 없이 확인했다(plan 8절 시연 시나리오). 캡처는 저장소 밖에 둔다.
 - **MCP:** stdio MCP 클라이언트로 `extract_pdf` → `get_job(wait_seconds=60)`이 실모델에서 7~10초에 끝났다(qlora 2건, base 1건). `get_document` · `list_documents`와 허용 폴더 밖 파일 거부도 확인했다. Claude Desktop 등록과 `confirm_fields` 승인 창 캡처는 사용자가 따로 한다.
-- **발견:** 화면 · MCP의 모델 표시 이름이 `app/main.py`의 `MODEL_LABEL`에 "QLoRA r1"로 고정돼 있어, 실제로는 `r4_bf16_full`인데 "QLoRA r1"로 보인다. 이번 PR에서는 고치지 않았다.
+- **발견 → 수정:** 화면 · MCP의 모델 표시 이름이 `app/main.py`에 "QLoRA r1"로 고정돼 있어, 실제로는 `r4_bf16_full`인데 "QLoRA r1"로 보였다(시연 캡처에도 그렇게 찍힘).
+  - API 환경 변수 `MSDS_QLORA_LABEL`로 표시 이름만 바꿀 수 있게 했다(`fix/scale-followups`). 비우면 지금처럼 "QLoRA r1"이다. transformers 백엔드는 `eval/experiment.json`의 r1 어댑터를 쓰므로 기본값이 맞다.
+  - DB의 `model_name`(`qlora` · `base`)과 스키마는 바꾸지 않았다. 저장된 val 출력(재생)은 실제 r1 출력이라 설정과 관계없이 "QLoRA r1"로 적는다.
+  - 표시 이름은 조회할 때 붙이므로, 한 DB에 다른 어댑터의 결과가 섞여 있으면 모두 지금 설정한 이름으로 보인다. 어댑터를 바꿀 때는 저장 폴더(`MSDS_DATA_DIR`)를 나눈다.
