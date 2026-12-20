@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-12-19T21:04:54+00:00",
+  "merge_mode": "bf16",
+  "git": {
+    "commit": "ca09ea5",
+    "dirty": false
+  },
+  "base_model": "Qwen/Qwen3-4B",
+  "base_revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "model_commit": null,
+  "adapter_name": "r4_bf16_full",
+  "adapter_sha256": "dc32e812b149587f10fbafefd6a203ba01a7a16e63ff594bb8ae38a63b6eeb1c",
+  "prompt": {
+    "version": "v1",
+    "text_sha256": "26078435ce82383c7a02c0a4b04753cb88a3b5ab05fd7ea985081e155a82b8d7"
+  },
+  "quantization": "none",
+  "merged_files_sha256": {
+    "config.json": "84413582d950b8b87c4c4b15c0d30894b8d9c7bb71338444d985a87eea56502a",
+    "generation_config.json": "881add9158eda048b20f306b64e335fffa09656f760591212d8853cf7385e203",
+    "model.safetensors": "f6c4761907095fa26118c8d40a648b9e31d2ee5b698a708c457b5c83ff79bf33"
+  }
+}
