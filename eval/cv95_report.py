@@ -87,6 +87,7 @@ def generate_report(
     repair: str | None = None,
     n_boot: int = 10000,
     seed: int = 42,
+    title: str = "Case A 95건 5-fold CV 결과",
 ) -> dict:
     if repair and repair not in REPAIRS:
         raise ValueError(f"알 수 없는 보정 버전: {repair}")
@@ -172,7 +173,7 @@ def generate_report(
 
     form_counts = Counter(forms.values())
     lines = [
-        f"# Case A 95건 5-fold CV 결과{f' (출력 보정 {repair})' if repair else ''}",
+        f"# {title}{f' (출력 보정 {repair})' if repair else ''}",
         "",
         f"- 문서 {len(doc_ids)}건 · 제조사 그룹 {len(set(groups.values()))}개 · 서식별 "
         + " · ".join(f"{k} {v}" for k, v in sorted(form_counts.items())),
@@ -216,12 +217,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repair", choices=sorted(REPAIRS))
     ap.add_argument("--n-boot", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--title", default="Case A 95건 5-fold CV 결과")
     args = ap.parse_args(argv)
 
     conds = [c.strip() for c in args.conditions.split(",") if c.strip()]
     summary = generate_report(
         args.data_root, args.outputs_root, args.out_dir, conds,
-        baseline=args.baseline, repair=args.repair, n_boot=args.n_boot, seed=args.seed,
+        baseline=args.baseline, repair=args.repair, n_boot=args.n_boot, seed=args.seed, title=args.title,
     )
     print(f"집계 완료({summary['n_docs']}건 · {summary['n_groups']}그룹) → {args.out_dir / 'report.md'}")
     for k, v in summary["verdicts"].items():
