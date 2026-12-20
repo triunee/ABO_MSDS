@@ -163,6 +163,42 @@ class InferVllmAndCv95ReportTest(unittest.TestCase):
                     self.assertNotIn(ext_id, text)
                 self.assertNotIn("EXTGRP_", text)
 
+    def test_report_custom_baseline_and_title_for_scale_comparison(self):
+        with tempfile.TemporaryDirectory() as d:
+            tmp = Path(d)
+            data_root, ext_ids = self._build_fixture_case_a(tmp)
+            out_root = tmp / "outputs"
+            folds = pca.read_csv(data_root / "folds.csv")
+            for row in folds:
+                doc_id, f = row["doc_id"], row["fold"]
+                gold = (data_root / "all" / "labels" / f"{doc_id}.json").read_text(encoding="utf-8")
+                for cond, content in (
+                    ("qwen3_4b_fs", "not-json"),
+                    ("qwen3_8b_fs", gold),
+                    ("qwen3_14b_fs", gold),
+                ):
+                    p = out_root / cond / f"fold{f}" / f"{doc_id}.json"
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(content, encoding="utf-8")
+
+            rep_dir = tmp / "scale_report"
+            summary = cv95.generate_report(
+                data_root,
+                out_root,
+                rep_dir,
+                ["qwen3_4b_fs", "qwen3_8b_fs", "qwen3_14b_fs"],
+                baseline="qwen3_4b_fs",
+                title="Qwen3 체급별 Few-shot 95건 비교 결과",
+                n_boot=200,
+                seed=42,
+            )
+            self.assertEqual(summary["verdicts"]["qwen3_8b_fs vs qwen3_4b_fs"], "개선 확인")
+            self.assertEqual(summary["verdicts"]["qwen3_14b_fs vs qwen3_4b_fs"], "개선 확인")
+            report_text = (rep_dir / "report.md").read_text(encoding="utf-8")
+            self.assertTrue(report_text.startswith("# Qwen3 체급별 Few-shot 95건 비교 결과\n"))
+            for ext_id in ext_ids:
+                self.assertNotIn(ext_id, report_text)
+
 
 if __name__ == "__main__":
     unittest.main()
