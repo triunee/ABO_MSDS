@@ -11,6 +11,10 @@
     R3 code가 H코드 형식이 아니면("17" 등 깨져 인쇄된 코드) → null (plan 2절: 추정하지 않고 null)
     R4 분류명 앞의 묶음 머리("건강 유해성" · "물리적 위험성" · "환경 유해성")와 분류명 끝에 붙은 "구분"을 뗀다
     R5 "급성 독성-경피, 경구"처럼 한 줄에 경로가 여럿이면 경로별로 펼친다(plan 2절 "한 줄에 분류 두 개")
+  v2 (2026-12-19, v1의 빈 분류명 부작용 수정 + CAS/KE 병기 분리)
+    R1~R3 · R5: v1과 동일
+    R4: 묶음 머리 · 끝 "구분"을 떼었을 때 빈 문자열이 되면(단독 묶음 제목) 원래 값을 남겨 빈 분류명을 만들지 않는다
+    R6: cas_number에 "CAS / KE-…"가 함께 들어 있거나 KE 번호만 잘못 들어간 경우(ke_number가 null일 때) CAS와 KE를 분리한다
 
 - 입력 dict는 바꾸지 않는다(깊은 복사). 파싱 실패 출력(None)은 고치지 않는다.
 - 모델 원본은 그대로 남긴다: 출력 파일 {doc_id}.json과 DB raw_json에는 보정 전 원문을 둔다.
@@ -29,6 +33,10 @@ _TAIL_CAT = re.compile(r"\s*구분\s*$")
 _ROUTES = ("경구", "경피", "흡입")
 _ACUTE = re.compile(r"^\s*급성\s*독성(?:물질)?\s*[-:(（]?\s*(.+?)\s*[)）]?\s*$")
 _WS = re.compile(r"\s+")
+_CAS_ONE = r"\d{2,7}-\d{2}-\d"
+_KE_ONE = r"KE-\d{5}"
+_CAS_AND_KE = re.compile(rf"^\s*({_CAS_ONE})\s*[/,;|\s]+\s*({_KE_ONE})\s*$")
+_KE_ONLY = re.compile(rf"^\s*({_KE_ONE})\s*$")
 
 
 def _sq(s):
@@ -74,7 +82,7 @@ def _repair_statements(p, source, used):
             used.append("R2")
 
 
-def _repair_classifications(p, used):
+def _repair_classifications(p, used, keep_nonempty=False):
     gc = p.get("ghs_classification")
     if not isinstance(gc, list):
         return
@@ -84,7 +92,9 @@ def _repair_classifications(p, used):
             out.append(c)
             continue
         name = c["hazard_class"]
-        new = _TAIL_CAT.sub("", _GROUP_HEAD.sub("", name))
+        new = _TAIL_CAT.sub("", _GROUP_HEAD.sub("", name)).strip() if keep_nonempty else _TAIL_CAT.sub("", _GROUP_HEAD.sub("", name))
+        if keep_nonempty and not new:
+            new = name
         if new != name:
             used.append("R4")
         m = _ACUTE.match(new)
@@ -99,15 +109,51 @@ def _repair_classifications(p, used):
     p["ghs_classification"] = out
 
 
+def _repair_ingredients_cas_ke(p, source, used):
+    ings = p.get("ingredients")
+    if not isinstance(ings, list):
+        return
+    for ing in ings:
+        if not isinstance(ing, dict):
+            continue
+        cas = ing.get("cas_number")
+        if not isinstance(cas, str):
+            continue
+        m_both = _CAS_AND_KE.match(cas)
+        if m_both:
+            cas_val, ke_val = m_both.group(1), m_both.group(2)
+            ing["cas_number"] = cas_val
+            if ing.get("ke_number") is None and (source is None or ke_val in source):
+                ing["ke_number"] = ke_val
+            used.append("R6")
+            continue
+        m_ke = _KE_ONLY.match(cas)
+        if m_ke:
+            ke_val = m_ke.group(1)
+            ing["cas_number"] = None
+            if ing.get("ke_number") is None and (source is None or ke_val in source):
+                ing["ke_number"] = ke_val
+            used.append("R6")
+
+
 def _repair_v1(pred, source):
     p = copy.deepcopy(pred)
     used = []
     _repair_statements(p, source, used)
-    _repair_classifications(p, used)
+    _repair_classifications(p, used, keep_nonempty=False)
     return p, used
 
 
-REPAIRS = {"v1": _repair_v1}
+def _repair_v2(pred, source):
+    p = copy.deepcopy(pred)
+    used = []
+    _repair_statements(p, source, used)
+    _repair_classifications(p, used, keep_nonempty=True)
+    _repair_ingredients_cas_ke(p, source, used)
+    return p, used
+
+
+REPAIRS = {"v1": _repair_v1, "v2": _repair_v2}
 
 
 def repair_output(pred, source_text=None, version=DEFAULT_REPAIR):

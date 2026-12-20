@@ -324,6 +324,17 @@ def job_view(conn, job: dict) -> dict:
             "error": {"code": code, "message": jobs.MESSAGES.get(code, code), "detail": job["error_detail"]} if code else None}
 
 
+@app.get("/health")
+def health():
+    """가벼운 상태 확인(컨테이너 헬스체크 · 모니터링용). DB 연결 실패 시 503을 돌려준다."""
+    conn = db()
+    try:
+        conn.execute("SELECT 1").fetchone()
+    finally:
+        conn.close()
+    return {"status": "ok", "db": "ok", "worker": job_queue.worker_state()}
+
+
 @app.get("/jobs")
 def list_jobs():
     """진행 중인 작업과 최근에 실패한 작업."""

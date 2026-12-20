@@ -30,6 +30,17 @@ SECTION4_PATTERNS = [
     ("EN_4", re.compile(r"^\s*4\s*[.:)\-–]?\s*first[\s\-]*aid", re.I)),
     ("EN_SECTION4", re.compile(r"^\s*SECTION\s*4\b", re.I)),
 ]
+# 1차 SECTION4_PATTERNS가 찾지 못했을 때(NOT_FOUND)에만 쓰는 2차 fallback — 기존 성공 문서의 절단 결과는 1바이트도 바꾸지 않는다.
+_LEAD_SYM = r"[■□▪▫●○◆◇▶▷►•·※\[\(【\-\s]*"
+SECTION3_FALLBACK_PATTERNS = [
+    ("FALLBACK_KO_3", re.compile(rf"^{_LEAD_SYM}(?:제\s*3\s*항|3\s*[.:)\-–\]】]?|Ⅲ\.?|III\.?)\s*구\s*성\s*성\s*분")),
+    ("FALLBACK_EN_3", re.compile(rf"^{_LEAD_SYM}(?:SECTION\s*3\b|3\s*[.:)\-–\]】]?\s*Composition)", re.I)),
+]
+SECTION4_FALLBACK_PATTERNS = [
+    ("FALLBACK_KO_4_SYM", re.compile(rf"^{_LEAD_SYM}(?:제\s*4\s*항|4\s*[.:)\-–\]】]?|Ⅳ\.?|IV\.?)\s*응+\s*급+\s*[조처]+\s*치+")),
+    ("FALLBACK_KO_4_HEAD", re.compile(rf"^{_LEAD_SYM}응+\s*급+\s*[조처]+\s*치+\s*요+\s*령+\s*$")),
+    ("FALLBACK_EN_4_SYM", re.compile(rf"^{_LEAD_SYM}(?:SECTION\s*4\b|4\s*[.:)\-–\]】]?|IV\.?)\s*first[\s\-]*aid", re.I)),
+]
 
 # ---------------------------------------------------------------- P문구 블록
 # 시작: "예방조치 문구" 라벨 줄. 부모 제목("…문구를 포함한 경고 표지 항목")과
@@ -74,10 +85,16 @@ def get_h_codes(text):
 
 def cut_to_section3(text):
     """4항 제목 앞까지 자른다 → (자른 텍스트, 4항 패턴 이름). 못 찾으면 (None, None).
-    목차 등에 먼저 나오는 4항 제목에 걸리지 않도록, 3항 제목이 있으면 그 뒤에서 찾는다."""
+    목차 등에 먼저 나오는 4항 제목에 걸리지 않도록, 3항 제목이 있으면 그 뒤에서 찾는다.
+    1차 패턴이 성공하면 그대로 반환하고, 못 찾은 경우에만 2차 fallback 패턴을 시도한다."""
     lines = text.splitlines()
     i3, _ = find_first(SECTION3_PATTERNS, lines)
     i4, name = find_first(SECTION4_PATTERNS, lines, start=(i3 + 1) if i3 is not None else 0)
+    if i4 is None:
+        if i3 is None:
+            i3, _ = find_first(SECTION3_FALLBACK_PATTERNS, lines)
+        start = (i3 + 1) if i3 is not None else 0
+        i4, name = find_first(SECTION4_FALLBACK_PATTERNS, lines, start=start)
     if i4 is None:
         return None, None
     return "\n".join(lines[:i4]).rstrip() + "\n", name

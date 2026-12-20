@@ -53,8 +53,9 @@ SPLITS_CSV = ROOT / "data" / "splits.csv"
 BUILD_REPORT = ROOT / "data" / "build_report.json"   # 설정의 build_report로 바꿀 수 있다(train_jsonl을 바꿀 때 같이)
 SMOKE_ROOT = Path("/tmp/msds_smoke")
 RESERVED_NAMES = {"r1", "r2", "r3", "final"}        # 스모크 · 부분 실행에 쓰면 안 되는 이름
+QUANTIZATIONS = ("nf4", "none")
 DEFAULTS = {"warmup_ratio": 0.03, "weight_decay": 0.0, "max_grad_norm": 1.0, "seed": 42, "gradient_checkpointing": True,
-            "prompt": DEFAULT_PROMPT}
+            "prompt": DEFAULT_PROMPT, "quantization": "nf4", "allow_no_val": False}
 
 
 # ---------------------------------------------------------------- 설정 · 기록
@@ -64,6 +65,8 @@ def load_config(path):
     cfg.update(yaml.safe_load(BASE_CONFIG.read_text(encoding="utf-8")) or {})
     if Path(path).resolve() != BASE_CONFIG.resolve():
         cfg.update(yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {})
+    if cfg["quantization"] not in QUANTIZATIONS:
+        raise ValueError(f"quantization은 {QUANTIZATIONS} 중 하나여야 합니다: {cfg['quantization']!r}")
     return cfg
 
 
@@ -162,16 +165,17 @@ def build_report_summary(train_path, val_path=None, report_path=None, splits_csv
 def check_data(train_path, val_path, splits_csv=None):
     """학습 · 조건 선택 데이터 용도 검사(CLAUDE.md: splits.csv가 유일한 기준). splits_csv 기본은 SPLITS_CSV."""
     splits_csv = splits_csv or SPLITS_CSV
-    refuse_sealed(train_path, val_path, splits_csv)
+    check_paths = [p for p in (train_path, val_path, splits_csv) if p is not None]
+    refuse_sealed(*check_paths)
     splits = load_splits(splits_csv)
     for path, allowed in ((train_path, {"train"}), (val_path, {"val"})):
-        if Path(path).exists() and Path(path).stat().st_size:
+        if path is not None and Path(path).exists() and Path(path).stat().st_size:
             ids = {json.loads(l)["doc_id"] for l in Path(path).read_text(encoding="utf-8").splitlines() if l.strip()}
             require_splits(ids, allowed, splits, who=Path(path).name)
 
 
-PRECHECK_KEYS = ("matches_train_jsonl", "labels_unchanged_since_build", "splits_unchanged_since_build",
-                 "matches_val_jsonl", "val_labels_unchanged_since_build")
+TRAIN_PRECHECK_KEYS = ("matches_train_jsonl", "labels_unchanged_since_build", "splits_unchanged_since_build")
+PRECHECK_KEYS = TRAIN_PRECHECK_KEYS + ("matches_val_jsonl", "val_labels_unchanged_since_build")
 
 
 def prompt_mismatches(path, version):
@@ -188,24 +192,33 @@ def prompt_mismatches(path, version):
     return bad
 
 
-def precheck(train_path, val_path, report_path=None, prompt=DEFAULT_PROMPT, splits_csv=None):
+def precheck(train_path, val_path, report_path=None, prompt=DEFAULT_PROMPT, splits_csv=None, allow_no_val=False):
     """GPU에 모델을 올리기 전에 멈출 것들 → 증강 보고서 요약(config.json에 남긴다).
-    - train · val JSONL이 없거나 비었다
+    - train JSONL이 없거나 비었다 (allow_no_val=False이면 val JSONL도 필수)
     - 데이터 용도 위반(check_data)
     - 증강 보고서(data/build_report.json)가 없다
     - 보고서와 지금의 train · val JSONL · 라벨 · 분할표가 다르다(보고서를 만든 뒤 무언가 바뀜)
     - JSONL의 시스템 프롬프트가 prompt 버전의 문구와 다르다"""
-    for p in (train_path, val_path):
-        if not Path(p).exists() or not Path(p).stat().st_size:
-            sys.exit(f"[중단] {p}가 없거나 비었다 — pipeline/build_jsonl.py로 만들 것")
-    check_data(train_path, val_path, splits_csv)
-    aug = build_report_summary(train_path, val_path, report_path, splits_csv)
+    if not Path(train_path).exists() or not Path(train_path).stat().st_size:
+        sys.exit(f"[중단] {train_path}가 없거나 비었다 — pipeline/build_jsonl.py로 만들 것")
+    has_val = val_path is not None and Path(val_path).exists() and Path(val_path).stat().st_size > 0
+    if not has_val:
+        if not allow_no_val:
+            sys.exit(f"[중단] {val_path}가 없거나 비었다 — pipeline/build_jsonl.py로 만들 것")
+        splits = load_splits(splits_csv or SPLITS_CSV)
+        val_docs = [d for d, r in splits.items() if r["split"] == "val"]
+        if val_docs:
+            sys.exit(f"[중단] splits.csv에 val 문서가 {len(val_docs)}건 있는데 {val_path}가 비었다")
+    active_val = val_path if has_val else None
+    check_data(train_path, active_val, splits_csv)
+    aug = build_report_summary(train_path, active_val, report_path, splits_csv)
     if aug is None:
         sys.exit(f"[중단] 증강 보고서가 없다({report_path or BUILD_REPORT}) — pipeline/build_jsonl.py로 다시 만들 것")
-    bad = [k for k in PRECHECK_KEYS if not aug.get(k)]
+    keys = PRECHECK_KEYS if has_val else TRAIN_PRECHECK_KEYS
+    bad = [k for k in keys if not aug.get(k)]
     if bad:
         sys.exit(f"[중단] 증강 보고서와 지금의 데이터가 다르다: {bad} — pipeline/build_jsonl.py로 다시 만들 것")
-    for p in (train_path, val_path):
+    for p in ((train_path, active_val) if has_val else (train_path,)):
         wrong = prompt_mismatches(p, prompt)
         if wrong:
             sys.exit(f"[중단] {p}의 시스템 프롬프트가 설정의 prompt {prompt} 문구와 다르다({len(wrong)}건, 예: {wrong[:3]}) "
@@ -275,12 +288,22 @@ def load_model(cfg):
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
     rev = cfg.get("model_revision")
+    quant = cfg.get("quantization", "nf4")
+    if quant not in QUANTIZATIONS:
+        raise ValueError(f"quantization은 {QUANTIZATIONS} 중 하나여야 합니다: {quant!r}")
     tok = AutoTokenizer.from_pretrained(cfg["model"], revision=rev)
-    bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
-                             bnb_4bit_compute_dtype=torch.bfloat16)  # eval/infer.py와 같은 양자화
-    model = AutoModelForCausalLM.from_pretrained(cfg["model"], revision=rev, quantization_config=bnb,
-                                                 device_map={"": 0}, dtype=torch.bfloat16)
-    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=cfg["gradient_checkpointing"])
+    if quant == "nf4":
+        bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
+                                 bnb_4bit_compute_dtype=torch.bfloat16)  # eval/infer.py와 같은 양자화
+        model = AutoModelForCausalLM.from_pretrained(cfg["model"], revision=rev, quantization_config=bnb,
+                                                     device_map={"": 0}, dtype=torch.bfloat16)
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=cfg["gradient_checkpointing"])
+    else:
+        model = AutoModelForCausalLM.from_pretrained(cfg["model"], revision=rev, device_map={"": 0},
+                                                     dtype=torch.bfloat16)
+        if cfg["gradient_checkpointing"]:
+            model.gradient_checkpointing_enable()
+            model.enable_input_require_grads()
     model = get_peft_model(model, LoraConfig(
         r=cfg["lora_r"], lora_alpha=cfg["lora_alpha"], lora_dropout=cfg["lora_dropout"],
         target_modules=cfg["target_modules"], bias="none", task_type="CAUSAL_LM"))
@@ -296,9 +319,13 @@ def model_commit(model):
 
 
 def make_optimizer(model, cfg):
+    params = [p for p in model.parameters() if p.requires_grad]
+    if cfg.get("quantization", "nf4") == "none":
+        import torch
+
+        return torch.optim.AdamW(params, lr=cfg["learning_rate"], weight_decay=cfg["weight_decay"])
     import bitsandbytes as bnb
 
-    params = [p for p in model.parameters() if p.requires_grad]
     return bnb.optim.PagedAdamW8bit(params, lr=cfg["learning_rate"], weight_decay=cfg["weight_decay"])
 
 
@@ -340,10 +367,10 @@ def memcheck(cfg):
     import torch
 
     train_path, val_path, report_path = data_paths(cfg)
-    precheck(train_path, val_path, report_path, cfg["prompt"], splits_path(cfg))
+    precheck(train_path, val_path, report_path, cfg["prompt"], splits_path(cfg), allow_no_val=bool(cfg.get("allow_no_val")))
     tok, model = load_model(cfg)
     rows, _ = load_split(tok, train_path, cfg["max_length"])
-    val_rows, _ = load_split(tok, val_path, cfg["max_length"])
+    val_rows, _ = load_split(tok, val_path, cfg["max_length"]) if val_path and Path(val_path).exists() else ([], [])
     longest = max(rows, key=lambda r: len(r[0]))
     print(f"가장 긴 예시: {len(longest[0])} 토큰 (정답 {sum(x != -100 for x in longest[1])} 토큰), "
           f"max_length {cfg['max_length']}, gradient_checkpointing {cfg['gradient_checkpointing']}")
@@ -389,7 +416,7 @@ def train(cfg, name, run_dir, max_steps=None, smoke=False):
     import torch
 
     train_path, val_path, report_path = data_paths(cfg)
-    aug = precheck(train_path, val_path, report_path, cfg["prompt"], splits_path(cfg))
+    aug = precheck(train_path, val_path, report_path, cfg["prompt"], splits_path(cfg), allow_no_val=bool(cfg.get("allow_no_val")))
     if (run_dir / "adapter").exists():
         sys.exit(f"이미 있음: {run_dir} — 지우거나 이름을 바꿀 것(--name)")
     run_dir.mkdir(parents=True, exist_ok=True)
@@ -398,19 +425,20 @@ def train(cfg, name, run_dir, max_steps=None, smoke=False):
     torch.manual_seed(cfg["seed"])
     tok, model = load_model(cfg)
     train_rows, train_dropped = load_split(tok, train_path, cfg["max_length"])
-    val_rows, val_dropped = load_split(tok, val_path, cfg["max_length"])
+    val_rows, val_dropped = load_split(tok, val_path, cfg["max_length"]) if val_path and Path(val_path).exists() else ([], [])
     bs, accum = cfg["per_device_batch_size"], cfg["grad_accum"]
     steps_per_epoch = len(train_rows) // (bs * accum)  # 꼬리 micro-batch는 버리므로 내림(스케줄 끝이 실제 마지막 step과 맞게)
     total = steps_per_epoch * cfg["num_epochs"]
     if max_steps:
         total = min(total, max_steps)
 
+    has_val_file = bool(val_path and Path(val_path).exists() and Path(val_path).stat().st_size > 0)
     meta = {
         "name": name, "smoke": smoke, "created_at": datetime.now().isoformat(timespec="seconds"), "git": git_state(),
         "config": cfg, "chat_template_kwargs": CHAT_TEMPLATE_KWARGS, "env": env_info(), "model_commit": model_commit(model),
         "data": {"train_jsonl": rel_root(train_path), "train_jsonl_sha256": sha256(train_path),
-                 "val_jsonl": rel_root(val_path),
-                 "val_jsonl_sha256": sha256(val_path) if val_path.exists() else None,
+                 "val_jsonl": rel_root(val_path) if has_val_file else None,
+                 "val_jsonl_sha256": sha256(val_path) if has_val_file else None,
                  "splits": rel_root(splits_path(cfg)), "splits_sha256": sha256(splits_path(cfg)),
                  "n_train": len(train_rows), "n_val": len(val_rows),
                  "dropped_over_max_length": {"train": train_dropped, "val": val_dropped}},

@@ -127,6 +127,29 @@ class ExtractTextTest(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 extract_text.extract_directory(raw, manifest, text, expected_count=2)
 
+    def test_section4_fallback_rescues_symbol_and_spaced_headers_without_touching_primary(self):
+        from core.preprocess import cut_to_section3, preprocess
+
+        cases = [
+            ("■ 3. 구성성분의 명칭\nCAS 67-63-0\n■ 4. 응급조치 요령\n4항 본문", "FALLBACK_KO_4_SYM"),
+            ("3. 구성성분\nCAS 67-63-0\n[4] 응 급 조 치 요 령\n4항 본문", "FALLBACK_KO_4_SYM"),
+            ("3. 구성성분\nCAS 67-63-0\n응급조치 요령\n4항 본문", "FALLBACK_KO_4_HEAD"),
+            ("3. Composition\nCAS 67-63-0\n■ IV. First-aid measures\n4th body", "FALLBACK_EN_4_SYM"),
+        ]
+        for raw, expected in cases:
+            with self.subTest(expected=expected, raw=raw[:30]):
+                res = preprocess(raw)
+                self.assertEqual(res["status"], "SUCCESS")
+                self.assertEqual(res["section4_pattern"], expected)
+                self.assertNotIn("4항 본문", res["text"])
+                self.assertNotIn("4th body", res["text"])
+
+        # 1차 패턴이 성공하는 일반 문서는 여전히 1차 패턴으로 절단됨
+        cut, pat = cut_to_section3("3. 구성성분\nCAS 67-63-0\n4. 응급조치 요령\n본문")
+        self.assertEqual(pat, "KO_4")
+        self.assertIn("CAS 67-63-0", cut)
+        self.assertNotIn("본문", cut)
+
 
 if __name__ == "__main__":
     unittest.main()
