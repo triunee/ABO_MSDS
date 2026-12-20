@@ -8,6 +8,7 @@
 
 엔드포인트(plan 7절)
   GET  /documents       DB 문서 → 화면 Document 모양(extraction · rule_results · reviews · confirmed_fields)
+  GET  /documents/{id}  문서 1건(같은 모양). MCP 서버(app/mcp_server.py)가 쓴다
   POST /extract         PDF 업로드 → 1~3항 텍스트 확인 → 작업 접수(바로 응답). 워커가 모델(r1 QLoRA 또는 Base few-shot) → Rule Engine → 4개 테이블 적재
   GET  /jobs            진행 중 · 최근 실패한 작업, 워커 상태
   GET  /jobs/{id}       작업 1건. 성공했으면 document 포함
@@ -266,6 +267,22 @@ def documents():
     return {"documents": docs, "skipped": skipped}
 
 
+@app.get("/documents/{document_id}")
+def document(document_id: int):
+    """문서 1건(GET /documents의 한 항목과 같은 모양). MCP 서버(app/mcp_server.py)가 쓴다.
+    화면에 보일 수 없는 출력(JSON 파싱 실패 등)이면 document가 null이고 reason에 사유가 있다."""
+    conn = db()
+    try:
+        row = get_document(conn, document_id)
+        if row is None:
+            raise HTTPException(404, f"문서가 없습니다: {document_id}")
+        doc, reason = to_document(conn, row)
+    finally:
+        conn.close()
+    return {"document": doc, "document_id": document_id, "file_name": row["file_name"],
+            "model_name": row["model_name"], "reason": reason}
+
+
 @app.get("/data")
 def database_rows(table: str = "msds_documents", limit: int = Query(25, ge=1, le=100),
                   offset: int = Query(0, ge=0)):
@@ -318,7 +335,8 @@ def extract(response: Response, file: UploadFile = File(...), model: str = Form(
 
 def job_view(conn, job: dict) -> dict:
     code = job["error_code"]
-    return {**{k: job[k] for k in ("id", "file_name", "model_name", "status", "attempt", "created_at", "started_at", "finished_at")},
+    return {**{k: job[k] for k in ("id", "file_name", "model_name", "status", "attempt", "created_at", "started_at", "finished_at",
+                                   "document_id")},
             "model_label": MODEL_LABEL.get(job["model_name"], job["model_name"]),
             "ahead": jobs.ahead(conn, job) if job["status"] == "queued" else 0,
             "error": {"code": code, "message": jobs.MESSAGES.get(code, code), "detail": job["error_detail"]} if code else None}

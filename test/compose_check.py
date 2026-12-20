@@ -153,6 +153,7 @@ def check_basic():
     number = documents[0]["number"]
     expect(documents[0]["updated_at"][:13] == time.strftime("%Y.%m.%d %H", time.gmtime(time.time() + 9 * 3600)), "화면 시각이 한국 시각이 아님")
     expect(call(f"/files/{number}.pdf")[1][:5] == b"%PDF-", "PDF 보기")
+    expect(call(f"/documents/{number}")[1]["document"]["number"] == number, "문서 1건 조회(MCP 서버용)")
     expect(len(call("/data?table=msds_documents")[1]["rows"]) == 1, "데이터 보기")
     expect(call("/compare", {"split": "val"})[1]["experiments"], "비교표")
     expect(call("/ask", {"question": "물의 CAS 번호는?"})[0] == 503, "/ask는 503이어야 함")

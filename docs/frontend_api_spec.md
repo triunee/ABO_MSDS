@@ -49,10 +49,11 @@
 {
   "id": "0b0e…", "file_name": "sample.pdf", "model_name": "qlora", "model_label": "QLoRA r1",
   "status": "queued", "attempt": 0, "ahead": 2,
-  "created_at": "…", "started_at": null, "finished_at": null, "error": null
+  "created_at": "…", "started_at": null, "finished_at": null, "document_id": null, "error": null
 }
 ```
 
+- `document_id`: 결과를 적재한 문서 번호. 성공했거나, 출력을 화면에 보일 수 없어 실패(`INVALID_OUTPUT`)했을 때 있다.
 - `status`: `queued`(대기) · `running`(추출 중) · `succeeded` · `failed`. `ahead`는 먼저 접수돼 아직 끝나지 않은 작업 수다.
 - `error`: `{"code", "message", "detail"}`. `message`가 화면에 보일 한국어 문장이다. 일시적일 수 있는 오류는 한 번 더 시도하므로 `queued`에도 있을 수 있다. 코드는 `app/jobs.py`에 있다.
 - `worker`: `ready` · `loading`(모델 올리는 중) · `off`(꺼짐) · `unknown`(Redis에 연결할 수 없음). `ready`가 아니어도 접수는 성공이고, 워커가 준비되면 처리한다.

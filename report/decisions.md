@@ -284,3 +284,24 @@
   - 외부 50건은 개발자 본인이 라벨링했고 2차 검수가 없다.
   - 외부 50건의 오류 경향을 본 뒤 `r4_bf16`과 `repair v2`를 설계했으므로 미노출 시험이 아니다.
   - 미노출 확인용 holdout 17건은 계속 열지 않고 보존한다.
+
+## MCP 서버 (개인 확장, 2026-12-20)
+
+### 2026-12-20 · 기존 API를 감싸는 stdio MCP 서버를 추가함 (`app/mcp_server.py`)
+
+- **무엇:** Claude Desktop · Claude Code 같은 MCP 클라이언트에서 추출 요청 · 작업 확인 · 결과 조회 · 확정을 부르는 MCP 서버를 추가한다. 개인 작업 순서 4번이다. 5번(짧은 클라우드 배포)에서 웹 화면과 MCP 연동을 함께 시연하는 것이 목표다. plan 1 · 8절에 없는 기능이라 개인 확장으로 둔다. 모델 · 프롬프트 · 채점 · 출력 스키마 · DB 표와 열은 바꾸지 않는다.
+- **API를 HTTP로 감싼다(앱 모듈을 직접 부르지 않음):** 시연에서는 API · 워커 · DB가 GPU 서버에 있고, 맥의 클라이언트가 SSH 터널로 붙는다. 앱 모듈을 직접 부르면 MCP 서버 쪽에 DB · Redis가 있어야 해서 이 구성이 안 된다. 업로드 검사 · 봉인 해시 거부 · 진행 중 작업 중복 방지도 API의 것을 그대로 거친다. MCP 서버는 `httpx` · `mcp` · `pydantic`만 쓴다(`requirements-mcp.txt`, GPU 환경의 `requirements.txt`에는 넣지 않음).
+- **전송은 stdio만 쓴다:** API에 로그인이 없으므로 MCP 서버도 포트를 열지 않는다. HTTP · SSE 전송과 인증은 범위 밖이다.
+- **도구 6개:** `extract_pdf` · `get_job`(최대 60초 대기) · `list_jobs` · `list_documents` · `get_document` · `confirm_fields`. 읽기 도구 4개에는 `readOnlyHint`를 단다. `/ask` · `/compare` · `/owner` · `/data`는 넣지 않았다.
+- **확정 도구를 넣는다(사용자 결정):** 시연에서 "확정 → DB"까지 보여 주기 위해서다. 설명에 "사용자가 대화에서 확정하라고 분명히 말한 필드만"이라고 적었고, 클라이언트는 쓰기 도구라 호출마다 승인을 묻는다. 저장하기 전에, 확정값을 넣은 전체 JSON이 `src/schema.py`를 지키는지 검사한다. 모델 원본(`raw_json`)은 그대로다.
+- **올릴 수 있는 파일을 제한한다(사용자 결정):** `extract_pdf`는 허용 폴더(`MSDS_MCP_ROOTS`, 기본 `data/raw` = train · val 원본) 안의 PDF만 읽는다. 링크는 실제 위치로 판단한다. 올리기 전에 맥에서 `report/test_manifest.csv` 해시를 대조해, 봉인 문서는 터널 너머로 보내지도 않는다. 해시 목록을 읽지 못하면 아무것도 올리지 않는다.
+- **API 변경(추가만):**
+  - `GET /documents/{id}`를 추가했다(사용자 결정). `GET /documents` 한 항목과 같은 모양이다. 문서 전체 목록(원문 포함)을 매번 받지 않기 위해서다. Compose의 nginx에도 경로를 열었다.
+  - 작업 응답(`Job`)에 `document_id` 키를 더했다. 출력이 깨져 실패(`INVALID_OUTPUT`)한 작업도 적재된 문서를 찾을 수 있다.
+  - 기존 키와 응답은 바꾸지 않았다.
+- **확인(`test/test_mcp_server.py`, CI의 SQLite · PostgreSQL 단계):**
+  - MCP 클라이언트가 stdio로 MCP 서버 프로세스를 켠다. API(uvicorn) · 워커(가짜 모델)도 각각 별도 프로세스로 띄운다.
+  - 그 위에서 추출 → 대기 → 목록 → 조회 → 확정을 도구로 불렀다. 4개 표 · 검토 기록 · 작업 표에 행이 생기는 것을 확인했다.
+  - Redis 없이 도는 시험: 허용 폴더 밖 · 링크 · 봉인 문서 · 해시 목록 없음은 API를 부르기 전에 막는다. 잘못된 입력과 API 꺼짐은 모델이 읽을 수 있는 오류로 돌려준다.
+  - **가짜 모델로 확인한 것이다. 실제 모델과 Claude Desktop 등록은 5번에서 확인한다.**
+- **실행 문서:** `docs/mcp_server.md`(맥 가짜 모델 실행, Claude Desktop · Claude Code 등록 예시, SSH 터널 연결).

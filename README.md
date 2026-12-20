@@ -1,6 +1,6 @@
 # ABO_MSDS
 
-> **출처:** 이 저장소는 4인 팀 프로젝트 [EOCHAEEUN/ABO_MSDS](https://github.com/EOCHAEEUN/ABO_MSDS)의 fork입니다. 팀 과업(라벨 · 학습 · test 평가 · API · 검토 화면)은 팀원 4명이 함께 만들었습니다. 그 뒤 이 fork에서 더한 것은 양세윤 개인 확장입니다. 제조사 그룹 교차검증(`cv/`), 새 test 평가와 확인용 문서 봉인, Rule Engine 개선, 출력 보정(`core/repair.py`), 추출 작업 큐 · Compose 배포, vLLM 서빙, Case A 95건 CV가 여기에 속합니다. 경위는 `report/decisions.md`와 `cv/`의 사전 등록 · 보고서에 있습니다.
+> **출처:** 이 저장소는 4인 팀 프로젝트 [EOCHAEEUN/ABO_MSDS](https://github.com/EOCHAEEUN/ABO_MSDS)의 fork입니다. 팀 과업(라벨 · 학습 · test 평가 · API · 검토 화면)은 팀원 4명이 함께 만들었습니다. 그 뒤 이 fork에서 더한 것은 양세윤 개인 확장입니다. 제조사 그룹 교차검증(`cv/`), 새 test 평가와 확인용 문서 봉인, Rule Engine 개선, 출력 보정(`core/repair.py`), 추출 작업 큐 · Compose 배포, vLLM 서빙, Case A 95건 CV, MCP 서버(`app/mcp_server.py`)가 여기에 속합니다. 경위는 `report/decisions.md`와 `cv/`의 사전 등록 · 보고서에 있습니다.
 
 실제 MSDS(물질안전보건자료) 1~3항에서 핵심 5개 항목(제품명 · 성분 · GHS 분류 · 신호어 · H코드)을 고정 JSON으로 추출합니다. 추출 모델은 Qwen3-4B LoRA입니다. 추출 결과에 Rule Engine이 원문 근거와 검토 상태를 붙이고, 결과를 DB에 적재한 뒤 검토 화면에서 사람이 확정합니다. 모델은 자동 등록이 아니라 검토 보조로 씁니다. 작업 기준은 `docs/plan.md`이고, 작업 규칙은 `CLAUDE.md`입니다.
 
@@ -74,6 +74,7 @@ docker compose up -d --build --wait
 - 원본 PDF(`data/raw/`)와 어댑터 가중치는 git에 없습니다. 팀 드라이브로 받습니다.
 - 실제 모델 배포(GPU 서버 Compose, 또는 RunPod vLLM + SSH 터널)는 `docs/runpod_cv95_plan.md` 5절을 따릅니다. 로그인이 없으므로 포트를 외부에 직접 열지 않습니다.
 - MSDS 질의(RAG, 1~16항 근거 검색)는 `docs/rag_question.md`의 Ollama · 인덱스 준비 후 씁니다.
+- MCP 클라이언트(Claude Desktop · Claude Code)에서 추출 · 조회 · 확정을 부르려면 `docs/mcp_server.md`를 따릅니다(stdio, API를 HTTP로 감쌈).
 
 ## 파일트리
 
@@ -82,13 +83,13 @@ docker compose up -d --build --wait
 ```
 ABO_MSDS/
 ├── README.md · CLAUDE.md        # 과업 개요 · 작업 규칙
-├── requirements*.txt            # GPU 전체 / CPU(CI) / RAG / 기타
+├── requirements*.txt            # GPU 전체 / CPU(CI) / MCP / RAG / 기타
 ├── core/                        # [평 · 데] 학습 · 평가 · 서빙 공용: 텍스트 추출 · 프롬프트 · 정규화 · 출력 보정
 ├── data/                        # [데 · 규] labels/ (train · val 정답), text/, splits.csv, sources.csv
 ├── pipeline/                    # [데] 증강 · JSONL · 학습(train_qlora.py) · 병합(merge_bf16.py), configs/
 ├── eval/                        # [평] 추론 · 채점 · 짝 비교 · 봉인 · 그룹 교차검증(cv.py)
 ├── cv/                          # 교차검증 · 새 test · Case A(cv95/) 결과와 사전 등록, holdout 봉인 목록
-├── app/                         # [평] FastAPI · 작업 큐 · 워커 · DB · 모델 백엔드, rules/ [규] Rule Engine, rag/
+├── app/                         # [평] FastAPI · 작업 큐 · 워커 · DB · 모델 백엔드 · MCP 서버, rules/ [규] Rule Engine, rag/
 ├── web/                         # [프] 검토 화면 (Vite + React)
 ├── compose*.yaml · Dockerfile   # 배포(가짜 모델 / transformers GPU / vLLM)
 ├── scripts/                     # 라벨 · 분할 검사, 서빙 측정(bench_extract.py), runpod/ 실행 스크립트
