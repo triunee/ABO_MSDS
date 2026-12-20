@@ -1,0 +1,64 @@
+{
+  "models": [
+    {
+      "condition": "qwen3_4b_fs",
+      "hf_repo": "Qwen/Qwen3-4B",
+      "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+      "dtype": "bfloat16",
+      "elapsed_sec": 463,
+      "gpu": "NVIDIA RTX 6000 Ada Generation",
+      "vram": "49140 MiB",
+      "compute_cap": "8.9",
+      "vllm_version": "0.35.0",
+      "finished_at": "2026-12-20T16:18:40+00:00"
+    },
+    {
+      "condition": "qwen3_8b_fs",
+      "hf_repo": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "dtype": "bfloat16",
+      "elapsed_sec": 459,
+      "gpu": "NVIDIA RTX 6000 Ada Generation",
+      "vram": "49140 MiB",
+      "compute_cap": "8.9",
+      "vllm_version": "0.35.0",
+      "finished_at": "2026-12-20T16:26:19+00:00"
+    },
+    {
+      "condition": "qwen3_14b_fs",
+      "hf_repo": "Qwen/Qwen3-14B",
+      "revision": "40c069824f4251a91eefaf281ebe4c544efd3e18",
+      "dtype": "bfloat16",
+      "elapsed_sec": 712,
+      "gpu": "NVIDIA RTX 6000 Ada Generation",
+      "vram": "49140 MiB",
+      "compute_cap": "8.9",
+      "vllm_version": "0.35.0",
+      "finished_at": "2026-12-20T16:38:11+00:00"
+    },
+    {
+      "condition": "qwen3_30b_a3b_fs",
+      "hf_repo": "Qwen/Qwen3-30B-A3B-FP8",
+      "revision": "d206ba732169f29bb77fbf80fc2c4b81d4d30782",
+      "dtype": "auto",
+      "elapsed_sec": 399,
+      "gpu": "NVIDIA RTX 6000 Ada Generation",
+      "vram": "49140 MiB",
+      "compute_cap": "8.9",
+      "vllm_version": "0.35.0",
+      "finished_at": "2026-12-20T16:47:52+00:00"
+    },
+    {
+      "condition": "qwen3_32b_fs",
+      "hf_repo": "Qwen/Qwen3-32B-FP8",
+      "revision": "aa55da1ecc13d006e8b8e4f54579b1ea8c3db2df",
+      "dtype": "auto",
+      "elapsed_sec": 835,
+      "gpu": "NVIDIA RTX 6000 Ada Generation",
+      "vram": "49140 MiB",
+      "compute_cap": "8.9",
+      "vllm_version": "0.35.0",
+      "finished_at": "2026-12-20T17:02:35+00:00"
+    }
+  ]
+}

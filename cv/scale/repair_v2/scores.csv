@@ -1,0 +1,479 @@
+condition,subset,metric,value
+qwen3_4b_fs,all,n_docs,95
+qwen3_4b_fs,all,parse_rate,0.978947
+qwen3_4b_fs,all,schema_rate,0.800000
+qwen3_4b_fs,all,product_name_acc,0.957895
+qwen3_4b_fs,all,signal_word_acc,0.915789
+qwen3_4b_fs,all,ghs_f1,0.923994
+qwen3_4b_fs,all,hcode_f1,0.993769
+qwen3_4b_fs,all,cas_f1,0.986616
+qwen3_4b_fs,all,pair_f1,0.978967
+qwen3_4b_fs,all,nocas_f1,0.612903
+qwen3_4b_fs,all,doc_exact_rate,0.578947
+qwen3_4b_fs,all,doc_exact_ext_rate,0.557895
+qwen3_4b_fs,all,fab_any_docs,3
+qwen3_4b_fs,all,misplace_ke_n,8
+qwen3_4b_fs,all,input_tokens_mean,4098.726316
+qwen3_4b_fs,all,gen_time_mean_s,6.203832
+qwen3_4b_fs,form:구서식,n_docs,12
+qwen3_4b_fs,form:구서식,parse_rate,1.000000
+qwen3_4b_fs,form:구서식,schema_rate,0.750000
+qwen3_4b_fs,form:구서식,product_name_acc,1.000000
+qwen3_4b_fs,form:구서식,signal_word_acc,1.000000
+qwen3_4b_fs,form:구서식,ghs_f1,0.966102
+qwen3_4b_fs,form:구서식,hcode_f1,0.989011
+qwen3_4b_fs,form:구서식,cas_f1,1.000000
+qwen3_4b_fs,form:구서식,pair_f1,1.000000
+qwen3_4b_fs,form:구서식,nocas_f1,0.545455
+qwen3_4b_fs,form:구서식,doc_exact_rate,0.500000
+qwen3_4b_fs,form:구서식,doc_exact_ext_rate,0.416667
+qwen3_4b_fs,form:구서식,fab_any_docs,0
+qwen3_4b_fs,form:구서식,misplace_ke_n,0
+qwen3_4b_fs,form:구서식,input_tokens_mean,4005.333333
+qwen3_4b_fs,form:구서식,gen_time_mean_s,6.967167
+qwen3_4b_fs,form:수입품 국문판,n_docs,18
+qwen3_4b_fs,form:수입품 국문판,parse_rate,0.888889
+qwen3_4b_fs,form:수입품 국문판,schema_rate,0.666667
+qwen3_4b_fs,form:수입품 국문판,product_name_acc,0.888889
+qwen3_4b_fs,form:수입품 국문판,signal_word_acc,0.833333
+qwen3_4b_fs,form:수입품 국문판,ghs_f1,0.872727
+qwen3_4b_fs,form:수입품 국문판,hcode_f1,0.981132
+qwen3_4b_fs,form:수입품 국문판,cas_f1,0.926316
+qwen3_4b_fs,form:수입품 국문판,pair_f1,0.905263
+qwen3_4b_fs,form:수입품 국문판,nocas_f1,0.000000
+qwen3_4b_fs,form:수입품 국문판,doc_exact_rate,0.388889
+qwen3_4b_fs,form:수입품 국문판,doc_exact_ext_rate,0.333333
+qwen3_4b_fs,form:수입품 국문판,fab_any_docs,1
+qwen3_4b_fs,form:수입품 국문판,misplace_ke_n,4
+qwen3_4b_fs,form:수입품 국문판,input_tokens_mean,4203.944444
+qwen3_4b_fs,form:수입품 국문판,gen_time_mean_s,6.241444
+qwen3_4b_fs,form:현행,n_docs,65
+qwen3_4b_fs,form:현행,parse_rate,1.000000
+qwen3_4b_fs,form:현행,schema_rate,0.846154
+qwen3_4b_fs,form:현행,product_name_acc,0.969231
+qwen3_4b_fs,form:현행,signal_word_acc,0.923077
+qwen3_4b_fs,form:현행,ghs_f1,0.925508
+qwen3_4b_fs,form:현행,hcode_f1,0.997753
+qwen3_4b_fs,form:현행,cas_f1,1.000000
+qwen3_4b_fs,form:현행,pair_f1,0.994595
+qwen3_4b_fs,form:현행,nocas_f1,0.928571
+qwen3_4b_fs,form:현행,doc_exact_rate,0.646154
+qwen3_4b_fs,form:현행,doc_exact_ext_rate,0.646154
+qwen3_4b_fs,form:현행,fab_any_docs,2
+qwen3_4b_fs,form:현행,misplace_ke_n,4
+qwen3_4b_fs,form:현행,input_tokens_mean,4086.830769
+qwen3_4b_fs,form:현행,gen_time_mean_s,6.052492
+qwen3_4b_fs,source:public,n_docs,45
+qwen3_4b_fs,source:public,parse_rate,1.000000
+qwen3_4b_fs,source:public,schema_rate,0.866667
+qwen3_4b_fs,source:public,product_name_acc,0.977778
+qwen3_4b_fs,source:public,signal_word_acc,0.888889
+qwen3_4b_fs,source:public,ghs_f1,0.914089
+qwen3_4b_fs,source:public,hcode_f1,0.992308
+qwen3_4b_fs,source:public,cas_f1,0.985075
+qwen3_4b_fs,source:public,pair_f1,0.985075
+qwen3_4b_fs,source:public,nocas_f1,0.603774
+qwen3_4b_fs,source:public,doc_exact_rate,0.600000
+qwen3_4b_fs,source:public,doc_exact_ext_rate,0.555556
+qwen3_4b_fs,source:public,fab_any_docs,1
+qwen3_4b_fs,source:public,misplace_ke_n,4
+qwen3_4b_fs,source:public,input_tokens_mean,4114.911111
+qwen3_4b_fs,source:public,gen_time_mean_s,6.251644
+qwen3_4b_fs,source:extra,n_docs,50
+qwen3_4b_fs,source:extra,parse_rate,0.960000
+qwen3_4b_fs,source:extra,schema_rate,0.740000
+qwen3_4b_fs,source:extra,product_name_acc,0.940000
+qwen3_4b_fs,source:extra,signal_word_acc,0.940000
+qwen3_4b_fs,source:extra,ghs_f1,0.931579
+qwen3_4b_fs,source:extra,hcode_f1,0.994764
+qwen3_4b_fs,source:extra,cas_f1,0.988235
+qwen3_4b_fs,source:extra,pair_f1,0.972549
+qwen3_4b_fs,source:extra,nocas_f1,0.666667
+qwen3_4b_fs,source:extra,doc_exact_rate,0.560000
+qwen3_4b_fs,source:extra,doc_exact_ext_rate,0.560000
+qwen3_4b_fs,source:extra,fab_any_docs,2
+qwen3_4b_fs,source:extra,misplace_ke_n,4
+qwen3_4b_fs,source:extra,input_tokens_mean,4084.160000
+qwen3_4b_fs,source:extra,gen_time_mean_s,6.160800
+qwen3_8b_fs,all,n_docs,95
+qwen3_8b_fs,all,parse_rate,1.000000
+qwen3_8b_fs,all,schema_rate,0.715789
+qwen3_8b_fs,all,product_name_acc,0.957895
+qwen3_8b_fs,all,signal_word_acc,0.915789
+qwen3_8b_fs,all,ghs_f1,0.902655
+qwen3_8b_fs,all,hcode_f1,1.000000
+qwen3_8b_fs,all,cas_f1,0.998110
+qwen3_8b_fs,all,pair_f1,0.986767
+qwen3_8b_fs,all,nocas_f1,0.857143
+qwen3_8b_fs,all,doc_exact_rate,0.547368
+qwen3_8b_fs,all,doc_exact_ext_rate,0.526316
+qwen3_8b_fs,all,fab_any_docs,3
+qwen3_8b_fs,all,misplace_ke_n,16
+qwen3_8b_fs,all,input_tokens_mean,4098.726316
+qwen3_8b_fs,all,gen_time_mean_s,10.645084
+qwen3_8b_fs,form:구서식,n_docs,12
+qwen3_8b_fs,form:구서식,parse_rate,1.000000
+qwen3_8b_fs,form:구서식,schema_rate,0.750000
+qwen3_8b_fs,form:구서식,product_name_acc,1.000000
+qwen3_8b_fs,form:구서식,signal_word_acc,1.000000
+qwen3_8b_fs,form:구서식,ghs_f1,0.950000
+qwen3_8b_fs,form:구서식,hcode_f1,1.000000
+qwen3_8b_fs,form:구서식,cas_f1,1.000000
+qwen3_8b_fs,form:구서식,pair_f1,1.000000
+qwen3_8b_fs,form:구서식,nocas_f1,0.750000
+qwen3_8b_fs,form:구서식,doc_exact_rate,0.500000
+qwen3_8b_fs,form:구서식,doc_exact_ext_rate,0.416667
+qwen3_8b_fs,form:구서식,fab_any_docs,0
+qwen3_8b_fs,form:구서식,misplace_ke_n,0
+qwen3_8b_fs,form:구서식,input_tokens_mean,4005.333333
+qwen3_8b_fs,form:구서식,gen_time_mean_s,11.700333
+qwen3_8b_fs,form:수입품 국문판,n_docs,18
+qwen3_8b_fs,form:수입품 국문판,parse_rate,1.000000
+qwen3_8b_fs,form:수입품 국문판,schema_rate,0.666667
+qwen3_8b_fs,form:수입품 국문판,product_name_acc,1.000000
+qwen3_8b_fs,form:수입품 국문판,signal_word_acc,0.888889
+qwen3_8b_fs,form:수입품 국문판,ghs_f1,0.717949
+qwen3_8b_fs,form:수입품 국문판,hcode_f1,1.000000
+qwen3_8b_fs,form:수입품 국문판,cas_f1,1.000000
+qwen3_8b_fs,form:수입품 국문판,pair_f1,0.960784
+qwen3_8b_fs,form:수입품 국문판,nocas_f1,0.000000
+qwen3_8b_fs,form:수입품 국문판,doc_exact_rate,0.388889
+qwen3_8b_fs,form:수입품 국문판,doc_exact_ext_rate,0.388889
+qwen3_8b_fs,form:수입품 국문판,fab_any_docs,2
+qwen3_8b_fs,form:수입품 국문판,misplace_ke_n,2
+qwen3_8b_fs,form:수입품 국문판,input_tokens_mean,4203.944444
+qwen3_8b_fs,form:수입품 국문판,gen_time_mean_s,10.340278
+qwen3_8b_fs,form:현행,n_docs,65
+qwen3_8b_fs,form:현행,parse_rate,1.000000
+qwen3_8b_fs,form:현행,schema_rate,0.723077
+qwen3_8b_fs,form:현행,product_name_acc,0.938462
+qwen3_8b_fs,form:현행,signal_word_acc,0.907692
+qwen3_8b_fs,form:현행,ghs_f1,0.938776
+qwen3_8b_fs,form:현행,hcode_f1,1.000000
+qwen3_8b_fs,form:현행,cas_f1,0.997290
+qwen3_8b_fs,form:현행,pair_f1,0.991870
+qwen3_8b_fs,form:현행,nocas_f1,0.960000
+qwen3_8b_fs,form:현행,doc_exact_rate,0.600000
+qwen3_8b_fs,form:현행,doc_exact_ext_rate,0.584615
+qwen3_8b_fs,form:현행,fab_any_docs,1
+qwen3_8b_fs,form:현행,misplace_ke_n,14
+qwen3_8b_fs,form:현행,input_tokens_mean,4086.830769
+qwen3_8b_fs,form:현행,gen_time_mean_s,10.534677
+qwen3_8b_fs,source:public,n_docs,45
+qwen3_8b_fs,source:public,parse_rate,1.000000
+qwen3_8b_fs,source:public,schema_rate,0.711111
+qwen3_8b_fs,source:public,product_name_acc,0.933333
+qwen3_8b_fs,source:public,signal_word_acc,0.888889
+qwen3_8b_fs,source:public,ghs_f1,0.878378
+qwen3_8b_fs,source:public,hcode_f1,1.000000
+qwen3_8b_fs,source:public,cas_f1,1.000000
+qwen3_8b_fs,source:public,pair_f1,1.000000
+qwen3_8b_fs,source:public,nocas_f1,0.888889
+qwen3_8b_fs,source:public,doc_exact_rate,0.488889
+qwen3_8b_fs,source:public,doc_exact_ext_rate,0.466667
+qwen3_8b_fs,source:public,fab_any_docs,2
+qwen3_8b_fs,source:public,misplace_ke_n,11
+qwen3_8b_fs,source:public,input_tokens_mean,4114.911111
+qwen3_8b_fs,source:public,gen_time_mean_s,10.549111
+qwen3_8b_fs,source:extra,n_docs,50
+qwen3_8b_fs,source:extra,parse_rate,1.000000
+qwen3_8b_fs,source:extra,schema_rate,0.720000
+qwen3_8b_fs,source:extra,product_name_acc,0.980000
+qwen3_8b_fs,source:extra,signal_word_acc,0.940000
+qwen3_8b_fs,source:extra,ghs_f1,0.921466
+qwen3_8b_fs,source:extra,hcode_f1,1.000000
+qwen3_8b_fs,source:extra,cas_f1,0.996109
+qwen3_8b_fs,source:extra,pair_f1,0.972763
+qwen3_8b_fs,source:extra,nocas_f1,0.666667
+qwen3_8b_fs,source:extra,doc_exact_rate,0.600000
+qwen3_8b_fs,source:extra,doc_exact_ext_rate,0.580000
+qwen3_8b_fs,source:extra,fab_any_docs,1
+qwen3_8b_fs,source:extra,misplace_ke_n,5
+qwen3_8b_fs,source:extra,input_tokens_mean,4084.160000
+qwen3_8b_fs,source:extra,gen_time_mean_s,10.731460
+qwen3_14b_fs,all,n_docs,95
+qwen3_14b_fs,all,parse_rate,0.978947
+qwen3_14b_fs,all,schema_rate,0.589474
+qwen3_14b_fs,all,product_name_acc,0.968421
+qwen3_14b_fs,all,signal_word_acc,0.936842
+qwen3_14b_fs,all,ghs_f1,0.928463
+qwen3_14b_fs,all,hcode_f1,0.981073
+qwen3_14b_fs,all,cas_f1,0.984674
+qwen3_14b_fs,all,pair_f1,0.973180
+qwen3_14b_fs,all,nocas_f1,0.904762
+qwen3_14b_fs,all,doc_exact_rate,0.505263
+qwen3_14b_fs,all,doc_exact_ext_rate,0.494737
+qwen3_14b_fs,all,fab_any_docs,3
+qwen3_14b_fs,all,misplace_ke_n,15
+qwen3_14b_fs,all,input_tokens_mean,4098.726316
+qwen3_14b_fs,all,gen_time_mean_s,18.954768
+qwen3_14b_fs,form:구서식,n_docs,12
+qwen3_14b_fs,form:구서식,parse_rate,1.000000
+qwen3_14b_fs,form:구서식,schema_rate,0.250000
+qwen3_14b_fs,form:구서식,product_name_acc,1.000000
+qwen3_14b_fs,form:구서식,signal_word_acc,1.000000
+qwen3_14b_fs,form:구서식,ghs_f1,0.966102
+qwen3_14b_fs,form:구서식,hcode_f1,1.000000
+qwen3_14b_fs,form:구서식,cas_f1,1.000000
+qwen3_14b_fs,form:구서식,pair_f1,1.000000
+qwen3_14b_fs,form:구서식,nocas_f1,0.875000
+qwen3_14b_fs,form:구서식,doc_exact_rate,0.166667
+qwen3_14b_fs,form:구서식,doc_exact_ext_rate,0.166667
+qwen3_14b_fs,form:구서식,fab_any_docs,0
+qwen3_14b_fs,form:구서식,misplace_ke_n,0
+qwen3_14b_fs,form:구서식,input_tokens_mean,4005.333333
+qwen3_14b_fs,form:구서식,gen_time_mean_s,20.178750
+qwen3_14b_fs,form:수입품 국문판,n_docs,18
+qwen3_14b_fs,form:수입품 국문판,parse_rate,0.944444
+qwen3_14b_fs,form:수입품 국문판,schema_rate,0.611111
+qwen3_14b_fs,form:수입품 국문판,product_name_acc,0.944444
+qwen3_14b_fs,form:수입품 국문판,signal_word_acc,0.833333
+qwen3_14b_fs,form:수입품 국문판,ghs_f1,0.770642
+qwen3_14b_fs,form:수입품 국문판,hcode_f1,0.981132
+qwen3_14b_fs,form:수입품 국문판,cas_f1,0.990099
+qwen3_14b_fs,form:수입품 국문판,pair_f1,0.950495
+qwen3_14b_fs,form:수입품 국문판,doc_exact_rate,0.444444
+qwen3_14b_fs,form:수입품 국문판,doc_exact_ext_rate,0.444444
+qwen3_14b_fs,form:수입품 국문판,fab_any_docs,0
+qwen3_14b_fs,form:수입품 국문판,misplace_ke_n,2
+qwen3_14b_fs,form:수입품 국문판,input_tokens_mean,4203.944444
+qwen3_14b_fs,form:수입품 국문판,gen_time_mean_s,17.992944
+qwen3_14b_fs,form:현행,n_docs,65
+qwen3_14b_fs,form:현행,parse_rate,0.984615
+qwen3_14b_fs,form:현행,schema_rate,0.646154
+qwen3_14b_fs,form:현행,product_name_acc,0.969231
+qwen3_14b_fs,form:현행,signal_word_acc,0.953846
+qwen3_14b_fs,form:현행,ghs_f1,0.958140
+qwen3_14b_fs,form:현행,hcode_f1,0.977064
+qwen3_14b_fs,form:현행,cas_f1,0.980716
+qwen3_14b_fs,form:현행,pair_f1,0.975207
+qwen3_14b_fs,form:현행,nocas_f1,0.923077
+qwen3_14b_fs,form:현행,doc_exact_rate,0.584615
+qwen3_14b_fs,form:현행,doc_exact_ext_rate,0.569231
+qwen3_14b_fs,form:현행,fab_any_docs,3
+qwen3_14b_fs,form:현행,misplace_ke_n,13
+qwen3_14b_fs,form:현행,input_tokens_mean,4086.830769
+qwen3_14b_fs,form:현행,gen_time_mean_s,18.995154
+qwen3_14b_fs,source:public,n_docs,45
+qwen3_14b_fs,source:public,parse_rate,1.000000
+qwen3_14b_fs,source:public,schema_rate,0.555556
+qwen3_14b_fs,source:public,product_name_acc,1.000000
+qwen3_14b_fs,source:public,signal_word_acc,0.933333
+qwen3_14b_fs,source:public,ghs_f1,0.895833
+qwen3_14b_fs,source:public,hcode_f1,1.000000
+qwen3_14b_fs,source:public,cas_f1,1.000000
+qwen3_14b_fs,source:public,pair_f1,1.000000
+qwen3_14b_fs,source:public,nocas_f1,0.944444
+qwen3_14b_fs,source:public,doc_exact_rate,0.444444
+qwen3_14b_fs,source:public,doc_exact_ext_rate,0.444444
+qwen3_14b_fs,source:public,fab_any_docs,2
+qwen3_14b_fs,source:public,misplace_ke_n,10
+qwen3_14b_fs,source:public,input_tokens_mean,4114.911111
+qwen3_14b_fs,source:public,gen_time_mean_s,18.478844
+qwen3_14b_fs,source:extra,n_docs,50
+qwen3_14b_fs,source:extra,parse_rate,0.960000
+qwen3_14b_fs,source:extra,schema_rate,0.620000
+qwen3_14b_fs,source:extra,product_name_acc,0.940000
+qwen3_14b_fs,source:extra,signal_word_acc,0.940000
+qwen3_14b_fs,source:extra,ghs_f1,0.953930
+qwen3_14b_fs,source:extra,hcode_f1,0.967742
+qwen3_14b_fs,source:extra,cas_f1,0.968000
+qwen3_14b_fs,source:extra,pair_f1,0.944000
+qwen3_14b_fs,source:extra,nocas_f1,0.666667
+qwen3_14b_fs,source:extra,doc_exact_rate,0.560000
+qwen3_14b_fs,source:extra,doc_exact_ext_rate,0.540000
+qwen3_14b_fs,source:extra,fab_any_docs,1
+qwen3_14b_fs,source:extra,misplace_ke_n,5
+qwen3_14b_fs,source:extra,input_tokens_mean,4084.160000
+qwen3_14b_fs,source:extra,gen_time_mean_s,19.383100
+qwen3_30b_a3b_fs,all,n_docs,95
+qwen3_30b_a3b_fs,all,parse_rate,0.989474
+qwen3_30b_a3b_fs,all,schema_rate,0.642105
+qwen3_30b_a3b_fs,all,product_name_acc,0.978947
+qwen3_30b_a3b_fs,all,signal_word_acc,0.957895
+qwen3_30b_a3b_fs,all,ghs_f1,0.929955
+qwen3_30b_a3b_fs,all,hcode_f1,0.998450
+qwen3_30b_a3b_fs,all,cas_f1,0.990476
+qwen3_30b_a3b_fs,all,pair_f1,0.979048
+qwen3_30b_a3b_fs,all,nocas_f1,0.833333
+qwen3_30b_a3b_fs,all,doc_exact_rate,0.526316
+qwen3_30b_a3b_fs,all,doc_exact_ext_rate,0.515789
+qwen3_30b_a3b_fs,all,fab_any_docs,1
+qwen3_30b_a3b_fs,all,misplace_ke_n,16
+qwen3_30b_a3b_fs,all,input_tokens_mean,4098.726316
+qwen3_30b_a3b_fs,all,gen_time_mean_s,5.993621
+qwen3_30b_a3b_fs,form:구서식,n_docs,12
+qwen3_30b_a3b_fs,form:구서식,parse_rate,1.000000
+qwen3_30b_a3b_fs,form:구서식,schema_rate,0.416667
+qwen3_30b_a3b_fs,form:구서식,product_name_acc,1.000000
+qwen3_30b_a3b_fs,form:구서식,signal_word_acc,1.000000
+qwen3_30b_a3b_fs,form:구서식,ghs_f1,0.871795
+qwen3_30b_a3b_fs,form:구서식,hcode_f1,1.000000
+qwen3_30b_a3b_fs,form:구서식,cas_f1,0.982456
+qwen3_30b_a3b_fs,form:구서식,pair_f1,0.982456
+qwen3_30b_a3b_fs,form:구서식,nocas_f1,0.823529
+qwen3_30b_a3b_fs,form:구서식,doc_exact_rate,0.333333
+qwen3_30b_a3b_fs,form:구서식,doc_exact_ext_rate,0.250000
+qwen3_30b_a3b_fs,form:구서식,fab_any_docs,0
+qwen3_30b_a3b_fs,form:구서식,misplace_ke_n,0
+qwen3_30b_a3b_fs,form:구서식,input_tokens_mean,4005.333333
+qwen3_30b_a3b_fs,form:구서식,gen_time_mean_s,6.485917
+qwen3_30b_a3b_fs,form:수입품 국문판,n_docs,18
+qwen3_30b_a3b_fs,form:수입품 국문판,parse_rate,1.000000
+qwen3_30b_a3b_fs,form:수입품 국문판,schema_rate,0.777778
+qwen3_30b_a3b_fs,form:수입품 국문판,product_name_acc,1.000000
+qwen3_30b_a3b_fs,form:수입품 국문판,signal_word_acc,0.888889
+qwen3_30b_a3b_fs,form:수입품 국문판,ghs_f1,0.882883
+qwen3_30b_a3b_fs,form:수입품 국문판,hcode_f1,1.000000
+qwen3_30b_a3b_fs,form:수입품 국문판,cas_f1,0.969697
+qwen3_30b_a3b_fs,form:수입품 국문판,pair_f1,0.929293
+qwen3_30b_a3b_fs,form:수입품 국문판,nocas_f1,0.000000
+qwen3_30b_a3b_fs,form:수입품 국문판,doc_exact_rate,0.555556
+qwen3_30b_a3b_fs,form:수입품 국문판,doc_exact_ext_rate,0.555556
+qwen3_30b_a3b_fs,form:수입품 국문판,fab_any_docs,0
+qwen3_30b_a3b_fs,form:수입품 국문판,misplace_ke_n,3
+qwen3_30b_a3b_fs,form:수입품 국문판,input_tokens_mean,4203.944444
+qwen3_30b_a3b_fs,form:수입품 국문판,gen_time_mean_s,5.982167
+qwen3_30b_a3b_fs,form:현행,n_docs,65
+qwen3_30b_a3b_fs,form:현행,parse_rate,0.984615
+qwen3_30b_a3b_fs,form:현행,schema_rate,0.646154
+qwen3_30b_a3b_fs,form:현행,product_name_acc,0.969231
+qwen3_30b_a3b_fs,form:현행,signal_word_acc,0.969231
+qwen3_30b_a3b_fs,form:현행,ghs_f1,0.957111
+qwen3_30b_a3b_fs,form:현행,hcode_f1,0.997753
+qwen3_30b_a3b_fs,form:현행,cas_f1,0.997290
+qwen3_30b_a3b_fs,form:현행,pair_f1,0.991870
+qwen3_30b_a3b_fs,form:현행,nocas_f1,0.928571
+qwen3_30b_a3b_fs,form:현행,doc_exact_rate,0.553846
+qwen3_30b_a3b_fs,form:현행,doc_exact_ext_rate,0.553846
+qwen3_30b_a3b_fs,form:현행,fab_any_docs,1
+qwen3_30b_a3b_fs,form:현행,misplace_ke_n,13
+qwen3_30b_a3b_fs,form:현행,input_tokens_mean,4086.830769
+qwen3_30b_a3b_fs,form:현행,gen_time_mean_s,5.905908
+qwen3_30b_a3b_fs,source:public,n_docs,45
+qwen3_30b_a3b_fs,source:public,parse_rate,1.000000
+qwen3_30b_a3b_fs,source:public,schema_rate,0.622222
+qwen3_30b_a3b_fs,source:public,product_name_acc,1.000000
+qwen3_30b_a3b_fs,source:public,signal_word_acc,0.955556
+qwen3_30b_a3b_fs,source:public,ghs_f1,0.927336
+qwen3_30b_a3b_fs,source:public,hcode_f1,1.000000
+qwen3_30b_a3b_fs,source:public,cas_f1,0.985075
+qwen3_30b_a3b_fs,source:public,pair_f1,0.985075
+qwen3_30b_a3b_fs,source:public,nocas_f1,0.850000
+qwen3_30b_a3b_fs,source:public,doc_exact_rate,0.533333
+qwen3_30b_a3b_fs,source:public,doc_exact_ext_rate,0.511111
+qwen3_30b_a3b_fs,source:public,fab_any_docs,1
+qwen3_30b_a3b_fs,source:public,misplace_ke_n,10
+qwen3_30b_a3b_fs,source:public,input_tokens_mean,4114.911111
+qwen3_30b_a3b_fs,source:public,gen_time_mean_s,5.968133
+qwen3_30b_a3b_fs,source:extra,n_docs,50
+qwen3_30b_a3b_fs,source:extra,parse_rate,0.980000
+qwen3_30b_a3b_fs,source:extra,schema_rate,0.660000
+qwen3_30b_a3b_fs,source:extra,product_name_acc,0.960000
+qwen3_30b_a3b_fs,source:extra,signal_word_acc,0.960000
+qwen3_30b_a3b_fs,source:extra,ghs_f1,0.931937
+qwen3_30b_a3b_fs,source:extra,hcode_f1,0.997389
+qwen3_30b_a3b_fs,source:extra,cas_f1,0.996109
+qwen3_30b_a3b_fs,source:extra,pair_f1,0.972763
+qwen3_30b_a3b_fs,source:extra,nocas_f1,0.750000
+qwen3_30b_a3b_fs,source:extra,doc_exact_rate,0.520000
+qwen3_30b_a3b_fs,source:extra,doc_exact_ext_rate,0.520000
+qwen3_30b_a3b_fs,source:extra,fab_any_docs,0
+qwen3_30b_a3b_fs,source:extra,misplace_ke_n,6
+qwen3_30b_a3b_fs,source:extra,input_tokens_mean,4084.160000
+qwen3_30b_a3b_fs,source:extra,gen_time_mean_s,6.016560
+qwen3_32b_fs,all,n_docs,95
+qwen3_32b_fs,all,parse_rate,0.989474
+qwen3_32b_fs,all,schema_rate,0.673684
+qwen3_32b_fs,all,product_name_acc,0.978947
+qwen3_32b_fs,all,signal_word_acc,0.968421
+qwen3_32b_fs,all,ghs_f1,0.940299
+qwen3_32b_fs,all,hcode_f1,0.996894
+qwen3_32b_fs,all,cas_f1,0.998110
+qwen3_32b_fs,all,pair_f1,0.994329
+qwen3_32b_fs,all,nocas_f1,0.904762
+qwen3_32b_fs,all,doc_exact_rate,0.578947
+qwen3_32b_fs,all,doc_exact_ext_rate,0.557895
+qwen3_32b_fs,all,fab_any_docs,2
+qwen3_32b_fs,all,misplace_ke_n,17
+qwen3_32b_fs,all,input_tokens_mean,4098.726316
+qwen3_32b_fs,all,gen_time_mean_s,23.617011
+qwen3_32b_fs,form:구서식,n_docs,12
+qwen3_32b_fs,form:구서식,parse_rate,1.000000
+qwen3_32b_fs,form:구서식,schema_rate,0.416667
+qwen3_32b_fs,form:구서식,product_name_acc,1.000000
+qwen3_32b_fs,form:구서식,signal_word_acc,1.000000
+qwen3_32b_fs,form:구서식,ghs_f1,0.898305
+qwen3_32b_fs,form:구서식,hcode_f1,1.000000
+qwen3_32b_fs,form:구서식,cas_f1,1.000000
+qwen3_32b_fs,form:구서식,pair_f1,1.000000
+qwen3_32b_fs,form:구서식,nocas_f1,0.875000
+qwen3_32b_fs,form:구서식,doc_exact_rate,0.416667
+qwen3_32b_fs,form:구서식,doc_exact_ext_rate,0.333333
+qwen3_32b_fs,form:구서식,fab_any_docs,0
+qwen3_32b_fs,form:구서식,misplace_ke_n,0
+qwen3_32b_fs,form:구서식,input_tokens_mean,4005.333333
+qwen3_32b_fs,form:구서식,gen_time_mean_s,25.343250
+qwen3_32b_fs,form:수입품 국문판,n_docs,18
+qwen3_32b_fs,form:수입품 국문판,parse_rate,0.944444
+qwen3_32b_fs,form:수입품 국문판,schema_rate,0.722222
+qwen3_32b_fs,form:수입품 국문판,product_name_acc,0.944444
+qwen3_32b_fs,form:수입품 국문판,signal_word_acc,0.833333
+qwen3_32b_fs,form:수입품 국문판,ghs_f1,0.918919
+qwen3_32b_fs,form:수입품 국문판,hcode_f1,0.981132
+qwen3_32b_fs,form:수입품 국문판,cas_f1,0.990099
+qwen3_32b_fs,form:수입품 국문판,pair_f1,0.970297
+qwen3_32b_fs,form:수입품 국문판,doc_exact_rate,0.555556
+qwen3_32b_fs,form:수입품 국문판,doc_exact_ext_rate,0.555556
+qwen3_32b_fs,form:수입품 국문판,fab_any_docs,0
+qwen3_32b_fs,form:수입품 국문판,misplace_ke_n,2
+qwen3_32b_fs,form:수입품 국문판,input_tokens_mean,4203.944444
+qwen3_32b_fs,form:수입품 국문판,gen_time_mean_s,23.370278
+qwen3_32b_fs,form:현행,n_docs,65
+qwen3_32b_fs,form:현행,parse_rate,1.000000
+qwen3_32b_fs,form:현행,schema_rate,0.707692
+qwen3_32b_fs,form:현행,product_name_acc,0.984615
+qwen3_32b_fs,form:현행,signal_word_acc,1.000000
+qwen3_32b_fs,form:현행,ghs_f1,0.956916
+qwen3_32b_fs,form:현행,hcode_f1,1.000000
+qwen3_32b_fs,form:현행,cas_f1,1.000000
+qwen3_32b_fs,form:현행,pair_f1,1.000000
+qwen3_32b_fs,form:현행,nocas_f1,0.923077
+qwen3_32b_fs,form:현행,doc_exact_rate,0.615385
+qwen3_32b_fs,form:현행,doc_exact_ext_rate,0.600000
+qwen3_32b_fs,form:현행,fab_any_docs,2
+qwen3_32b_fs,form:현행,misplace_ke_n,15
+qwen3_32b_fs,form:현행,input_tokens_mean,4086.830769
+qwen3_32b_fs,form:현행,gen_time_mean_s,23.366646
+qwen3_32b_fs,source:public,n_docs,45
+qwen3_32b_fs,source:public,parse_rate,1.000000
+qwen3_32b_fs,source:public,schema_rate,0.622222
+qwen3_32b_fs,source:public,product_name_acc,1.000000
+qwen3_32b_fs,source:public,signal_word_acc,0.977778
+qwen3_32b_fs,source:public,ghs_f1,0.907216
+qwen3_32b_fs,source:public,hcode_f1,1.000000
+qwen3_32b_fs,source:public,cas_f1,1.000000
+qwen3_32b_fs,source:public,pair_f1,1.000000
+qwen3_32b_fs,source:public,nocas_f1,0.944444
+qwen3_32b_fs,source:public,doc_exact_rate,0.533333
+qwen3_32b_fs,source:public,doc_exact_ext_rate,0.511111
+qwen3_32b_fs,source:public,fab_any_docs,1
+qwen3_32b_fs,source:public,misplace_ke_n,7
+qwen3_32b_fs,source:public,input_tokens_mean,4114.911111
+qwen3_32b_fs,source:public,gen_time_mean_s,23.548267
+qwen3_32b_fs,source:extra,n_docs,50
+qwen3_32b_fs,source:extra,parse_rate,0.980000
+qwen3_32b_fs,source:extra,schema_rate,0.720000
+qwen3_32b_fs,source:extra,product_name_acc,0.960000
+qwen3_32b_fs,source:extra,signal_word_acc,0.960000
+qwen3_32b_fs,source:extra,ghs_f1,0.965699
+qwen3_32b_fs,source:extra,hcode_f1,0.994764
+qwen3_32b_fs,source:extra,cas_f1,0.996109
+qwen3_32b_fs,source:extra,pair_f1,0.988327
+qwen3_32b_fs,source:extra,nocas_f1,0.666667
+qwen3_32b_fs,source:extra,doc_exact_rate,0.620000
+qwen3_32b_fs,source:extra,doc_exact_ext_rate,0.600000
+qwen3_32b_fs,source:extra,fab_any_docs,1
+qwen3_32b_fs,source:extra,misplace_ke_n,10
+qwen3_32b_fs,source:extra,input_tokens_mean,4084.160000
+qwen3_32b_fs,source:extra,gen_time_mean_s,23.678880

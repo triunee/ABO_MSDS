@@ -27,9 +27,11 @@ PDF ─▶ core/ 텍스트 추출(1~3항 절단 · P문구 제거) ─▶ 프롬
 | 그룹 CV (공개) | 45건 · 17그룹 | r1 vs base_fs | +0.156 [+0.000, +0.270] | 구간 하한이 0이라 개선을 확인하지 못함(seed 43 재학습은 [−0.042, +0.316]) | `cv/report.md` |
 | 새 test (외부) | 50건 · 35그룹 | r1 vs base_fs | −0.004 [−0.105, +0.095] | few-shot과의 차이를 확인하지 못함. 입력 토큰 0.43배 | `cv/newtest/report.md` |
 | **Case A CV** | **95건 · 52그룹** | **r4_bf16 vs base_fs** | **+0.053 [−0.049, +0.159]** | **개선을 확인하지 못함.** 악화 불허 필드 하락 없음, 입력 토큰 0.43배 | `cv/cv95/` |
+| 체급 비교 (Few-shot) | 95건 · 52그룹 | 8B · 14B · 30B-A3B · 32B vs 4B | 최대 +0.000 [−0.138, +0.159] (32B) | 4종 모두 개선을 확인하지 못함. 체급이 클수록 스키마 준수율 하락 | `cv/scale/` |
 
 - **"확인하지 못함"은 동등하다는 뜻이 아닙니다.** 판정 기준은 결과를 보기 전에 사전 등록했습니다(`cv/prereg_*.md`).
 - **Case A(95건, 승 13 · 패 8 · 무 74):** 스키마 준수율이 0.811 → 0.926, 파싱률이 0.979 → 0.989(Guided Decoding을 쓰면 1.000)로 올랐습니다. 반면 구서식 12건에서는 주지표가 0.417 → 0.167로 떨어졌습니다. 외부 50건은 개발자 본인이 라벨링했고, 오류 경향을 본 뒤 설계했으므로 미노출 시험이 아닙니다. 미노출 확인용 holdout 17건(`cv/holdout/`)은 아직 열지 않았습니다.
+- **체급 비교(같은 95건, Qwen3 few-shot, 사전 등록 `cv/prereg_scale.md`):** 4B → 8B → 14B → 30B-A3B(FP8) → 32B(FP8)로 키워도 주지표는 0.547 → 0.484~0.547로 4B를 넘지 못했고, 스키마 준수율은 0.800 → 0.589~0.716으로 떨어졌습니다. CAS 없는 성분(`nocas_f1`) · 신호어는 나아졌습니다. 병목이 체급 하나가 아니라고 보고, 추가 학습 없이 4B `r4_bf16_full`로 시연 · MCP 연동을 마무리했습니다(`report/decisions.md` 2026-12-21).
 
 **서빙 측정** (RTX 4090, val 10건, 워커 1개, `report/bench_serving.md`)
 
@@ -88,7 +90,7 @@ ABO_MSDS/
 ├── data/                        # [데 · 규] labels/ (train · val 정답), text/, splits.csv, sources.csv
 ├── pipeline/                    # [데] 증강 · JSONL · 학습(train_qlora.py) · 병합(merge_bf16.py), configs/
 ├── eval/                        # [평] 추론 · 채점 · 짝 비교 · 봉인 · 그룹 교차검증(cv.py)
-├── cv/                          # 교차검증 · 새 test · Case A(cv95/) 결과와 사전 등록, holdout 봉인 목록
+├── cv/                          # 교차검증 · 새 test · Case A(cv95/) · 체급 비교(scale/) 결과와 사전 등록, holdout 봉인 목록
 ├── app/                         # [평] FastAPI · 작업 큐 · 워커 · DB · 모델 백엔드 · MCP 서버, rules/ [규] Rule Engine, rag/
 ├── web/                         # [프] 검토 화면 (Vite + React)
 ├── compose*.yaml · Dockerfile   # 배포(가짜 모델 / transformers GPU / vLLM)
