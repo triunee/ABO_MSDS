@@ -58,7 +58,7 @@ flowchart LR
     R --> W[app.worker<br/>추출 워커]
     API <--> DB[(SQLite 또는<br/>PostgreSQL)]
     W --> DB
-    W --> B[app.backends<br/>transformers · vLLM · 가짜 모델]
+    W --> B[app.backends<br/>transformers · vLLM]
     B --> M[Qwen3-4B + LoRA]
 ```
 
@@ -75,7 +75,6 @@ flowchart LR
 ```
 
 - 출력 스키마의 단일 기준은 `src/schema.py`입니다. 정답 라벨과 모델 출력을 같은 검사기로 봅니다.
-- 추론 백엔드는 환경 변수 `MSDS_BACKEND`로 고릅니다. 가짜 모델로 GPU 없이 전체 흐름을 시험합니다.
 
 ## 기능
 
@@ -207,7 +206,7 @@ Python 3.12 · Qwen3-4B · LoRA/QLoRA(PEFT) · transformers · vLLM · FastAPI �
 
 ## 실행
 
-가짜 모델로 전체 화면을 켭니다. GPU는 필요 없습니다.
+GPU 없이 전체 화면과 처리 흐름을 확인하는 데모 모드입니다. 추출 결과는 예시이며, 실제 추출은 GPU 서버에 모델을 연결해 씁니다.
 
 ```bash
 cp .env.example .env                     # POSTGRES_PASSWORD를 정합니다
