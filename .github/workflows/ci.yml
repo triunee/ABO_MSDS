@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   python:
-    name: 파이썬 시험 · 라벨 · 분할
+    name: Python tests, labels & splits
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
@@ -45,12 +45,13 @@ jobs:
           cache-dependency-path: |
             requirements-cpu.txt
             requirements-mcp.txt
-      - run: pip install -r requirements-cpu.txt -r requirements-mcp.txt
-      - name: 정답 라벨 스키마 검사
+      - name: Install Python dependencies
+        run: pip install -r requirements-cpu.txt -r requirements-mcp.txt
+      - name: Validate label schema
         run: python3 scripts/validate_labels.py data/labels
-      - name: 분할 규칙 검사
+      - name: Check train/val split rules
         run: python3 scripts/check_splits.py --labels data/labels --final
-      - name: 시험(파일마다 따로 실행, 실패해도 끝까지 돈다)
+      - name: Run Python tests
         run: |
           failed=()
           for f in test/test_*.py tests/test_*.py; do
@@ -59,10 +60,10 @@ jobs:
             echo "::endgroup::"
           done
           if (( ${#failed[@]} )); then
-            echo "::error::실패한 시험: ${failed[*]}"
+            echo "::error::Failed tests: ${failed[*]}"
             exit 1
           fi
-      - name: DB를 쓰는 시험을 PostgreSQL에서 한 번 더
+      - name: Re-run DB tests on PostgreSQL
         if: ${{ !cancelled() }}
         env:
           MSDS_TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/msds_fake
@@ -75,22 +76,23 @@ jobs:
             echo "::endgroup::"
           done
           if (( ${#failed[@]} )); then
-            echo "::error::PostgreSQL에서 실패한 시험: ${failed[*]}"
+            echo "::error::Failed tests on PostgreSQL: ${failed[*]}"
             exit 1
           fi
 
   compose:
-    name: Compose로 켜서 확인(가짜 모델)
+    name: Docker Compose integration (mock model)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: python3 test/compose_check.py
+      - name: Run stack and check failure recovery
+        run: python3 test/compose_check.py
 
   web:
-    name: 화면 시험 · 빌드
+    name: Web tests & build
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -102,6 +104,9 @@ jobs:
           node-version: "24"
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: npm --prefix web ci
-      - run: node --test web/src/workspace/model.test.js
-      - run: npm --prefix web run build
+      - name: Install web dependencies
+        run: npm --prefix web ci
+      - name: Run web tests
+        run: node --test web/src/workspace/model.test.js
+      - name: Build web
+        run: npm --prefix web run build
