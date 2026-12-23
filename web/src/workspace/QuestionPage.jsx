@@ -86,7 +86,7 @@ export default function QuestionPage() {
   return <main id="main" className="question-page">
     <header className="workspace-page-header question-heading">
       <div className="workspace-page-heading"><span className="workspace-page-eyebrow"><Icon name="sparkle" />근거 기반 안전 질의</span><h1 className="workspace-page-title">MSDS 질의</h1><p className="workspace-page-support">등록된 MSDS 1~16항에서 근거를 검색해 답변합니다. 근거가 없으면 추측하지 않습니다.</p></div>
-      <span className="question-model-badge"><span className="question-live-dot" />Ollama · LangGraph</span>
+      <span className="question-model-badge">Ollama · LangGraph</span>
     </header>
 
     <div className="question-content">

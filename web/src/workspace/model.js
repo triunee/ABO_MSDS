@@ -1,7 +1,6 @@
 export const ROUTES = { review: "문서 검토", documents: "문서 목록", question: "MSDS 질의", data: "데이터", compare: "실험 비교" };
 export const current = state => state.documents.find(doc => doc.id === state.selectedId) || state.documents[0];
 export const count = doc => doc.confirmed_fields.length;
-export const status = doc => doc.pending_extraction ? "추출 대기" : count(doc) === 5 ? "확정" : count(doc) > 1 ? "검토 필요" : "미확정";
 
 // Rule Engine의 OK는 정답과의 일치 판정이 아니다.
 // source_kind "section"은 값이 없어 항목 제목 줄만 보여 준 것이라, 값(자료없음 · 해당없음 판정)을 확인해 주는 근거가 아니다.
@@ -9,16 +8,8 @@ const hasValueEvidence = rule => Boolean(rule?.source_text?.trim()) && rule.sour
 
 export function canConfirmMatched(doc, key) {
   const rule = doc.rule_results?.[key];
-  return rule?.review_status === "OK" && hasValueEvidence(rule) &&
+  return rule?.review_status === "OK" && hasValueEvidence(rule) && !listedButEmpty(doc, key) &&
     !doc.pending_extraction && !doc.confirmed_fields.includes(key) && !doc.reviews?.[key];
-}
-
-export function reviewBadge(rule, reviewed = false, warning = false) {
-  if (reviewed) return { label: "담당자 확인", tone: "confirmed" };
-  if (warning) return { label: "원문 확인 필요", tone: "warning" };
-  if (rule?.review_status && rule.review_status !== "OK") return { label: "검토 필요", tone: "warning" };
-  if (rule?.review_status === "OK" && hasValueEvidence(rule)) return { label: "원문일치", tone: "passed" };
-  return { label: rule?.review_status === "OK" ? "근거 확인 필요" : "대조 대기", tone: "pending" };
 }
 
 export function effective(doc) {
@@ -29,6 +20,62 @@ export function effective(doc) {
   }
   return extraction;
 }
+
+// ---- 필드별 검토 상태(화면 안내용). Rule Engine 판정값은 바꾸지 않는다
+const FIELD_KEYS = ["product_name", "ingredients", "ghs_classification", "signal_word", "hazard_statements"];
+export const FIELD_STATE = { done: "확정됨", warn: "확인 필요", check: "직접 확인", ok: "원문에서 찾음" };
+
+// 원문에 "기재"라고 표시했는데 목록이 빈 모순
+export function listedButEmpty(doc, key) {
+  const review = doc.reviews?.[key];
+  const value = review ? review.confirmed_value : doc.extraction?.[key];
+  return Array.isArray(value) && !value.length && (review?.list_status || doc.extraction?.list_status?.[key]) === "기재";
+}
+
+export function fieldState(doc, key) {
+  if (doc.confirmed_fields.includes(key)) return "done";
+  const rule = doc.rule_results?.[key];
+  if (listedButEmpty(doc, key) || (rule?.review_status && rule.review_status !== "OK")) return "warn";
+  return rule?.review_status === "OK" && hasValueEvidence(rule) ? "ok" : "check";
+}
+
+export const warningCount = doc => FIELD_KEYS.filter(key => fieldState(doc, key) === "warn").length;
+
+// 먼저 볼 필드: 확인 필요 → 직접 확인 → 원문에서 찾음
+export function firstToReview(doc) {
+  for (const wanted of ["warn", "check", "ok"]) {
+    const key = FIELD_KEYS.find(field => fieldState(doc, field) === wanted);
+    if (key) return key;
+  }
+  return FIELD_KEYS[0];
+}
+
+export const evidencePage = (doc, key) => doc?.reviews?.[key]?.evidence?.page || doc?.rule_results?.[key]?.page || 1;
+
+export const DOCUMENT_STATUS = { "확인 필요": "warn", "검토 전": "check", "검토 중": "ok", "검토 완료": "done", "추출 대기": "check" };
+export function status(doc) {
+  if (doc.pending_extraction) return "추출 대기";
+  if (count(doc) === 5) return "검토 완료";
+  if (warningCount(doc)) return "확인 필요";
+  return count(doc) ? "검토 중" : "검토 전";
+}
+
+const LIST_ITEM = { ingredients: "성분", ghs_classification: "분류", hazard_statements: "문구" };
+const ITEM_PART = { chemical_name: "성분명", cas_number: "CAS 번호", ke_number: "KE 번호", content: "함유량", hazard_class: "분류명", category: "구분", code: "H코드", text: "문구" };
+
+// 검사 사유를 화면 문구로. 스키마 오류("ingredients.3.ke_number: Value error, …: '값'")만 풀어 쓰고 나머지는 그대로 둔다
+export function reviewReasons(doc, key) {
+  const reasons = (doc.rule_results?.[key]?.messages || []).map(message => {
+    const match = /^(\w+)\.(\d+)\.(\w+): .*?: '(.*)'$/s.exec(message);
+    if (!match || !LIST_ITEM[match[1]] || !ITEM_PART[match[3]]) return message;
+    return `${Number(match[2]) + 1}번째 ${LIST_ITEM[match[1]]}의 ${ITEM_PART[match[3]]} 형식을 확인하세요: ${match[4] || "빈 값"}`;
+  });
+  if (listedButEmpty(doc, key)) reasons.unshift("원문에 내용이 있다고 표시됐지만 추출된 값이 없습니다. 원문을 보고 값을 추가하거나 원문 상태를 바꿔 주세요.");
+  return reasons;
+}
+
+// 값이 없는 CAS 칸. 원문에 없는 것인지 모델이 놓친 것인지는 담당자가 확정하기 전에는 알 수 없다
+export const casLabel = (doc, item) => item.cas_number || (item.is_substitute_data ? "영업비밀" : doc.confirmed_fields.includes("ingredients") ? "없음" : "추출 안 됨");
 
 export function filteredDocuments(state) {
   const query = state.query.trim().toLocaleLowerCase();
@@ -88,8 +135,8 @@ export function downloadDocuments(documents) {
 }
 
 export function validateList(key, value, sourceStatus) {
-  if (!Array.isArray(value)) throw new Error('JSON 배열 형태로 입력해 주세요.');
-  if ((sourceStatus === '기재') !== (value.length > 0)) throw new Error('기재 상태에는 항목이 필요하며, 자료없음·해당없음은 빈 배열이어야 합니다.');
+  if (!Array.isArray(value)) throw new Error('목록 형태의 값이 필요합니다.');
+  if ((sourceStatus === '기재') !== (value.length > 0)) throw new Error(sourceStatus === '기재' ? '원문 상태가 기재이면 항목이 하나 이상 필요합니다. 원문에 없으면 상태를 자료없음이나 해당없음으로 바꿔 주세요.' : `원문 상태가 ${sourceStatus}이면 항목을 모두 삭제해 주세요.`);
   const schemas = { ingredients: ['chemical_name', 'cas_number', 'ke_number', 'content', 'is_substitute_data'], ghs_classification: ['hazard_class', 'category'], hazard_statements: ['code', 'text'] };
   for (const item of value) {
     const keys = schemas[key];
@@ -99,15 +146,15 @@ export function validateList(key, value, sourceStatus) {
       else if (value !== null && typeof value !== 'string') throw new Error(`${field}는 문자열 또는 null이어야 합니다.`);
     }
     const required = key === 'ingredients' ? 'chemical_name' : key === 'ghs_classification' ? 'hazard_class' : 'text';
-    if (typeof item[required] !== 'string' || !item[required].trim()) throw new Error(`${required}를 입력해 주세요.`);
+    if (typeof item[required] !== 'string' || !item[required].trim()) throw new Error(`${value.indexOf(item) + 1}번째 행의 ${ITEM_PART[required]} 칸을 입력해 주세요.`);
     if (item.cas_number !== undefined && item.cas_number !== null) {
       const match = /^(\d{2,7})-(\d{2})-(\d)$/.exec(item.cas_number);
-      if (!match || [...(match[1] + match[2])].reverse().reduce((sum, digit, i) => sum + Number(digit) * (i + 1), 0) % 10 !== Number(match[3])) throw new Error('CAS 번호의 형식 또는 검증숫자가 올바르지 않습니다.');
+      if (!match || [...(match[1] + match[2])].reverse().reduce((sum, digit, i) => sum + Number(digit) * (i + 1), 0) % 10 !== Number(match[3])) throw new Error(`${value.indexOf(item) + 1}번째 행의 CAS 번호 형식 또는 검증숫자가 올바르지 않습니다.`);
     }
-    if (item.is_substitute_data && item.cas_number !== null) throw new Error('영업비밀 성분의 CAS 번호는 null이어야 합니다.');
-    if (item.ke_number != null && !/^KE-\d{5}$/.test(item.ke_number)) throw new Error('KE 번호는 KE-00000 형식이어야 합니다.');
-    if (item.code != null && !/^H\d{3}[A-Za-z]{0,2}(\+H\d{3}[A-Za-z]{0,2})*$/.test(item.code)) throw new Error('H코드 형식을 확인해 주세요.');
-    if (item.category != null && !/^구분 \d[A-C]?$/.test(item.category) && !['액화가스', '압축가스', '냉동액화가스', '용해가스'].includes(item.category)) throw new Error('구분은 구분 3, 구분 1A 또는 가스 상태명으로 입력해 주세요.');
+    if (item.is_substitute_data && item.cas_number !== null) throw new Error('영업비밀 성분은 CAS 번호를 비워 두세요.');
+    if (item.ke_number != null && !/^KE-\d{5}$/.test(item.ke_number)) throw new Error(`${value.indexOf(item) + 1}번째 행의 KE 번호는 KE-00000 형식이어야 합니다. 다른 번호이면 칸을 비워 두세요.`);
+    if (item.code != null && !/^H\d{3}[A-Za-z]{0,2}(\+H\d{3}[A-Za-z]{0,2})*$/.test(item.code)) throw new Error(`${value.indexOf(item) + 1}번째 행의 H코드 형식을 확인해 주세요.`);
+    if (item.category != null && !/^구분 \d[A-C]?$/.test(item.category) && !['액화가스', '압축가스', '냉동액화가스', '용해가스'].includes(item.category)) throw new Error(`${value.indexOf(item) + 1}번째 행의 구분은 구분 3, 구분 1A 또는 가스 상태명으로 입력해 주세요.`);
   }
 }
 
