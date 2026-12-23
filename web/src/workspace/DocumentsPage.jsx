@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FIELD_DEFS, NO_OWNER, TEAM } from "./data.js";
-import { count, effective, filteredDocuments, isActiveJob, jobStatus, workerNotice } from "./model.js";
+import { DOCUMENT_STATUS, count, effective, filteredDocuments, isActiveJob, jobStatus, workerNotice } from "./model.js";
 import { useWorkspace } from "./WorkspaceContext.jsx";
 import { Badge, Button, FieldValue, Icon, Options } from "./ui.jsx";
 
@@ -21,8 +21,8 @@ function DocumentDetail({ doc, onClose }) {
   return <aside className="document-list-detail panel" aria-label="선택한 문서 정보">
     <div className="document-list-detail-heading"><div><span>선택한 문서</span><h2>문서 정보</h2></div><button type="button" className="icon-button" aria-label="문서 정보 닫기" onClick={onClose}><Icon name="close" /></button></div>
     <div className="document-list-detail-body">
-      <strong className="document-list-detail-name">{doc.file_name}</strong>
-      <p className="document-list-detail-product">{data.product_name.value || "제품명 미확인"}</p>
+      <strong className="document-list-detail-name">{data.product_name.value || "제품명 미확인"}</strong>
+      <p className="document-list-detail-product">{doc.file_name}{doc.model_name ? ` · ${doc.model_name}` : ""}</p>
       <dl>
         <div><dt>공급자</dt><dd>{data.supplier.company_name || "—"}</dd></div>
         <div><dt>상태</dt><dd><Badge doc={doc} /></dd></div>
@@ -64,7 +64,7 @@ export default function DocumentsPage() {
   const filters = [
     ["supplier", "제조사 필터", suppliers, "제조사 전체"],
     ["language", "언어 필터", ["한국어", "영어", "미확인"], "언어 전체"],
-    ["status", "상태 필터", ["확정", "검토 필요", "미확정", "추출 대기"], "상태 전체"],
+    ["status", "상태 필터", Object.keys(DOCUMENT_STATUS), "상태 전체"],
     ["split", "데이터 분할 필터", [...new Set(state.documents.map(doc => doc.split).filter(Boolean))], "Split 전체"],
   ];
   const allChecked = Boolean(docs.length && docs.every(doc => state.checked.has(doc.id)));
@@ -92,13 +92,13 @@ export default function DocumentsPage() {
       </div></div>
       <div className="table-scroll" role="region" aria-label="문서 목록 표" tabIndex={0}><table className="document-table" style={{ minWidth: tableMinWidth }}>
         <thead><tr><th className="checkbox-cell"><input type="checkbox" id="check-all" aria-label="검색 결과 전체 선택" checked={allChecked} disabled={!docs.length} ref={element => { if (element) element.indeterminate = !allChecked && docs.some(doc => state.checked.has(doc.id)); }} onChange={event => { const checked = event.target.checked; update(next => { docs.forEach(doc => checked ? next.checked.add(doc.id) : next.checked.delete(doc.id)); }); }} /></th>
-          <th>문서 / 제품명</th><th>공급자</th><th>상태</th><th>검토 진행</th><th>최근 수정</th>{state.columns.submission && <th className="col-submission">제출번호</th>}{state.columns.language && <th className="col-language">언어</th>}{state.columns.pages && <th className="col-pages">페이지</th>}{state.columns.owner && <th className="col-owner">담당자</th>}
+          <th>제품명 / 파일 · 모델</th><th>공급자</th><th>상태</th><th>검토 진행</th><th>최근 수정</th>{state.columns.submission && <th className="col-submission">제출번호</th>}{state.columns.language && <th className="col-language">언어</th>}{state.columns.pages && <th className="col-pages">페이지</th>}{state.columns.owner && <th className="col-owner">담당자</th>}
         </tr></thead>
         <tbody>{docs.map(doc => {
           const data = effective(doc);
           return <tr key={doc.id} data-document={doc.id} className={detailOpen && selected?.id === doc.id ? "selected" : ""} tabIndex={0} aria-selected={detailOpen && selected?.id === doc.id} onClick={event => { if (!event.target.closest("input, button, a, select")) openDetail(doc.id); }} onKeyDown={event => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); openDetail(doc.id); } }}>
             <td className="checkbox-cell"><input type="checkbox" data-select={doc.id} aria-label={doc.file_name + " 선택"} checked={state.checked.has(doc.id)} onChange={event => { const checked = event.target.checked; update(next => { checked ? next.checked.add(doc.id) : next.checked.delete(doc.id); }); }} /></td>
-            <td className="document-primary-cell"><button type="button" className="document-link" onClick={() => openDetail(doc.id)}>{doc.file_name}</button><span>{data.product_name.value || "제품명 미확인"}</span></td>
+            <td className="document-primary-cell"><button type="button" className="document-link" title={data.product_name.value || ""} onClick={() => openDetail(doc.id)}>{data.product_name.value || "제품명 미확인"}</button><span title={`${doc.file_name} · ${doc.model_name || "모델 미확인"}`}>{doc.file_name}{doc.model_name ? ` · ${doc.model_name}` : ""}</span></td>
             <td title={data.supplier.company_name || ""}>{data.supplier.company_name || "—"}</td>
             <td><Badge doc={doc} /></td><td className="document-progress-cell">{count(doc)} / 5</td><td>{doc.updated_at?.split(" ")[0] || "—"}</td>
             {state.columns.submission && <td className="col-submission">{doc.submission_number || "—"}</td>}{state.columns.language && <td className="col-language">{doc.language}</td>}{state.columns.pages && <td className="numeric col-pages">{doc.page_count || "—"}</td>}{state.columns.owner && <td className="col-owner owner-cell"><OwnerSelect doc={doc} /></td>}

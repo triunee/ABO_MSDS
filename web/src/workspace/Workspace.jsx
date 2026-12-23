@@ -12,6 +12,7 @@ import msdsLabMark from "./msds-lab-mark.svg";
 import "./workspace.css";
 import "./review-refresh.css";
 import "./page-header.css";
+import "./review-guide.css";
 
 const menu = [
   { id: "review", label: "문서 검토", icon: "document" },

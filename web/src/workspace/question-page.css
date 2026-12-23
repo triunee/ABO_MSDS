@@ -1,7 +1,6 @@
 .question-page { min-height: 100vh; }
 .question-heading { background: rgba(255,255,255,.68); }
 .question-model-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border: 1px solid #cfe0e8; border-radius: 999px; background: #f7fbfc; color: #41647c; font-size: 12px; white-space: nowrap; }
-.question-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #1da06d; box-shadow: 0 0 0 4px #dff4eb; }
 .question-content { width: min(1260px, calc(100% - 48px)); margin: 0 auto; padding: 22px 0 42px; }
 .question-compose { padding: 22px 24px 18px; border-radius: 10px; background: rgba(255,255,255,.92); box-shadow: 0 10px 28px #244b6810; }
 .question-compose label { display: block; margin-bottom: 10px; color: #153654; font-size: 16px; font-weight: 700; }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_MODE } from "./api.js";
 import { useWorkspace } from "./WorkspaceContext.jsx";
-import { ROUTES, count, effective, status } from "./model.js";
+import { DOCUMENT_STATUS, ROUTES, casLabel, count, effective, status, warningCount } from "./model.js";
 import { iconPaths } from "./icons.jsx";
 
 export function Icon({ name, className = "" }) {
@@ -19,7 +19,7 @@ export function Options({ values, placeholder }) {
 
 export function Badge({ doc }) {
   const text = status(doc);
-  return <span className={`badge ${text === "확정" ? "success" : text === "검토 필요" ? "warning" : "neutral"}`}>{text}</span>;
+  return <span className={`state-badge is-${DOCUMENT_STATUS[text]}`}>{text}{text === "확인 필요" ? ` ${warningCount(doc)}` : ""}</span>;
 }
 
 export function Progress({ doc }) {
@@ -32,9 +32,10 @@ export function Multiline({ children }) {
 
 export function FieldValue({ doc, field }) {
   const data = effective(doc);
-  if (field === "ingredients") return data.ingredients.length ? data.ingredients.map((item, i) => <div key={i}>{item.cas_number || (item.is_substitute_data ? "영업비밀" : "CAS 미기재")}<small className="ingredient-detail">{item.chemical_name}{item.content ? ` · ${item.content}%` : ""}</small></div>) : data.list_status.ingredients;
-  if (field === "ghs_classification") return data.ghs_classification.length ? data.ghs_classification.map((item, i) => <div key={i}>{item.hazard_class} : {item.category || "—"}</div>) : data.list_status.ghs_classification;
-  if (field === "hazard_statements") return data.hazard_statements.length ? data.hazard_statements.map((item, i) => <div key={i}><b>{item.code || "코드 없음"}</b>　{item.text}</div>) : data.list_status.hazard_statements;
+  const emptyList = () => data.list_status[field] === "기재" ? <span className="empty-value">추출된 값 없음</span> : data.list_status[field];
+  if (field === "ingredients") return data.ingredients.length ? data.ingredients.map((item, i) => <div key={i}>{item.cas_number || (item.is_substitute_data ? "영업비밀" : `CAS ${casLabel(doc, item)}`)}<small className="ingredient-detail">{item.chemical_name}{item.content ? ` · ${item.content}%` : ""}</small></div>) : emptyList();
+  if (field === "ghs_classification") return data.ghs_classification.length ? data.ghs_classification.map((item, i) => <div key={i}>{item.hazard_class} : {item.category || "—"}</div>) : emptyList();
+  if (field === "hazard_statements") return data.hazard_statements.length ? data.hazard_statements.map((item, i) => <div key={i}><b>{item.code || "코드 없음"}</b>　{item.text}</div>) : emptyList();
   return data[field].value || data[field].source_status;
 }
 
