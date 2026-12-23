@@ -11,13 +11,13 @@ MSDS(물질안전보건자료) PDF의 1~3항에서 핵심 5개 항목(제품명 
 | 팀 과업 | 2026-09-22 ~ 09-30 | 라벨링, QLoRA 학습, 봉인 test 평가, 추출 API, Rule Engine, 검토 화면. 팀 저장소 [EOCHAEEUN/ABO_MSDS](https://github.com/EOCHAEEUN/ABO_MSDS) |
 | 개인 고도화 | 2026-10-30 ~ 12-21 | 제조사 그룹 교차검증, 새 문서 50건 평가, bf16 LoRA 재학습, 모델 체급 비교, 출력 보정, 작업 큐 · 워커, PostgreSQL, Docker Compose, vLLM 서빙, MCP 서버 |
 
-![추출 작업이 대기 중으로 표시된 문서 목록 화면](docs/images/demo-queue.png)
+![문서별 모델과 검토 상태를 보여 주는 문서 목록 화면](docs/images/demo-list.png)
 
 | 모델이 읽은 원문과 선택한 필드의 근거 | 추출값을 근거와 대조해 확정 |
 |---|---|
-| ![1~3항 추출 원문과 성분의 근거를 보여 주는 화면](docs/images/demo-source.png) | ![제품명과 성분을 확정하고 원문 근거를 함께 보여 주는 화면](docs/images/demo-confirm.png) |
+| ![1~3항 추출 원문과 성분의 근거를 보여 주는 화면](docs/images/demo-source.png) | ![필드별 확정 상태와 성분 표, 원문 근거를 함께 보여 주는 화면](docs/images/demo-confirm.png) |
 
-실제 모델을 vLLM으로 띄워 시연한 화면입니다. 문서는 모델 학습에 포함된 공개 예시입니다.
+실제 모델을 vLLM으로 띄워 추출한 결과를 검토 화면에 불러온 모습입니다. 문서는 모델 학습에 포함된 공개 예시입니다.
 
 ## 한눈에
 
